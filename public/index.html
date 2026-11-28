@@ -781,6 +781,18 @@ html[data-theme="dark"][data-color="glass"] :is(.ce-info h3,.cv-body h3){color:#
 .cm-card.is-draft .cm-info h3{opacity:.8}
 html[data-color="glass"] .cm-card.is-draft{border-style:dashed!important}
 .draft-chip{margin-top:4px;width:fit-content}
+
+/* ===================== ROUND 5: password-reset close button ===================== */
+.fp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+button.secondary.modal-x{flex:none;width:38px;height:38px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;font-size:1.05rem;font-weight:800;line-height:1;
+  background:rgba(239,68,68,.13)!important;color:#dc2626!important;border:1px solid rgba(239,68,68,.38)!important;box-shadow:none!important;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+button.secondary.modal-x:hover{transform:rotate(90deg) scale(1.1);background:rgba(239,68,68,.24)!important}
+[data-theme="dark"] button.secondary.modal-x{color:#ff8a82!important}
+.fp-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button.secondary.forgot-btn{width:100%}
+html[data-color="glass"] button.secondary.modal-x{color:#dc2626!important;background:rgba(255,69,58,.2)!important;border-color:rgba(255,69,58,.45)!important}
+html[data-color="glass"] button.linklike{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-color="glass"] button.linklike::before,html[data-color="glass"] button.linklike::after{display:none!important}
 </style>
 </head>
 <body>
@@ -827,7 +839,7 @@ html[data-color="glass"] .cm-card.is-draft{border-style:dashed!important}
         <div class="field"><label>পাসওয়ার্ড</label><div class="pw-wrap"><input id="loginPass" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password"><button type="button" class="pw-eye" onclick="togglePw('loginPass', this)" aria-label="পাসওয়ার্ড দেখান">👁</button></div></div>
         <div id="loginMsg" class="auth-msg"></div>
         <button id="loginBtn" onclick="loginStudent(this)">লগইন</button>
-        <button type="button" class="linklike" onclick="openForgot()">🔑 পাসওয়ার্ড ভুলে গেছেন?</button>
+        <button type="button" class="secondary forgot-btn" onclick="openForgot()">🔑 পাসওয়ার্ড ভুলে গেছেন? রিসেট করুন</button>
       </div>
     </div>
 
@@ -2945,15 +2957,17 @@ window.pickThumb = function(inputId) {
 };
 
 // ---------- পাসওয়ার্ড ভুলে গেলে (ইমেইলে কোড) ----------
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("fpStep1")) closeModal(); });   // Esc দিয়েও বন্ধ হবে
 window.openForgot = function() {
   const em = ($("loginEmail") && $("loginEmail").value.trim()) || "";
   openModal(`<div class="stack">
-    <h3 style="margin:0">🔑 পাসওয়ার্ড রিসেট</h3>
+    <div class="fp-head"><h3 style="margin:0">🔑 পাসওয়ার্ড রিসেট</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন" title="বন্ধ করুন (Esc)">✕</button></div>
     <div id="fpStep1" class="stack">
       <p class="muted small" style="margin:0">অ্যাকাউন্টের ইমেইল দিন। আমরা ৬ সংখ্যার একটি কোড পাঠাব।</p>
       <div class="field"><label>ইমেইল</label><input id="fpEmail" type="email" value="${esc(em)}" placeholder="name@example.com" autocomplete="email"></div>
       <div id="fpMsg1" class="auth-msg"></div>
       <button id="fpSend" onclick="fpSend(this)">📨 কোড পাঠান</button>
+      <div class="fp-links"><button type="button" class="linklike" onclick="fpHaveCode()">আমার কাছে কোড আছে</button><button type="button" class="linklike" onclick="closeModal()">← লগইনে ফিরে যান</button></div>
     </div>
     <div id="fpStep2" class="stack hidden">
       <p class="muted small" style="margin:0">ইমেইলে (স্প্যাম ফোল্ডারসহ) পাঠানো ৬ সংখ্যার কোড এবং নতুন পাসওয়ার্ড দিন। কোড ১৫ মিনিট কাজ করবে।</p>
@@ -2962,7 +2976,7 @@ window.openForgot = function() {
       <div class="field"><label>পাসওয়ার্ড আবার লিখুন</label><input id="fpPass2" type="password" autocomplete="new-password"></div>
       <div id="fpMsg2" class="auth-msg"></div>
       <button id="fpReset" onclick="fpReset(this)">✅ পাসওয়ার্ড বদলান</button>
-      <button type="button" class="linklike" id="fpResend" onclick="fpSend(this)">কোড আবার পাঠান</button>
+      <div class="fp-links"><button type="button" class="linklike" id="fpResend" onclick="fpSend(this)">কোড আবার পাঠান</button><button type="button" class="linklike" onclick="fpBack()">← ইমেইল বদলান</button></div>
     </div>
   </div>`);
 };
@@ -2983,6 +2997,17 @@ window.fpSend = async function(btn) {
   fpTimer = setInterval(() => { left--; if (!document.body.contains(rs)) return clearInterval(fpTimer); if (left <= 0) { clearInterval(fpTimer); rs.disabled = false; rs.textContent = "কোড আবার পাঠান"; } else rs.textContent = "আবার পাঠান (" + left + "s)"; }, 1000);
   rs.textContent = "আবার পাঠান (60s)";
   setTimeout(() => { const c = $("fpCode"); if (c) c.focus(); }, 50);
+};
+window.fpHaveCode = function() {
+  const email = ($("fpEmail").value || "").trim().toLowerCase();
+  authMsg("fpMsg1", "");
+  if (!EMAIL_RE.test(email)) return authMsg("fpMsg1", "আগে আপনার ইমেইল লিখুন।", "err");
+  $("fpStep1").classList.add("hidden"); $("fpStep2").classList.remove("hidden");
+  setTimeout(() => { const c = $("fpCode"); if (c) c.focus(); }, 50);
+};
+window.fpBack = function() {
+  authMsg("fpMsg2", "");
+  $("fpStep2").classList.add("hidden"); $("fpStep1").classList.remove("hidden");
 };
 window.fpReset = async function(btn) {
   const email = ($("fpEmail").value || "").trim().toLowerCase(), code = ($("fpCode").value || "").trim();
