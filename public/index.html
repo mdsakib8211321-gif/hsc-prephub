@@ -793,6 +793,105 @@ button.secondary.forgot-btn{width:100%}
 html[data-color="glass"] button.secondary.modal-x{color:#dc2626!important;background:rgba(255,69,58,.2)!important;border-color:rgba(255,69,58,.45)!important}
 html[data-color="glass"] button.linklike{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-color="glass"] button.linklike::before,html[data-color="glass"] button.linklike::after{display:none!important}
+
+/* ===================== ROUND 6: 🎮 GAMES ===================== */
+@keyframes gmFloatUp{0%{opacity:0;transform:translate(-50%,0) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-90px) scale(1.25)}}
+@keyframes gmOk{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes gmShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes gmStar{0%{transform:scale(0) rotate(-90deg);opacity:0}70%{transform:scale(1.35) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes gmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#admin-gameAdmin,#tab-games{--ca:#7c3aed;--cb:#db2777;--cs:rgba(168,85,247,.13)}
+.gm-wrap{display:grid;gap:16px;max-width:860px;margin:0 auto}
+.gm-hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 18px;border-radius:24px;color:#fff;
+  background:linear-gradient(120deg,#4f46e5,#7c3aed 45%,#db2777 80%,#f59e0b);background-size:200% 200%;animation:gradMove 12s ease infinite;box-shadow:0 18px 36px -16px #7c3aed}
+.gm-lv{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;align-content:center;flex:none;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.75);box-shadow:0 0 0 6px rgba(255,255,255,.12);animation:gmPulse 3s ease-in-out infinite}
+.gm-lv span{font-size:1.9rem;font-weight:800;line-height:1}
+.gm-lv small{font-size:.7rem;opacity:.9}
+.gm-xp{flex:1;min-width:200px}
+.gm-xp-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9rem;margin-bottom:6px}
+.gm-hero .prog-bar{background:rgba(255,255,255,.28)!important}
+.gm-hero .prog-bar>span{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px),linear-gradient(90deg,#fde047,#fb923c)!important;background-size:28px 100%,100% 100%;animation:barGrow .9s both,stripes 1s linear infinite}
+.gm-hero .cchip{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.4)}
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.gm-card.card{display:flex;flex-direction:column;gap:8px;padding:20px 18px;position:relative;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--ca) 30%,var(--line));border-top:5px solid var(--ca);background:linear-gradient(160deg,var(--cs),transparent 55%),var(--card);box-shadow:0 14px 28px -16px var(--ca);transition:transform .25s,box-shadow .25s}
+.gm-card.card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 22px 38px -14px var(--ca)}
+.fresh .gm-card{animation:cardRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*110ms)}
+.gm-ico{font-size:3.2rem;line-height:1;animation:phFloat 3.4s ease-in-out infinite;filter:drop-shadow(0 8px 10px color-mix(in srgb,var(--ca) 50%,transparent))}
+.gm-card h3{margin:0;font-size:1.2rem;color:color-mix(in srgb,var(--ca) 60%,var(--ink))}
+.gm-card p{margin:0}
+.gm-select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ca) 35%,var(--line));background:var(--card);color:var(--ink);font-weight:600}
+.gm-card button{background:linear-gradient(135deg,var(--ca),var(--cb));background-size:200% 100%}
+.gm-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gm-title{font-size:1.05rem;color:color-mix(in srgb,var(--ca) 60%,var(--ink))}
+.gm-stage{position:relative}
+.gm-float{position:absolute;left:50%;top:150px;z-index:20;font-size:1.7rem;font-weight:800;color:var(--ca);text-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;animation:gmFloatUp .9s ease-out forwards}
+.gm-result{text-align:center;display:grid;gap:12px;justify-items:center;padding:14px 6px;animation:tileIn .6s both}
+.gm-result h3{margin:0;font-size:1.5rem}
+.gm-trophy{font-size:4.2rem;line-height:1;animation:phFloat 2.4s ease-in-out infinite}
+.gm-stars{display:flex;gap:6px;font-size:2.2rem;color:rgba(148,163,184,.55)}
+.gm-stars span.on{color:#fbbf24;text-shadow:0 0 16px rgba(251,191,36,.8);animation:gmStar .6s both;animation-delay:var(--d)}
+.gm-rs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gm-xpgain{font-size:1.6rem;font-weight:800;color:var(--ca)}
+/* match */
+.mc-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{perspective:800px;min-height:98px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.mc-in{position:relative;display:block;width:100%;height:100%;min-height:98px;transition:transform .55s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.mc.open .mc-in,.mc.done .mc-in{transform:rotateY(180deg)}
+.mc-f{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-weight:700;line-height:1.3}
+.mc-front{background:linear-gradient(135deg,var(--ca),var(--cb));color:#fff;font-size:1.8rem;box-shadow:0 10px 18px -10px var(--ca)}
+.mc:hover .mc-front{filter:brightness(1.1)}
+.mc-back{transform:rotateY(180deg);background:var(--card);color:var(--ink);font-size:.88rem;border:2px solid color-mix(in srgb,var(--ca) 45%,var(--line))}
+.mc.a .mc-back{font-size:1rem;border-color:var(--ca)}
+.mc-back.long{font-size:.74rem}
+.mc.done .mc-back{background:linear-gradient(135deg,rgba(34,197,94,.3),rgba(34,197,94,.08));border-color:#22c55e;animation:gmOk .5s}
+@media(max-width:560px){.mc-grid{grid-template-columns:repeat(3,1fr)}}
+/* speed */
+.sp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:1.1rem}
+.sp-hearts{letter-spacing:2px}
+.sp-combo{min-width:110px;text-align:right;color:#f97316;animation:gmPulse 1s ease-in-out infinite}
+.sp-prog{height:5px;border-radius:9px;background:rgba(100,116,139,.2);overflow:hidden}
+.sp-prog>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ca),var(--cb));transition:width .4s}
+.sp-bar{height:12px;border-radius:99px;background:rgba(100,116,139,.22);overflow:hidden}
+.sp-bar>i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#22c55e,#facc15)}
+.sp-bar>i.low{background:linear-gradient(90deg,#ef4444,#f97316)}
+.sp-q.card{padding:18px;font-size:1.15rem;font-weight:700;min-height:92px;display:grid;gap:6px;align-content:center;animation:cardRise .35s both}
+.sp-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.sp-opts{grid-template-columns:1fr}}
+.sp-opt{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;border:2px solid color-mix(in srgb,var(--ca) 30%,var(--line));background:var(--card);cursor:pointer;font-weight:650;transition:transform .15s,border-color .2s,background .2s;animation:slideInLeft .35s both;-webkit-tap-highlight-color:transparent}
+.sp-opt:nth-child(2){animation-delay:.05s}.sp-opt:nth-child(3){animation-delay:.1s}.sp-opt:nth-child(4){animation-delay:.15s}
+.sp-opt:hover{transform:translateY(-3px);border-color:var(--ca)}
+.sp-opt:active{transform:scale(.97)}
+.sp-l{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--ca),var(--cb))}
+.sp-opt.ok{border-color:#22c55e;background:rgba(34,197,94,.22);animation:gmOk .45s}
+.sp-opt.bad{border-color:#ef4444;background:rgba(239,68,68,.2);animation:gmShake .45s}
+/* hangman */
+.hm-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hm-main{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center}
+@media(max-width:560px){.hm-main{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.hm-svg{width:100%;max-width:190px}
+.hm-g{fill:none;stroke:color-mix(in srgb,var(--ca) 70%,var(--ink));stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.hm-p{fill:none;stroke:#ef4444;stroke-width:5;stroke-linecap:round;opacity:0;transform-origin:center;transform:scale(.6);transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.hm-p.on{opacity:1;transform:scale(1)}
+.hm-hint{padding:10px 14px;border-radius:14px;background:var(--cs);font-weight:650}
+.hm-word{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;justify-content:inherit}
+.hs{width:34px;height:46px;border-bottom:4px solid var(--ca);display:grid;place-items:center;font-size:1.6rem;font-weight:800}
+.hs.pop b{animation:tileIn .4s both}
+.hs.miss b{color:#ef4444}
+.hm-kb{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+@media(max-width:560px){.hm-kb{grid-template-columns:repeat(7,1fr)}}
+.hk{display:grid;place-items:center;height:44px;border-radius:12px;background:var(--card);border:1px solid color-mix(in srgb,var(--ca) 35%,var(--line));font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .12s,background .2s;-webkit-tap-highlight-color:transparent}
+.hk:hover{transform:translateY(-2px);border-color:var(--ca)}
+.hk:active{transform:scale(.92)}
+.hk.used{pointer-events:none}
+.hk.used.ok{background:#22c55e;color:#fff;border-color:#16a34a}
+.hk.used.bad{background:#ef4444;color:#fff;opacity:.6;border-color:#dc2626}
+.hm-next{text-align:center;display:grid;gap:8px;justify-items:center}
+.hm-msg{font-weight:800;font-size:1.1rem;animation:tileIn .4s both}
+#gmBody{display:grid;gap:14px}
+.gm-grid{align-items:stretch}
+.gm-card button{margin-top:auto}
 </style>
 </head>
 <body>
@@ -868,6 +967,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
         <button onclick="studentTab('notices', this)">📢 নোটিশ</button>
         <button onclick="studentTab('payments', this)">💳 পেমেন্ট হিস্ট্রি</button>
         <button onclick="studentTab('contact', this)">✉️ Contact Author</button>
+        <button onclick="studentTab('games', this)">🎮 গেম</button>
       </div>
 
       <div id="tab-courses"></div>
@@ -876,6 +976,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
       <div id="tab-notices" class="hidden"></div>
       <div id="tab-payments" class="hidden"></div>
       <div id="tab-contact" class="hidden"></div>
+      <div id="tab-games" class="hidden"></div>
     </div>
   </section>
 
@@ -909,6 +1010,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
       <div class="tabs" id="adminTabs">
         <button class="active" data-perm="courses" onclick="adminTab('manage', this)">কোর্স ম্যানেজমেন্ট</button>
         <button data-perm="quizzes" onclick="adminTab('quizAdmin', this)">MCQ কুইজ</button>
+        <button data-perm="quizzes" onclick="adminTab('gameAdmin', this)">🎮 গেম</button>
         <button data-perm="payments" onclick="adminTab('paymentAdmin', this)">পেমেন্ট যাচাই</button>
         <button data-perm="coupons" onclick="adminTab('couponAdmin', this)">🎟 কুপন</button>
         <button data-perm="students" onclick="adminTab('studentList', this)">স্টুডেন্ট তালিকা</button>
@@ -960,6 +1062,26 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
           <button onclick="saveQuiz()">কুইজ প্রকাশ করুন</button>
         </div>
         <div class="section" id="adminQuizList"></div>
+      </div>
+
+      <div id="admin-gameAdmin" class="hidden">
+        <div class="card stack">
+          <h3 id="gameFormTitle">🎮 নতুন গেম সেট বানান</h3>
+          <div class="grid">
+            <div class="field"><label>গেমের ধরন</label>
+              <select id="gType" onchange="gameFormHint()"><option value="match">🃏 কার্ড মেলানো</option><option value="speed">⚡ দ্রুত MCQ</option><option value="hangman">🔤 শব্দ অনুমান</option></select></div>
+            <div class="field"><label>সেটের নাম</label><input id="gTitle" placeholder="যেমন: ICT পরিভাষা"></div>
+          </div>
+          <div class="field"><label id="gTextLabel"></label><textarea id="gText" rows="9" placeholder="এখানে লাইন ধরে ধরে লিখুন…"></textarea></div>
+          <label class="perm-chip draft-chip"><input type="checkbox" id="gDraft"> 📝 ড্রাফট (ছাত্ররা দেখবে না)</label>
+          <div id="gParseMsg" class="auth-msg"></div>
+          <div class="row">
+            <button id="gSaveBtn" onclick="saveGame()">✅ সেভ করুন</button>
+            <button class="secondary hidden" id="gCancelBtn" onclick="cancelGameEdit()">বাতিল</button>
+            <button class="secondary" onclick="fillGameSample()">📋 নমুনা দেখুন</button>
+          </div>
+        </div>
+        <div class="section stack" id="adminGameList"></div>
       </div>
 
       <div id="admin-paymentAdmin" class="hidden">
@@ -1243,7 +1365,7 @@ async function verifyStudentPin(email, storedHash, pin) {
 
 function normalizeDB(d) {
   if (!d || typeof d !== "object" || Array.isArray(d)) return makeDefaults();
-  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "progress", "coupons"].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "progress", "coupons", "games"].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
   if (!d.numbers || typeof d.numbers !== "object") d.numbers = { bkash: "", nagad: "" };
   if (!d.adminUser) d.adminUser = "BILLU";
   if (!d.adminPassHash) d.adminPassHash = DEFAULT_ADMIN_HASH;
@@ -1597,7 +1719,7 @@ function flashFresh(el) {
 window.studentTab = function(tab, btn) {
   curStudentTab = tab;
   try { updateStudentBanner(); } catch (_) {}
-  ["courses", "myCourses", "quizzes", "notices", "payments", "contact"].forEach(t => {
+  ["courses", "myCourses", "quizzes", "notices", "payments", "contact", "games"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   if (btn) {
@@ -1610,6 +1732,8 @@ window.studentTab = function(tab, btn) {
   if (tab === "notices") renderStudentNotices();
   if (tab === "payments") renderStudentPayments();
   if (tab === "contact") renderStudentContact();
+  if (tab !== "games") stopGame();
+  if (tab === "games") renderGamesHub();
   if (tab !== lastStudentTabShown) { flashFresh(document.getElementById("tab-" + tab)); lastStudentTabShown = tab; }
   updateMsgBadge();
 };
@@ -2798,7 +2922,7 @@ function renderAdmin() {
 
 window.adminTab = function(tab, btn) {
   curAdminTab = tab;
-  ["manage", "quizAdmin", "paymentAdmin", "couponAdmin", "studentList", "messagesAdmin", "noticeAdmin", "settingsAdmin"].forEach(t => {
+  ["manage", "quizAdmin", "gameAdmin", "paymentAdmin", "couponAdmin", "studentList", "messagesAdmin", "noticeAdmin", "settingsAdmin"].forEach(t => {
     document.getElementById("admin-" + t).classList.toggle("hidden", t !== tab);
   });
   if (btn) {
@@ -2807,6 +2931,7 @@ window.adminTab = function(tab, btn) {
   }
   if (tab === "manage") renderAdminCourses();
   if (tab === "quizAdmin") renderAdminQuizzes();
+  if (tab === "gameAdmin") renderAdminGames();
   if (tab === "paymentAdmin") renderAdminPayments();
   if (tab === "couponAdmin") renderAdminCoupons();
   if (tab === "studentList") renderAdminStudents();
@@ -3129,6 +3254,402 @@ window.toggleDraft = function(cid) {
   saveDB(); renderAdminCourses();
   toast(c.draft ? "📝 ড্রাফটে রাখা হয়েছে, ছাত্ররা এখন আর দেখবে না" : "🚀 পাবলিশ হয়েছে, ছাত্ররা এখন দেখতে পাবে", "ok");
 };
+
+// ================= 🎮 গেম (কার্ড মেলানো / দ্রুত MCQ / শব্দ অনুমান) =================
+let gameRun = null, gameEditId = null;
+const G_TYPES = {
+  match:   { icon: "🃏", name: "কার্ড মেলানো", tone: 4, min: 4, desc: "কার্ড উল্টে শব্দ আর তার অর্থ মেলান। কম চালে বেশি স্টার!" },
+  speed:   { icon: "⚡", name: "দ্রুত MCQ", tone: 3, min: 5, desc: "১২ সেকেন্ডে উত্তর দিন। ৩টা লাইফ, টানা সঠিক হলে কম্বো পয়েন্ট!" },
+  hangman: { icon: "🔤", name: "শব্দ অনুমান", tone: 5, min: 3, desc: "হিন্ট দেখে অক্ষর বসিয়ে শব্দ ধরুন। ৬টা ভুলের মধ্যে!" }
+};
+const G_BUILTIN = {
+  match: [
+    { id: "b-m1", title: "📦 ICT পরিভাষা (নমুনা)", items: [
+      { a: "CPU", b: "কেন্দ্রীয় প্রক্রিয়াকরণ অংশ (কম্পিউটারের মস্তিষ্ক)" }, { a: "RAM", b: "অস্থায়ী মেমোরি, বন্ধ করলে তথ্য মুছে যায়" },
+      { a: "ROM", b: "স্থায়ী মেমোরি, বন্ধ করলেও তথ্য থাকে" }, { a: "Bit", b: "তথ্যের ক্ষুদ্রতম একক (০ বা ১)" },
+      { a: "Byte", b: "৮ বিটের সমষ্টি" }, { a: "URL", b: "ওয়েবপেজের ঠিকানা" },
+      { a: "HTML", b: "ওয়েবপেজ তৈরির মার্কআপ ভাষা" }, { a: "Router", b: "নেটওয়ার্কে তথ্যের পথ ঠিক করার যন্ত্র" } ] },
+    { id: "b-m2", title: "📦 পদার্থবিজ্ঞানের সূত্র (নমুনা)", items: [
+      { a: "বেগ", b: "সরণ ÷ সময়" }, { a: "ত্বরণ", b: "বেগের পরিবর্তন ÷ সময়" }, { a: "বল", b: "ভর × ত্বরণ" },
+      { a: "কাজ", b: "বল × সরণ" }, { a: "ক্ষমতা", b: "কাজ ÷ সময়" }, { a: "ঘনত্ব", b: "ভর ÷ আয়তন" },
+      { a: "চাপ", b: "বল ÷ ক্ষেত্রফল" }, { a: "গতিশক্তি", b: "½ × ভর × (বেগ)²" } ] }
+  ],
+  speed: [
+    { id: "b-s1", title: "📦 ICT ও সাধারণ জ্ঞান (নমুনা)", items: [
+      { q: "১ বাইট = কত বিট?", options: ["4", "8", "16", "32"], correct: 1 },
+      { q: "কম্পিউটারের মস্তিষ্ক বলা হয় কোনটিকে?", options: ["RAM", "CPU", "Monitor", "Mouse"], correct: 1 },
+      { q: "ওয়েবপেজ তৈরির ভাষা কোনটি?", options: ["HTML", "C", "Python", "SQL"], correct: 0 },
+      { q: "WWW এর পূর্ণরূপ কোনটি?", options: ["World Wide Web", "Wide World Web", "Web World Wide", "World Web Wide"], correct: 0 },
+      { q: "বাইনারি সংখ্যা পদ্ধতির ভিত্তি কত?", options: ["2", "8", "10", "16"], correct: 0 },
+      { q: "আলোর বেগ প্রায় কত?", options: ["৩ × ১০⁸ মি/সে", "৩ × ১০⁶ মি/সে", "৩ × ১০⁵ মি/সে", "৩ × ১০¹⁰ মি/সে"], correct: 0 },
+      { q: "পানির রাসায়নিক সংকেত কোনটি?", options: ["H₂O", "CO₂", "O₂", "NaCl"], correct: 0 },
+      { q: "বাংলাদেশের রাজধানী কোনটি?", options: ["ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা"], correct: 0 },
+      { q: "কোনটি ইনপুট ডিভাইস?", options: ["Keyboard", "Monitor", "Printer", "Speaker"], correct: 0 },
+      { q: "১ কিলোবাইট (KB) = কত বাইট (প্রচলিত হিসাবে)?", options: ["100", "1000", "1024", "1204"], correct: 2 } ] }
+  ],
+  hangman: [
+    { id: "b-h1", title: "📦 ICT ও বিজ্ঞানের শব্দ (নমুনা)", items: [
+      { word: "INTERNET", hint: "বিশ্বজুড়ে কম্পিউটার নেটওয়ার্কের জাল" }, { word: "ALGORITHM", hint: "সমস্যা সমাধানের ধাপে ধাপে নির্দেশনা" },
+      { word: "DATABASE", hint: "সাজানো তথ্যভান্ডার" }, { word: "BROWSER", hint: "ওয়েব ঘুরে দেখার সফটওয়্যার" },
+      { word: "KEYBOARD", hint: "টাইপ করার ইনপুট ডিভাইস" }, { word: "PROGRAM", hint: "কম্পিউটারকে দেওয়া নির্দেশমালা" },
+      { word: "VELOCITY", hint: "পদার্থবিজ্ঞান: দিকসহ দ্রুতি" }, { word: "MOLECULE", hint: "রসায়ন: পদার্থের ক্ষুদ্রতম কণা যা স্বাধীনভাবে থাকতে পারে" } ] }
+  ]
+};
+const gShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const bnDigits = s => String(s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
+const ymd = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+const GKEY = () => "hsc_game_" + (currentStudent ? currentStudent.id : "guest");
+function gStore() { const d = lsJson(GKEY()); return d && typeof d === "object" ? d : { xp: 0, plays: 0, best: {}, streak: 0, last: "" }; }
+function gSave(d) { lsSet(GKEY(), JSON.stringify(d)); }
+
+function quizPool() {
+  const out = [];
+  db.quizzes.forEach(q => {
+    const course = db.courses.find(c => c.id === q.courseId);
+    if (course && !isCourseUnlocked(currentStudent, course)) return;
+    (q.questions || []).forEach(x => { if (x && x.q && Array.isArray(x.options) && x.options.length >= 2) out.push({ q: x.q, options: x.options.slice(0, 4), correct: Number(x.correct) || 0 }); });
+  });
+  return out;
+}
+function gameSets(type) {
+  const min = G_TYPES[type].min;
+  const sets = (db.games || []).filter(g => g.type === type && g.draft !== true && Array.isArray(g.items) && g.items.length >= min).map(g => ({ id: g.id, title: g.title, items: g.items }));
+  if (type === "speed") { const qp = quizPool(); if (qp.length >= 5) sets.push({ id: "quizpool", title: "📚 আমার কুইজের প্রশ্ন", items: qp }); }
+  return sets.concat(G_BUILTIN[type]);
+}
+
+// ---- run control (timer/listener safe cleanup) ----
+function newRun(type, set) { stopGame(); gameRun = { type, set, timers: [], intervals: [], off: [], done: false }; return gameRun; }
+function stopGame() {
+  if (!gameRun) return;
+  gameRun.timers.forEach(clearTimeout); gameRun.intervals.forEach(clearInterval);
+  gameRun.off.forEach(f => { try { f(); } catch (_) {} });
+  gameRun = null;
+}
+const gTimeout = (fn, ms) => { const r = gameRun; const id = setTimeout(() => { if (gameRun === r) fn(); }, ms); r.timers.push(id); return id; };
+window.gmBack = function() { stopGame(); renderGamesHub(); };
+
+// ---- hub ----
+function initGameEvents() {
+  const el = document.getElementById("tab-games"); if (!el || el.dataset.ev) return; el.dataset.ev = "1";
+  el.addEventListener("click", e => {
+    const act = e.target.closest("[data-act]");
+    if (act) {
+      const a = act.dataset.act;
+      if (a === "back") return window.gmBack();
+      if (a === "again" && gameRun && gameRun.replay) return gameRun.replay();
+      if (a === "hmnext" && gameRun && gameRun.next) return gameRun.next();
+    }
+    if (!gameRun || gameRun.done) return;
+    const c = e.target.closest(".mc"); if (c && gameRun.onCard) return gameRun.onCard(c);
+    const o = e.target.closest(".sp-opt"); if (o && gameRun.onOpt) return gameRun.onOpt(Number(o.dataset.k));
+    const k = e.target.closest(".hk"); if (k && gameRun.onKey) return gameRun.onKey(k.dataset.k);
+  });
+}
+function renderGamesHub() {
+  if (gameRun) return;                       // খেলার মাঝখানে হাব রিফ্রেশ হবে না
+  const el = document.getElementById("tab-games"); if (!el || !currentStudent) return;
+  initGameEvents();
+  const st = gStore(), lv = Math.floor(st.xp / 120) + 1, pct = Math.round((st.xp % 120) / 120 * 100);
+  el.innerHTML = `<div class="gm-wrap">
+    <div class="gm-hero">
+      <div class="gm-lv"><span>${lv}</span><small>লেভেল</small></div>
+      <div class="gm-xp">
+        <div class="gm-xp-top"><b>${st.xp} XP</b><span>পরের লেভেলে আর ${120 - (st.xp % 120)} XP</span></div>
+        <div class="prog-bar"><span style="width:${pct}%"></span></div>
+        <div class="cm-chips"><span class="cchip">🔥 ${st.streak || 0} দিন টানা</span><span class="cchip">🎮 ${st.plays || 0}বার খেলেছেন</span></div>
+      </div>
+    </div>
+    <div class="gm-grid">${Object.keys(G_TYPES).map((t, i) => {
+      const T = G_TYPES[t], sets = gameSets(t), best = st.best && st.best[t];
+      return `<div class="card gm-card tone${T.tone}" style="--i:${i}">
+        <div class="gm-ico">${T.icon}</div>
+        <h3>${T.name}</h3><p class="muted small">${T.desc}</p>
+        ${best ? `<div class="cm-chips"><span class="cchip">🏆 সেরা স্কোর: ${best}</span></div>` : ""}
+        <select class="gm-select" id="gmSet_${t}">${sets.map(s => `<option value="${esc(s.id)}">${esc(s.title)} (${s.items.length})</option>`).join("")}</select>
+        <button onclick="gmPlay('${t}')">▶ খেলুন</button>
+      </div>`;
+    }).join("")}</div>
+  </div>`;
+}
+window.gmPlay = function(type) {
+  const sel = document.getElementById("gmSet_" + type);
+  const set = gameSets(type).find(s => s.id === (sel && sel.value));
+  if (!set) { toast("কোনো সেট পাওয়া যায়নি", "err"); return; }
+  ({ match: playMatch, speed: playSpeed, hangman: playHangman })[type](set);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+function gmFrame(type, set) {
+  const el = document.getElementById("tab-games"), T = G_TYPES[type];
+  el.innerHTML = `<div class="gm-wrap gm-stage tone${T.tone}"><div class="gm-bar"><button class="secondary sm" data-act="back">← ফিরে যান</button><b class="gm-title">${T.icon} ${esc(set.title)}</b></div><div id="gmBody"></div></div>`;
+  return document.getElementById("gmBody");
+}
+function gmFloat(text) {
+  const host = document.querySelector(".gm-stage"); if (!host) return;
+  const s = document.createElement("span"); s.className = "gm-float"; s.textContent = text; host.appendChild(s); setTimeout(() => s.remove(), 900);
+}
+function finishGame(type, score, rows, xpGain, replay, stars) {
+  const body = document.getElementById("gmBody"); if (!body || !gameRun) return;
+  const st = gStore(), oldLv = Math.floor(st.xp / 120) + 1, prevBest = (st.best && st.best[type]) || 0, record = score > prevBest;
+  const today = ymd(new Date()), yest = ymd(new Date(Date.now() - 864e5));
+  st.streak = st.last === today ? (st.streak || 1) : st.last === yest ? (st.streak || 0) + 1 : 1; st.last = today;
+  st.xp += xpGain; st.plays = (st.plays || 0) + 1; st.best = st.best || {}; if (record) st.best[type] = score;
+  gSave(st);
+  const newLv = Math.floor(st.xp / 120) + 1;
+  gameRun.done = true; gameRun.replay = replay;
+  const T = G_TYPES[type];
+  body.innerHTML = `<div class="gm-result">
+    <div class="gm-trophy">${stars >= 3 ? "🏆" : stars === 2 ? "🎉" : stars === 1 ? "👍" : "💪"}</div>
+    <h3>${stars >= 3 ? "অসাধারণ!" : stars === 2 ? "দারুণ খেলেছেন!" : stars === 1 ? "ভালো চেষ্টা!" : "আবার চেষ্টা করুন!"}</h3>
+    <div class="gm-stars">${[1, 2, 3].map(n => `<span class="${n <= stars ? "on" : ""}" style="--d:${n * 0.18}s">★</span>`).join("")}</div>
+    <div class="gm-rs"><span class="cchip price">স্কোর: ${score}</span>${rows.map(r => `<span class="cchip">${r[0]}: <b>${r[1]}</b></span>`).join("")}</div>
+    ${record ? `<div class="cchip ok">🏆 নতুন রেকর্ড!</div>` : ""}
+    <div class="gm-xpgain">+${xpGain} XP</div>
+    ${newLv > oldLv ? `<div class="cchip price">🆙 লেভেল ${newLv} এ পৌঁছেছেন!</div>` : ""}
+    <div class="row" style="justify-content:center"><button data-act="again">🔁 আবার খেলুন</button><button class="secondary" data-act="back">🎮 অন্য গেম</button></div>
+  </div>`;
+  if (window.sfx) sfx(stars >= 2 || record || newLv > oldLv ? "success" : "tab");
+  if ((stars >= 2 || record || newLv > oldLv) && window.confetti) { const r = body.getBoundingClientRect(); window.confetti(r.left + r.width / 2, Math.max(120, r.top + 120)); }
+}
+
+// ---- 1) কার্ড মেলানো ----
+function playMatch(set) {
+  const run = newRun("match", set);
+  const pairs = gShuffle(set.items).slice(0, 6);
+  const cards = gShuffle(pairs.flatMap((p, k) => [{ k, s: "a", t: p.a }, { k, s: "b", t: p.b }]));
+  const body = gmFrame("match", set);
+  body.innerHTML = `<div class="mc-stats"><span class="cchip">⏱ <b id="mcTime">0:00</b></span><span class="cchip">👣 চাল: <b id="mcMoves">0</b></span><span class="cchip ok">✅ <b id="mcDone">0</b>/${pairs.length}</span></div>
+    <div class="mc-grid">${cards.map((c, i) => `<div class="mc ${c.s}" data-i="${i}" role="button" tabindex="0"><span class="mc-in"><span class="mc-f mc-front">❓</span><span class="mc-f mc-back ${c.t.length > 26 ? "long" : ""}">${esc(c.t)}</span></span></div>`).join("")}</div>
+    <p class="muted small" style="text-align:center">দুটো কার্ড খুলে শব্দের সাথে তার অর্থ মেলান।</p>`;
+  let first = null, lock = false, moves = 0, done = 0, t0 = 0;
+  const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const upd = () => { document.getElementById("mcMoves").textContent = moves; document.getElementById("mcDone").textContent = done; };
+  run.onCard = el => {
+    if (lock || el.classList.contains("open") || el.classList.contains("done")) return;
+    if (!t0) { t0 = Date.now(); run.intervals.push(setInterval(() => { const t = document.getElementById("mcTime"); if (t) t.textContent = fmt(Math.round((Date.now() - t0) / 1000)); }, 500)); }
+    el.classList.add("open"); if (window.sfx) sfx("tab");
+    if (!first) { first = el; return; }
+    moves++;
+    const a = cards[Number(first.dataset.i)], b = cards[Number(el.dataset.i)];
+    if (a.k === b.k) {
+      first.classList.add("done"); el.classList.add("done"); first = null; done++; upd(); if (window.sfx) sfx("pop");
+      if (done === pairs.length) gTimeout(() => {
+        const sec = Math.round((Date.now() - t0) / 1000), n = pairs.length;
+        const stars = moves <= n * 1.6 ? 3 : moves <= n * 2.4 ? 2 : 1;
+        const score = Math.max(10, n * 35 - (moves - n) * 8 - sec);
+        finishGame("match", score, [["⏱ সময়", fmt(sec)], ["👣 চাল", moves]], n * 5 + stars * 10, () => playMatch(set), stars);
+      }, 650);
+    } else {
+      upd(); lock = true; const f = first; first = null;
+      gTimeout(() => { f.classList.remove("open"); el.classList.remove("open"); lock = false; }, 850);
+    }
+  };
+}
+
+// ---- 2) দ্রুত MCQ ----
+function playSpeed(set) {
+  const run = newRun("speed", set);
+  const pool = gShuffle(set.items).slice(0, 20), QT = 12, LET = ["ক", "খ", "গ", "ঘ"];
+  const body = gmFrame("speed", set);
+  body.innerHTML = `<div class="sp-top"><div class="sp-hearts" id="spHearts"></div><div class="sp-score">⭐ <b id="spScore">0</b></div><div class="sp-combo" id="spCombo"></div></div>
+    <div class="sp-prog"><i id="spProg"></i></div><div class="sp-bar"><i id="spBar"></i></div>
+    <div class="sp-q card" id="spQ"></div><div class="sp-opts" id="spOpts"></div>`;
+  let i = 0, lives = 3, score = 0, combo = 0, bestCombo = 0, correct = 0, locked = true, qStart = 0, cur = null;
+  const $$ = id => document.getElementById(id);
+  const hud = () => { $$("spHearts").textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives); $$("spScore").textContent = score; $$("spCombo").textContent = combo >= 2 ? "🔥 " + combo + "x কম্বো" : ""; $$("spProg").style.width = Math.round(i / pool.length * 100) + "%"; };
+  function ask() {
+    if (i >= pool.length || lives <= 0) return end();
+    const q = pool[i], order = gShuffle(q.options.map((t, idx) => ({ t, ok: idx === q.correct })));
+    cur = { order }; locked = false;
+    $$("spQ").innerHTML = `<small class="muted">প্রশ্ন ${i + 1}/${pool.length}</small><div>${esc(q.q)}</div>`;
+    $$("spOpts").innerHTML = order.map((o, k) => `<div class="sp-opt" data-k="${k}" role="button" tabindex="0"><span class="sp-l">${LET[k]}</span><span>${esc(o.t)}</span></div>`).join("");
+    const bar = $$("spBar"); bar.style.transition = "none"; bar.style.width = "100%"; bar.classList.remove("low"); void bar.offsetWidth;
+    bar.style.transition = "width " + QT + "s linear"; bar.style.width = "0%";
+    qStart = Date.now(); hud();
+    cur.tid = gTimeout(() => answer(-1), QT * 1000);
+    cur.lid = gTimeout(() => bar.classList.add("low"), (QT - 4) * 1000);
+  }
+  function answer(k) {
+    if (locked) return; locked = true; clearTimeout(cur.tid); clearTimeout(cur.lid);
+    const bar = $$("spBar"); bar.style.transition = "none"; bar.style.width = getComputedStyle(bar).width;
+    const opts = [...document.querySelectorAll(".sp-opt")], okIdx = cur.order.findIndex(o => o.ok);
+    opts[okIdx].classList.add("ok");
+    if (k === okIdx) {
+      combo++; bestCombo = Math.max(bestCombo, combo); correct++;
+      const left = Math.max(0, QT - (Date.now() - qStart) / 1000), pts = 10 + Math.min(combo, 6) * 2 + Math.round(left);
+      score += pts; gmFloat("+" + pts); if (window.sfx) sfx("pop");
+    } else {
+      if (k >= 0) opts[k].classList.add("bad"); lives--; combo = 0; if (window.sfx) sfx("error");
+      if (k < 0) gmFloat("⏰ সময় শেষ");
+    }
+    i++; hud(); gTimeout(ask, 1100);
+  }
+  run.onOpt = k => answer(k);
+  function end() {
+    const ratio = i ? correct / i : 0, stars = correct === 0 ? 0 : (ratio >= 0.85 && i >= 8) ? 3 : ratio >= 0.6 ? 2 : 1;
+    finishGame("speed", score, [["✅ সঠিক", correct + "/" + i], ["🔥 সেরা কম্বো", bestCombo + "x"]], correct * 3 + Math.round(score / 12), () => playSpeed(set), stars);
+  }
+  ask();
+}
+
+// ---- 3) শব্দ অনুমান (হ্যাংম্যান) ----
+function playHangman(set) {
+  const run = newRun("hangman", set);
+  const words = gShuffle(set.items).slice(0, 5), MAX = 6, KB = "QWERTYUIOPASDFGHJKLZXCVBNM".split("");
+  const body = gmFrame("hangman", set);
+  let wi = 0, score = 0, solved = 0, w = null, guessed = null, wrong = 0, over = false;
+  const svg = `<svg class="hm-svg" viewBox="0 0 160 180" aria-hidden="true">
+    <path class="hm-g" d="M10 170 H115 M35 170 V15 H100 V34"/>
+    <circle class="hm-p" data-p="1" cx="100" cy="48" r="13"/>
+    <path class="hm-p" data-p="2" d="M100 61 V110"/><path class="hm-p" data-p="3" d="M100 75 L80 96"/>
+    <path class="hm-p" data-p="4" d="M100 75 L120 96"/><path class="hm-p" data-p="5" d="M100 110 L82 142"/><path class="hm-p" data-p="6" d="M100 110 L118 142"/></svg>`;
+  function next() {
+    if (wi >= words.length) return end();
+    w = words[wi]; guessed = new Set(); wrong = 0; over = false;
+    body.innerHTML = `<div class="hm-top"><span class="cchip">শব্দ ${wi + 1}/${words.length}</span><span class="cchip">⭐ <b id="hmScore">${score}</b></span><span class="cchip ok">✅ ${solved}</span></div>
+      <div class="hm-main">${svg}<div class="hm-side"><div class="hm-hint">💡 ${esc(w.hint || "কোনো হিন্ট নেই")}</div>
+        <div class="hm-word" id="hmWord">${w.word.split("").map((c, k) => `<span class="hs" data-i="${k}"><b></b></span>`).join("")}</div>
+        <div class="muted small">ভুল: <b id="hmWrong">0</b>/${MAX}</div></div></div>
+      <div class="hm-kb">${KB.map(k => `<div class="hk" data-k="${k}" role="button" tabindex="0">${k}</div>`).join("")}</div><div id="hmNext" class="hm-next"></div>`;
+  }
+  function guess(ch) {
+    if (over || guessed.has(ch)) return;
+    guessed.add(ch);
+    const key = document.querySelector('.hk[data-k="' + ch + '"]'), has = w.word.includes(ch);
+    if (key) key.classList.add("used", has ? "ok" : "bad");
+    if (has) {
+      document.querySelectorAll(".hs").forEach(s => { if (w.word[Number(s.dataset.i)] === ch) { s.firstChild.textContent = ch; s.classList.add("pop"); } });
+      if (window.sfx) sfx("pop");
+      if (w.word.split("").every(c => guessed.has(c))) {
+        over = true; const pts = Math.max(5, 25 - wrong * 4); score += pts; solved++;
+        document.getElementById("hmScore").textContent = score; gmFloat("+" + pts); if (window.sfx) sfx("success");
+        showNext("🎉 সঠিক!");
+      }
+    } else {
+      wrong++; document.getElementById("hmWrong").textContent = wrong;
+      const part = document.querySelector('.hm-p[data-p="' + wrong + '"]'); if (part) part.classList.add("on");
+      if (window.sfx) sfx("error");
+      if (wrong >= MAX) {
+        over = true;
+        document.querySelectorAll(".hs").forEach(s => { if (!s.firstChild.textContent) { s.firstChild.textContent = w.word[Number(s.dataset.i)]; s.classList.add("miss"); } });
+        showNext("😢 শব্দটি ছিল: " + w.word);
+      }
+    }
+  }
+  function showNext(msg) {
+    const last = wi >= words.length - 1;
+    document.getElementById("hmNext").innerHTML = `<div class="hm-msg">${esc(msg)}</div><button data-act="hmnext">${last ? "ফলাফল দেখুন →" : "পরের শব্দ →"}</button>`;
+  }
+  run.next = () => { wi++; next(); };
+  run.onKey = guess;
+  const onKey = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !/^[a-zA-Z]$/.test(e.key)) return;
+    const t = (document.activeElement && document.activeElement.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(t) || gameRun !== run || run.done) return;
+    guess(e.key.toUpperCase());
+  };
+  document.addEventListener("keydown", onKey); run.off.push(() => document.removeEventListener("keydown", onKey));
+  function end() {
+    const stars = solved >= 4 ? 3 : solved >= 2 ? 2 : solved >= 1 ? 1 : 0;
+    finishGame("hangman", score, [["✅ সঠিক শব্দ", solved + "/" + words.length]], solved * 10 + Math.round(score / 2), () => playHangman(set), stars);
+  }
+  next();
+}
+
+// ================= অ্যাডমিন: গেম সেট বানানো =================
+const G_HINTS = {
+  match: { label: "প্রতি লাইনে একটা জোড়া: শব্দ | অর্থ (কমপক্ষে ৪টি লাইন)", sample: "CPU | কম্পিউটারের মস্তিষ্ক\nRAM | অস্থায়ী মেমোরি\nROM | স্থায়ী মেমোরি\nBit | তথ্যের ক্ষুদ্রতম একক\nByte | ৮ বিটের সমষ্টি\nURL | ওয়েবপেজের ঠিকানা" },
+  speed: { label: "প্রতি লাইনে একটা প্রশ্ন: প্রশ্ন | অপশন ১ | অপশন ২ | অপশন ৩ | অপশন ৪ | সঠিক অপশনের নম্বর (কমপক্ষে ৫টি লাইন)", sample: "১ বাইট = কত বিট? | 4 | 8 | 16 | 32 | 2\nকম্পিউটারের মস্তিষ্ক কোনটি? | RAM | CPU | Mouse | Monitor | 2\nওয়েবপেজ তৈরির ভাষা কোনটি? | HTML | C | SQL | Java | 1\nবাইনারির ভিত্তি কত? | 2 | 8 | 10 | 16 | 1\nকোনটি ইনপুট ডিভাইস? | Keyboard | Monitor | Printer | Speaker | 1" },
+  hangman: { label: "প্রতি লাইনে একটা শব্দ: ENGLISHWORD | বাংলা হিন্ট (শব্দ শুধু A–Z, ৩–২০ অক্ষর, কমপক্ষে ৩টি লাইন)", sample: "INTERNET | বিশ্বজুড়ে কম্পিউটার নেটওয়ার্ক\nALGORITHM | সমস্যা সমাধানের ধাপ\nDATABASE | সাজানো তথ্যভান্ডার\nBROWSER | ওয়েব ঘুরে দেখার সফটওয়্যার" }
+};
+const toBn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+function parseGameText(type, text) {
+  const items = [], errors = [];
+  text.split("\n").forEach((raw, n) => {
+    const line = raw.trim(); if (!line) return;
+    const p = line.split("|").map(x => x.trim()), at = "লাইন " + toBn(n + 1) + ": ";
+    if (type === "match") {
+      if (p.length < 2 || !p[0] || !p[1]) return errors.push(at + "‘শব্দ | অর্থ’ এই ফরম্যাটে লিখুন");
+      items.push({ a: p[0].slice(0, 120), b: p.slice(1).join(" | ").slice(0, 200) });
+    } else if (type === "hangman") {
+      const word = (p[0] || "").toUpperCase().replace(/[^A-Z]/g, "");
+      if (word.length < 3 || word.length > 20) return errors.push(at + "শব্দ শুধু ইংরেজি অক্ষরে (৩–২০টি) দিন");
+      items.push({ word, hint: (p[1] || "").slice(0, 160) });
+    } else {
+      if (p.length < 4) return errors.push(at + "প্রশ্ন | অপশন ১ | অপশন ২ | … | সঠিক নম্বর");
+      const num = parseInt(bnDigits(p[p.length - 1]), 10), opts = p.slice(1, -1);
+      if (!p[0] || opts.length < 2 || opts.length > 4 || opts.some(o => !o)) return errors.push(at + "২ থেকে ৪টি অপশন দিন (ফাঁকা রাখা যাবে না)");
+      if (!(num >= 1 && num <= opts.length)) return errors.push(at + "সঠিক নম্বর ১ থেকে " + toBn(opts.length) + " এর মধ্যে হতে হবে");
+      items.push({ q: p[0].slice(0, 300), options: opts.map(o => o.slice(0, 150)), correct: num - 1 });
+    }
+  });
+  return { items, errors };
+}
+function serializeGame(g) {
+  return g.items.map(x => g.type === "match" ? x.a + " | " + x.b : g.type === "hangman" ? x.word + " | " + (x.hint || "") : x.q + " | " + x.options.join(" | ") + " | " + (x.correct + 1)).join("\n");
+}
+window.gameFormHint = function() {
+  const t = document.getElementById("gType").value;
+  document.getElementById("gTextLabel").textContent = G_HINTS[t].label;
+};
+window.fillGameSample = function() {
+  const t = document.getElementById("gType").value;
+  document.getElementById("gText").value = G_HINTS[t].sample;
+  if (!document.getElementById("gTitle").value.trim()) document.getElementById("gTitle").value = t === "match" ? "ICT পরিভাষা" : t === "speed" ? "ICT দ্রুত কুইজ" : "ICT শব্দ";
+};
+function resetGameForm() {
+  gameEditId = null;
+  document.getElementById("gTitle").value = ""; document.getElementById("gText").value = ""; document.getElementById("gDraft").checked = false;
+  document.getElementById("gSaveBtn").textContent = "✅ সেভ করুন"; document.getElementById("gCancelBtn").classList.add("hidden");
+  document.getElementById("gameFormTitle").textContent = "🎮 নতুন গেম সেট বানান"; authMsg("gParseMsg", "");
+  gameFormHint();
+}
+window.cancelGameEdit = resetGameForm;
+window.saveGame = function() {
+  const type = document.getElementById("gType").value, title = document.getElementById("gTitle").value.trim();
+  const { items, errors } = parseGameText(type, document.getElementById("gText").value);
+  if (!title) return authMsg("gParseMsg", "সেটের একটা নাম দিন।", "err");
+  if (errors.length) return authMsg("gParseMsg", errors.slice(0, 3).join("  •  ") + (errors.length > 3 ? "  … আরও " + toBn(errors.length - 3) + "টি ভুল" : ""), "err");
+  if (items.length < G_TYPES[type].min) return authMsg("gParseMsg", "কমপক্ষে " + toBn(G_TYPES[type].min) + "টি লাইন দিন (এখন আছে " + toBn(items.length) + "টি)।", "err");
+  const draft = document.getElementById("gDraft").checked;
+  if (gameEditId) { const g = db.games.find(x => x.id === gameEditId); if (g) { g.type = type; g.title = title; g.items = items; g.draft = draft; } }
+  else db.games.push({ id: uid(), type, title, items, draft });
+  saveDB(); toast(gameEditId ? "✅ গেম সেট আপডেট হয়েছে" : "✅ গেম সেট যোগ হয়েছে", "ok");
+  resetGameForm(); renderAdminGames();
+};
+window.editGame = function(id) {
+  const g = db.games.find(x => x.id === id); if (!g) return;
+  gameEditId = id;
+  document.getElementById("gType").value = g.type; gameFormHint();
+  document.getElementById("gTitle").value = g.title; document.getElementById("gText").value = serializeGame(g); document.getElementById("gDraft").checked = !!g.draft;
+  document.getElementById("gSaveBtn").textContent = "💾 আপডেট করুন"; document.getElementById("gCancelBtn").classList.remove("hidden");
+  document.getElementById("gameFormTitle").textContent = "✏️ গেম সেট এডিট"; authMsg("gParseMsg", "");
+  document.getElementById("admin-gameAdmin").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+window.toggleGameDraft = function(id) {
+  const g = db.games.find(x => x.id === id); if (!g) return;
+  g.draft = !g.draft; saveDB(); renderAdminGames();
+  toast(g.draft ? "📝 ড্রাফটে রাখা হয়েছে, ছাত্ররা দেখবে না" : "🚀 পাবলিশ হয়েছে", "ok");
+};
+window.deleteGame = function(id) {
+  if (!confirm("এই গেম সেটটি ডিলিট করতে চান?")) return;
+  db.games = db.games.filter(x => x.id !== id); if (gameEditId === id) resetGameForm();
+  saveDB(); renderAdminGames(); toast("🗑 ডিলিট হয়েছে", "ok");
+};
+function renderAdminGames() {
+  const host = document.getElementById("adminGameList"); if (!host) return;
+  gameFormHint();
+  host.innerHTML = db.games.length ? db.games.map((g, i) => {
+    const T = G_TYPES[g.type] || G_TYPES.match;
+    return `<div class="card row between tone${T.tone}" style="--i:${i}">
+      <div><b>${T.icon} ${esc(g.title)}</b>
+        <div class="cm-chips"><span class="cchip">${T.name}</span><span class="cchip">${g.items.length}টি আইটেম</span>${g.draft ? '<span class="cchip draft">📝 ড্রাফট</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}</div></div>
+      <div class="row"><button class="secondary sm" onclick="editGame('${g.id}')">✏️ এডিট</button>
+        <button class="secondary sm" onclick="toggleGameDraft('${g.id}')">${g.draft ? "🚀 পাবলিশ" : "📝 ড্রাফট"}</button>
+        <button class="danger sm" onclick="deleteGame('${g.id}')">মুছুন</button></div></div>`;
+  }).join("") : '<div class="empty">এখনো কোনো গেম সেট নেই। উপরের ফর্ম দিয়ে বানান। ছাত্ররা এর মধ্যেই নমুনা সেট দিয়ে খেলতে পারবে।</div>';
+}
+
 
 function moveItem(list, i, dir) {
   const j = i + dir;
