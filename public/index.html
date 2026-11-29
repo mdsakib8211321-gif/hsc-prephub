@@ -892,6 +892,30 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
 #gmBody{display:grid;gap:14px}
 .gm-grid{align-items:stretch}
 .gm-card button{margin-top:auto}
+
+/* ===================== ROUND 7: 🤖 AI QUIZ ===================== */
+@keyframes aiSpin{to{transform:rotate(360deg)}}
+@keyframes aiShimmer{0%{background-position:0 0}100%{background-position:200% 0}}
+.ai-card{border-left:6px solid #7c3aed!important;background:linear-gradient(120deg,rgba(124,58,237,.12),rgba(219,39,119,.08) 60%,transparent)!important}
+.ai-card h3{background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b,#7c3aed);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:aiShimmer 5s linear infinite}
+.ai-btn{background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(219,39,119,.16))!important}
+.ai-src{display:flex;gap:8px;flex-wrap:wrap}
+.ai-wait,.ai-fail{display:grid;gap:12px;justify-items:center;text-align:center;padding:26px 8px}
+.ai-spin{width:62px;height:62px;border-radius:50%;border:6px solid rgba(124,58,237,.18);border-top-color:#7c3aed;border-right-color:#db2777;animation:aiSpin .9s linear infinite}
+.ai-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-note{padding:10px 12px;border-radius:12px;font-size:.85rem;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.4)}
+.ai-list{display:grid;gap:12px;max-height:48vh;overflow-y:auto;padding:2px 4px 2px 2px}
+.ai-q{position:relative;display:grid;gap:8px;padding:12px 44px 12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--bg);animation:cardRise .4s both;animation-delay:calc(var(--i)*40ms)}
+.ai-del{position:absolute;right:8px;top:8px;width:30px;height:30px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;color:#dc2626!important}
+.ai-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:560px){.ai-opts{grid-template-columns:1fr}}
+.ai-o{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:.9rem;transition:transform .15s,border-color .2s}
+.ai-o:hover{transform:translateY(-2px);border-color:var(--primary)}
+.ai-o .sp-l{width:26px;height:26px;font-size:.8rem;background:linear-gradient(135deg,#7c3aed,#db2777)}
+.ai-o.ok{border-color:#22c55e;background:rgba(34,197,94,.18)}
+.ai-o.ok .sp-l{background:#22c55e}
+.ai-o em{margin-left:auto;font-style:normal;font-weight:800;font-size:.75rem;color:#16a34a}
+[data-theme="dark"] .ai-o em{color:#4ade80}
 </style>
 </head>
 <body>
@@ -1040,6 +1064,16 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
       </div>
 
       <div id="admin-quizAdmin" class="hidden">
+        <div class="card stack ai-card">
+          <h3>🤖 AI দিয়ে ক্লাস থেকে কুইজ বানান</h3>
+          <p class="muted small" style="margin:0">কোর্সের একটা ক্লাস বেছে নিন। AI ভিডিও, PDF বা আপনার নোট দেখে নিজেই MCQ বানিয়ে দেবে, আপনি দেখে এক ক্লিকে যোগ করবেন।</p>
+          <div class="grid">
+            <div class="field"><label>কোর্স</label><select id="aiCourse" onchange="aiFillChapters()"></select></div>
+            <div class="field"><label>অধ্যায়</label><select id="aiChapter" onchange="aiFillChapters(this.value)"></select></div>
+            <div class="field"><label>ক্লাস</label><select id="aiClass"></select></div>
+          </div>
+          <button onclick="aiFromSelects()">✨ AI দিয়ে কুইজ বানান</button>
+        </div>
         <div class="card stack">
           <h3>MCQ কুইজ তৈরি করুন</h3>
           <div class="grid">
@@ -3021,6 +3055,7 @@ function renderAdminCourses() {
                     <span class="cm-cl-t"><span>${vt[2]}</span> ${esc(cl.title)}</span>
                     <span class="cm-cl-meta"><span class="cchip vt">${vt[0]}</span><span class="cchip pdf">📄 PDF ${(cl.pdfs || []).length}</span></span>
                     <div class="row">
+                      <button class="secondary sm ai-btn" style="padding:2px 8px" onclick="openAiQuiz('${c.id}','${ch.id}','${cl.id}')" title="AI দিয়ে এই ক্লাস থেকে কুইজ বানান">🤖 AI কুইজ</button>
                       <button class="secondary sm" style="padding:2px 8px" onclick="editClass('${c.id}', '${ch.id}', '${cl.id}')">এডিট</button>
                       <button class="danger sm" style="padding:2px 8px" onclick="deleteClass('${c.id}', '${ch.id}', '${cl.id}')">মুছুন</button>
                     </div>
@@ -3651,6 +3686,151 @@ function renderAdminGames() {
 }
 
 
+// ================= 🤖 AI দিয়ে ক্লাস থেকে কুইজ =================
+const AI_ERR = {
+  ai_not_configured: "AI এখনো চালু করা হয়নি। aistudio.google.com/apikey থেকে ফ্রি কী নিয়ে Render-এর Environment-এ GEMINI_API_KEY নামে বসান।",
+  ai_key: "AI-এর কী ভুল বা বাতিল হয়ে গেছে। নতুন কী নিয়ে Render-এ GEMINI_API_KEY বদলে দিন।",
+  ai_quota: "AI-এর ফ্রি সীমা এখন শেষ। কিছুক্ষণ পরে বা কাল আবার চেষ্টা করুন।",
+  rate_limited: "এক ঘণ্টায় সর্বোচ্চ ১২ বার AI ব্যবহার করা যায়। একটু পরে চেষ্টা করুন।",
+  ai_blocked: "AI এই উপকরণ থেকে প্রশ্ন বানাতে রাজি হয়নি। নোট বদলে আবার চেষ্টা করুন।",
+  ai_bad_output: "AI ঠিকমতো প্রশ্ন বানাতে পারেনি। আবার চেষ্টা করুন, অথবা নোট যোগ করে দিন।",
+  no_class: "ক্লাসটি সার্ভারে পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
+  no_permission: "কুইজ বানানোর অনুমতি আপনার নেই।"
+};
+let aiCtx = null, aiSeq = 0;
+const AI_LET = ["ক", "খ", "গ", "ঘ"];
+const aiYt = u => /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{6,15}/.test(String(u || "").trim());
+const aiPdfCount = cl => (cl.pdfs || []).filter(p => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(p))).length;
+async function waitSaved() {
+  const t0 = Date.now();
+  if (dirty && !pushing && !pushTimer) schedulePush();
+  while ((dirty || pushing || pushTimer) && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 120));
+}
+function fillAiSelects() {
+  const c = document.getElementById("aiCourse"); if (!c) return;
+  const keep = { c: c.value, h: document.getElementById("aiChapter").value, k: document.getElementById("aiClass").value };
+  c.innerHTML = db.courses.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
+  if (db.courses.some(x => x.id === keep.c)) c.value = keep.c;
+  window.aiFillChapters(keep.h, keep.k);
+}
+window.aiFillChapters = function(keepH, keepK) {
+  const course = db.courses.find(x => x.id === document.getElementById("aiCourse").value);
+  const h = document.getElementById("aiChapter"), k = document.getElementById("aiClass");
+  const chs = (course && course.chapters) || [];
+  h.innerHTML = chs.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
+  if (typeof keepH === "string" && chs.some(x => x.id === keepH)) h.value = keepH;
+  const ch = chs.find(x => x.id === h.value), cls = (ch && ch.classes) || [];
+  k.innerHTML = cls.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
+  if (typeof keepK === "string" && cls.some(x => x.id === keepK)) k.value = keepK;
+};
+window.aiFromSelects = function() {
+  const c = document.getElementById("aiCourse").value, h = document.getElementById("aiChapter").value, k = document.getElementById("aiClass").value;
+  if (!c || !h || !k) { toast("আগে কোর্স, অধ্যায় ও ক্লাস বেছে নিন (ক্লাস না থাকলে আগে ক্লাস যোগ করুন)", "err"); return; }
+  window.openAiQuiz(c, h, k);
+};
+window.openAiQuiz = function(cid, chid, clid) {
+  const course = db.courses.find(x => x.id === cid), ch = course && (course.chapters || []).find(x => x.id === chid), cl = ch && (ch.classes || []).find(x => x.id === clid);
+  if (!cl) return toast("ক্লাস পাওয়া যায়নি", "err");
+  const hasYt = cl.videoType !== "local" && cl.videoType !== "embed" && aiYt(cl.videoSource), nPdf = aiPdfCount(cl);
+  aiCtx = { id: ++aiSeq, cid, chid, clid, qs: [], courseTitle: course.title, classTitle: cl.title };
+  openModal(`<div class="stack ai-modal">
+    <div class="fp-head"><h3 style="margin:0">🤖 AI কুইজ জেনারেটর</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="muted small">📚 ${esc(course.title)} › ${esc(ch.title)} › <b>${esc(cl.title)}</b></div>
+    <div id="aiStep1" class="stack">
+      <div class="muted small">AI কী থেকে প্রশ্ন বানাবে সেটা বেছে নিন:</div>
+      <div class="ai-src">
+        <label class="perm-chip"><input type="checkbox" id="aiVid" ${hasYt ? "checked" : "disabled"} onchange="aiWarnUpdate()"> ▶️ YouTube ভিডিও ${hasYt ? "" : "(নেই)"}</label>
+        <label class="perm-chip"><input type="checkbox" id="aiPdf" ${nPdf ? "checked" : "disabled"} onchange="aiWarnUpdate()"> 📄 আপলোড করা PDF ${nPdf ? "(" + nPdf + "টি)" : "(নেই)"}</label>
+      </div>
+      <div class="field"><label>📝 নিজের নোট বা ট্রান্সক্রিপ্ট (ঐচ্ছিক, যত বেশি দেবেন প্রশ্ন তত নির্ভুল হবে)</label>
+        <textarea id="aiNotes" rows="5" placeholder="ক্লাসের মূল পয়েন্ট বা ভিডিওর লেখা এখানে পেস্ট করুন…" oninput="aiWarnUpdate()"></textarea></div>
+      <div class="grid">
+        <div class="field"><label>কয়টি প্রশ্ন</label><select id="aiCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+        <div class="field"><label>কঠিনতা</label><select id="aiDiff"><option value="mixed">মিশ্র</option><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></div>
+      </div>
+      <div id="aiWarn" class="auth-msg"></div>
+      <button id="aiGo" onclick="aiGenerate()">✨ প্রশ্ন বানান</button>
+      <div class="muted small">ℹ️ ফ্রি AI ব্যবহার হয়, তাই ক্লাসের ভিডিও/PDF/নোট Google-এর কাছে যায়। পেইড কোর্সের গোপন কনটেন্ট হলে আগে ভেবে নিন।</div>
+    </div>
+    <div id="aiStep2" class="stack hidden"></div>
+  </div>`, true);
+  aiWarnUpdate();
+};
+window.aiWarnUpdate = function() {
+  const v = document.getElementById("aiVid"), p = document.getElementById("aiPdf"), n = document.getElementById("aiNotes");
+  if (!n) return;
+  const any = (v && v.checked) || (p && p.checked) || n.value.trim();
+  const w = document.getElementById("aiWarn");
+  w.className = "auth-msg" + (any ? "" : " err");
+  w.textContent = any ? "" : "⚠️ কিছুই বাছা নেই, তাই শুধু ক্লাসের নামের ভিত্তিতে প্রশ্ন হবে। নোট বা PDF দিলে অনেক বেশি নির্ভুল হবে।";
+};
+window.aiGenerate = async function() {
+  const ctx = aiCtx; if (!ctx) return;
+  const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2");
+  const body = {
+    courseId: ctx.cid, chapterId: ctx.chid, classId: ctx.clid,
+    count: Number(document.getElementById("aiCount").value), difficulty: document.getElementById("aiDiff").value,
+    notes: document.getElementById("aiNotes").value.trim(),
+    useVideo: !!(document.getElementById("aiVid") && document.getElementById("aiVid").checked),
+    usePdf: !!(document.getElementById("aiPdf") && document.getElementById("aiPdf").checked)
+  };
+  s1.classList.add("hidden"); s2.classList.remove("hidden");
+  s2.innerHTML = `<div class="ai-wait"><div class="ai-spin"></div><b>AI প্রশ্ন বানাচ্ছে…</b><span class="muted small">ভিডিও বা PDF থাকলে ১০–৬০ সেকেন্ড লাগতে পারে। এই উইন্ডো খোলা রাখুন।</span></div>`;
+  let r = null;
+  try { await waitSaved(); r = await api("/api/admin/ai-quiz", { method: "POST", token: adminToken, body }); } catch { r = null; }
+  if (!aiCtx || aiCtx.id !== ctx.id || !document.getElementById("aiStep2")) return;          // মাঝখানে উইন্ডো বন্ধ হলে কিছু করা হবে না
+  if (r && r.status === 401) { closeModal(); sessionExpired("admin"); return; }
+  if (!r || !r.ok || !r.data || !r.data.questions) {
+    const msg = !r ? "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।" : (AI_ERR[r.data && r.data.error] || "AI এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
+    s2.innerHTML = `<div class="ai-fail"><div style="font-size:2.4rem">😕</div><div>${esc(msg)}</div><div class="row" style="justify-content:center"><button onclick="aiRetry()">↩ ফিরে যান</button></div></div>`;
+    if (window.sfx) sfx("error"); return;
+  }
+  ctx.qs = r.data.questions.slice(); ctx.used = r.data.used || {}; ctx.model = r.data.model || "";
+  ctx.asked = { video: body.useVideo, pdf: body.usePdf };
+  renderAiResult();
+  if (window.sfx) sfx("success");
+};
+window.aiRetry = function() {
+  const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2"); if (!s1) return;
+  s2.classList.add("hidden"); s2.innerHTML = ""; s1.classList.remove("hidden");
+};
+function renderAiResult() {
+  const ctx = aiCtx, s2 = document.getElementById("aiStep2"); if (!ctx || !s2) return;
+  const u = ctx.used || {}, a = ctx.asked || {};
+  const chips = [u.video ? "▶️ ভিডিও" : "", u.pdf ? "📄 PDF" : "", u.notes ? "📝 নোট" : ""].filter(Boolean);
+  const lost = a.video && !u.video ? '<span class="cchip draft">⚠️ ভিডিও পড়া যায়নি</span>' : "";
+  s2.innerHTML = `
+    <div class="ai-head"><b id="aiCountLbl"></b>${chips.length ? '<span class="cchip ok">উৎস: ' + chips.join(" + ") + '</span>' : '<span class="cchip draft">শুধু ক্লাসের নাম থেকে</span>'}${lost}</div>
+    <div class="ai-note">⚠️ AI ভুল করতে পারে। যোগ করার আগে প্রশ্ন ও উত্তর দেখে নিন। ভুল প্রশ্ন ✕ দিয়ে বাদ দিন, ভুল উত্তর হলে সঠিক অপশনে চাপ দিয়ে বদলে দিন।</div>
+    <div id="aiList" class="ai-list"></div>
+    <div class="field"><label>কুইজের নাম</label><input id="aiTitle" value="${esc(ctx.classTitle)} – AI কুইজ"></div>
+    <div class="row"><button id="aiSaveBtn" onclick="aiSave()"></button><button class="secondary" onclick="aiRetry()">🔄 আবার বানান</button></div>`;
+  renderAiList();
+}
+function renderAiList() {
+  const ctx = aiCtx, host = document.getElementById("aiList"); if (!ctx || !host) return;
+  host.innerHTML = ctx.qs.map((q, i) => `<div class="ai-q" style="--i:${i}">
+      <button type="button" class="secondary sm ai-del" onclick="aiDel(${i})" title="এই প্রশ্ন বাদ দিন" aria-label="বাদ দিন">✕</button>
+      <b>${i + 1}. ${esc(q.q)}</b>
+      <div class="ai-opts">${q.options.map((o, k) => `<div class="ai-o ${k === q.correct ? "ok" : ""}" onclick="aiSetCorrect(${i},${k})" title="এটাকে সঠিক উত্তর করুন"><span class="sp-l">${AI_LET[k]}</span><span>${esc(o)}</span>${k === q.correct ? "<em>✓ সঠিক</em>" : ""}</div>`).join("")}</div>
+      ${q.explanation ? `<small class="muted">💡 ${esc(q.explanation)}</small>` : ""}</div>`).join("") || '<div class="empty">সব প্রশ্ন বাদ দেওয়া হয়েছে। আবার বানান।</div>';
+  const n = ctx.qs.length, lbl = document.getElementById("aiCountLbl"), btn = document.getElementById("aiSaveBtn");
+  if (lbl) lbl.textContent = "✅ " + n + "টি প্রশ্ন তৈরি হয়েছে";
+  if (btn) { btn.textContent = "✅ কুইজে যোগ করুন (" + n + "টি)"; btn.disabled = n === 0; }
+}
+window.aiDel = function(i) { if (!aiCtx) return; aiCtx.qs.splice(i, 1); renderAiList(); };
+window.aiSetCorrect = function(i, k) { if (!aiCtx || !aiCtx.qs[i]) return; aiCtx.qs[i].correct = k; renderAiList(); if (window.sfx) sfx("pop"); };
+window.aiSave = function() {
+  const ctx = aiCtx; if (!ctx || !ctx.qs.length) return;
+  const title = (document.getElementById("aiTitle").value || "").trim() || ctx.classTitle + " – AI কুইজ";
+  db.quizzes.push({ id: uid(), courseId: ctx.cid, title, questions: ctx.qs.map(q => ({ q: q.q, options: q.options.slice(), correct: q.correct })) });
+  saveDB(); const n = ctx.qs.length; aiCtx = null; closeModal();
+  toast("🎉 " + n + "টি প্রশ্নের কুইজ যোগ হয়েছে। ‘MCQ কুইজ’ ট্যাবে দেখুন", "ok");
+  if (window.confetti) window.confetti(innerWidth / 2, innerHeight / 3);
+  try { renderAdminQuizzes(); } catch (_) {}
+};
+
+
 function moveItem(list, i, dir) {
   const j = i + dir;
   if (i < 0 || j < 0 || j >= list.length) return false;
@@ -3910,6 +4090,7 @@ window.deleteClass = function(cid, chid, clid) {
 };
 
 function renderAdminQuizzes() {
+  fillAiSelects();
   const sel = document.getElementById("quizCourseSelect");
   sel.innerHTML = db.courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join("");
   document.getElementById("adminQuizList").innerHTML = db.quizzes.length ? db.quizzes.map(q => `
