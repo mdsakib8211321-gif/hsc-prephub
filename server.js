@@ -470,10 +470,10 @@ const MAX_IMG_B64 = 12 * 1024 * 1024;    // ~9MB chhobi (frontend age-i chhoto k
 const MAIL = { brevo: process.env.BREVO_API_KEY || "", resend: process.env.RESEND_API_KEY || "",
   from: process.env.MAIL_FROM || "", name: process.env.MAIL_FROM_NAME || "HSC PrepHub" };
 const mailReady = () => !!(MAIL.from && (MAIL.brevo || MAIL.resend));
-function postJson(url, headers, body) {
+function postJson(url, headers, body, timeoutMs) {
   return new Promise((resolve, reject) => {
     const u = new URL(url), data = JSON.stringify(body);
-    const rq = https.request({ hostname: u.hostname, path: u.pathname + u.search, method: "POST", timeout: 15000,
+    const rq = https.request({ hostname: u.hostname, path: u.pathname + u.search, method: "POST", timeout: timeoutMs || 15000,
       headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data), ...headers } }, (r) => {
       const ch = []; r.on("data", (c) => ch.push(c));
       r.on("end", () => resolve({ status: r.statusCode, body: Buffer.concat(ch).toString("utf8") }));
@@ -500,6 +500,52 @@ const resetMailHtml = (name, code) => `<div style="font-family:Arial,sans-serif;
   <p>আপনার পাসওয়ার্ড রিসেট কোড:</p>
   <p style="font-size:34px;font-weight:800;letter-spacing:8px;background:#eef2ff;color:#4338ca;padding:14px;border-radius:12px;text-align:center">${code}</p>
   <p style="color:#64748b;font-size:13px">এই কোড ১৫ মিনিট পর্যন্ত কাজ করবে। আপনি রিসেট চাননি? তাহলে এই ইমেইল উপেক্ষা করুন।</p></div>`;
+
+/* ---------- AI quiz (Google Gemini, free tier) ----------
+ * Environment variable:
+ *   GEMINI_API_KEY = aistudio.google.com/apikey theke free key
+ *   GEMINI_MODEL   = (optional) model-er naam. Na dile ekta talika ekta ekta kore try kora hoy.
+ */
+const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-flash-lite-latest"].filter(Boolean).filter((m, i, a) => a.indexOf(m) === i);
+const aiHits = new Map();   // admin -> [somoy] (ghonta-e sorboccho 12 bar, jate free quota shesh na hoy)
+function aiLimited(key, max) {
+  const now = Date.now(), list = (aiHits.get(key) || []).filter((t) => now - t < 3600000);
+  if (list.length >= (max || 12)) { aiHits.set(key, list); return true; }
+  list.push(now); aiHits.set(key, list); return false;
+}
+async function readMediaBuffer(name, maxBytes) {
+  if (!/^[a-f0-9]{32}\.[a-z0-9]{2,5}$/.test(name)) return null;
+  const f = await bucket.find({ filename: name }).limit(1).next();
+  if (!f || f.length > maxBytes) return null;
+  const chunks = []; for await (const c of bucket.openDownloadStream(f._id)) chunks.push(c);
+  return Buffer.concat(chunks);
+}
+function ytNormalize(u) {
+  const m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,15})/.exec(String(u || "").trim());
+  return m ? "https://www.youtube.com/watch?v=" + m[1] : null;
+}
+function shuffleInPlace(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(0, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function parseAiQuestions(text, count) {
+  let t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+  let data; try { data = JSON.parse(t); } catch { const m = /\{[\s\S]*\}|\[[\s\S]*\]/.exec(t); if (!m) return []; try { data = JSON.parse(m[0]); } catch { return []; } }
+  const list = Array.isArray(data) ? data : arr(data && data.questions);
+  const seen = new Set(), out = [];
+  for (const x of list) {
+    if (!isObj(x)) continue;
+    const q = str(x.q || x.question, 300).trim();
+    let options = arr(x.options).map((o) => str(o, 150).trim());
+    const correct = Number(x.correct);
+    if (q.length < 5 || options.length !== 4 || options.some((o) => !o) || new Set(options).size !== 4) continue;
+    if (!Number.isInteger(correct) || correct < 0 || correct > 3 || seen.has(q)) continue;
+    seen.add(q);
+    const items = options.map((t, i) => ({ t, ok: i === correct }));
+    shuffleInPlace(items);                      // AI proay prothom/dwitiyo option-ei uttor rakhe, tai ghure deya hoy
+    out.push({ q, options: items.map((i) => i.t), correct: items.findIndex((i) => i.ok), explanation: str(x.explanation, 300).trim() });
+    if (out.length >= count) break;
+  }
+  return out;
+}
 
 async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
@@ -697,6 +743,75 @@ async function route(req, res) {
     const url = await externalize(data);
     if (typeof url !== "string" || !url.startsWith("/media/")) return json(res, 400, { error: "bad_image" });
     return json(res, 200, { ok: true, url });
+  }
+
+  /* ---------- notun: AI diye class theke quiz toiri (admin) ---------- */
+  if (M === "POST" && p === "/api/admin/ai-quiz") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "admin") return json(res, 401, sessionBody(req));
+    if (adminPerms(sess) && !adminPerms(sess).quizzes) return json(res, 403, { error: "no_permission" });
+    if (!GEMINI_KEY) return json(res, 503, { error: "ai_not_configured" });
+    const a = currentAdmin(sess);
+    if (aiLimited("ai|" + (a ? a.id : "owner"), 12)) return json(res, 429, { error: "rate_limited" });
+    const b = await readJson(req);
+    const course = state.courses.find((c) => c.id === b.courseId);
+    const chapter = course && arr(course.chapters).find((x) => x.id === b.chapterId);
+    const cls = chapter && arr(chapter.classes).find((x) => x.id === b.classId);
+    if (!cls) return json(res, 404, { error: "no_class" });
+    const count = Math.min(20, Math.max(3, parseInt(b.count, 10) || 10));
+    const diff = { easy: "সহজ", medium: "মাঝারি", hard: "কঠিন", mixed: "সহজ-মাঝারি-কঠিন মিশিয়ে" }[b.difficulty] || "সহজ-মাঝারি-কঠিন মিশিয়ে";
+    const notes = str(b.notes, 20000).trim();
+    const yt = b.useVideo !== false && cls.videoType !== "local" && cls.videoType !== "embed" ? ytNormalize(cls.videoSource) : null;
+    const pdfParts = [];
+    if (b.usePdf !== false) {
+      let total = 0;
+      for (const u of arr(cls.pdfs).slice(0, 3)) {
+        const m = /^\/media\/([a-f0-9]{32}\.pdf)$/.exec(String(u)); if (!m) continue;
+        const buf = await readMediaBuffer(m[1], 12 * 1024 * 1024 - total); if (!buf) continue;
+        total += buf.length; pdfParts.push({ inline_data: { mime_type: "application/pdf", data: buf.toString("base64") } });
+      }
+    }
+    const prompt = `তুমি বাংলাদেশের HSC স্তরের একজন অভিজ্ঞ শিক্ষক। নিচের ক্লাসের উপকরণ (ভিডিও / পিডিএফ / নোট) থেকে ঠিক ${count}টি MCQ প্রশ্ন বানাও।
+কোর্স: ${str(course.title, 200)}
+অধ্যায়: ${str(chapter.title, 200)}
+ক্লাস: ${str(cls.title, 200)}
+কঠিনতা: ${diff}
+
+নিয়ম:
+- প্রশ্ন ও অপশন বাংলায় লেখো; পারিভাষিক শব্দ ইংরেজিতে রাখা যাবে।
+- প্রতিটি প্রশ্নে ঠিক ৪টি অপশন থাকবে, ঠিক একটি সঠিক, বাকি তিনটি বিশ্বাসযোগ্য কিন্তু ভুল।
+- শুধু দেওয়া উপকরণে যা আছে তার ভিত্তিতে প্রশ্ন করো; উপকরণে নেই এমন তথ্য বানিয়ে বলবে না।
+- কোনো উপকরণ না থাকলে ক্লাসের নাম ও HSC সিলেবাসের নির্ভরযোগ্য জ্ঞান থেকে প্রশ্ন করো।
+- প্রশ্নগুলো আলাদা আলাদা বিষয়ের ওপর হবে, একই প্রশ্ন বারবার নয়।
+- "correct" হলো সঠিক অপশনের ইনডেক্স (০ থেকে শুরু, ০-৩)।
+- "explanation" এ এক লাইনে সংক্ষিপ্ত ব্যাখ্যা দাও।
+শুধু JSON ফেরত দাও, এই ফরম্যাটে: {"questions":[{"q":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}]}${notes ? "\n\nশিক্ষকের নোট / ট্রান্সক্রিপ্ট:\n" + notes : ""}`;
+    const build = (withVideo) => [...(withVideo && yt ? [{ file_data: { file_uri: yt } }] : []), ...pdfParts, { text: prompt }];
+    let withVideo = !!yt, text = "", usedModel = "", err = "ai_failed";
+    for (const model of GEMINI_MODELS) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let r;
+        try {
+          r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
+            { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
+        } catch (e) { console.error("gemini request failed:", e.message); err = "ai_failed"; break; }
+        if (r.status === 400 && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
+        if (r.status === 401 || r.status === 403) return json(res, 502, { error: "ai_key" });
+        if (r.status === 404) { err = "ai_model"; break; }                        // ei model nai -> porer model
+        if (r.status === 429) { err = "ai_quota"; break; }                        // ei model-er free limit shesh -> porer model
+        if (r.status >= 300) { console.error("gemini error", r.status, r.body.slice(0, 300)); err = "ai_failed"; break; }
+        let j = null; try { j = JSON.parse(r.body); } catch {}
+        if (j && j.promptFeedback && j.promptFeedback.blockReason) return json(res, 422, { error: "ai_blocked" });
+        const cand = j && j.candidates && j.candidates[0];
+        text = cand && cand.content ? arr(cand.content.parts).map((x) => (x && x.text) || "").join("") : "";
+        usedModel = model; break;
+      }
+      if (text) break;
+    }
+    if (!text) return json(res, err === "ai_quota" ? 429 : 502, { error: err });
+    const questions = parseAiQuestions(text, count);
+    if (questions.length < 3) return json(res, 502, { error: "ai_bad_output" });
+    return json(res, 200, { ok: true, questions, used: { video: withVideo && !!yt, pdf: pdfParts.length > 0, notes: !!notes }, model: usedModel });
   }
 
   /* ---------- notun: password bhule gele (email-e 6 digit code) ---------- */
