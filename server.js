@@ -63,13 +63,13 @@ function defaults() {
         pdfs: ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"], isFree: true }] }]
     }],
     notices: [{ id: "n1", title: "স্বাগতম", body: "HSC PrepHub এ আপনাকে স্বাগতম।", date: new Date().toISOString() }],
-    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [],
+    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [],
     numbers: { bkash: "01700000000", nagad: "01800000000" }
   };
 }
 function normalizeState(d) {
   if (!isObj(d)) d = defaults();
-  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
+  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "games"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
   if (!isObj(d.numbers)) d.numbers = { bkash: "", nagad: "" };
   if (!d.adminUser) d.adminUser = "BILLU";
   if (!isHex64(d.adminPassHash) && !String(d.adminPassHash || "").startsWith("fb_")) d.adminPassHash = DEFAULT_ADMIN_HASH;
@@ -98,7 +98,7 @@ function enqueue(fn) {
 }
 
 // Prottek dhoroner data nijer collection-e: ekta item = ekta document (_id = item.id).
-const COLS = ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "admins"];
+const COLS = ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "admins", "games"];
 const lastSaved = {};      // collection -> Map(id -> json)  (last DB-te ja likha ache)
 let lastSettings = "";
 
@@ -326,7 +326,7 @@ function viewFor(role, me) {
   });
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
-    adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), numbers: state.numbers, theme: state.theme,
+    adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), numbers: state.numbers, theme: state.theme,
     students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: mine("messages"), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
@@ -347,6 +347,30 @@ function mergeShared(serverList, clientList, baseRev, newRev, replace) {
   if (!replace) for (const s of serverList) if (!seen.has(s.id) && s._rev > baseRev) out.push(s);
   return out;
 }
+/* ---------- game set (card match / speed MCQ / hangman) ---------- */
+const GAME_MIN = { match: 4, speed: 5, hangman: 3 };
+function cleanGame(g) {
+  if (!GAME_MIN[g.type]) return null;
+  const out = { id: str(g.id, 64) || uid(), type: g.type, title: str(g.title, 120).trim(), draft: g.draft === true, items: [] };
+  if (!out.title) return null;
+  for (const x of arr(g.items).slice(0, 300)) {
+    if (!isObj(x)) continue;
+    if (g.type === "match") {
+      const a = str(x.a, 120).trim(), b = str(x.b, 200).trim();
+      if (a && b) out.items.push({ a, b });
+    } else if (g.type === "hangman") {
+      const word = str(x.word, 40).toUpperCase().replace(/[^A-Z]/g, "");
+      if (word.length >= 3 && word.length <= 20) out.items.push({ word, hint: str(x.hint, 160).trim() });
+    } else {
+      const q = str(x.q, 300).trim();
+      const options = arr(x.options).slice(0, 4).map((o) => str(o, 150).trim());
+      const correct = Number(x.correct);
+      if (q && options.length >= 2 && options.every(Boolean) && Number.isInteger(correct) && correct >= 0 && correct < options.length) out.items.push({ q, options, correct });
+    }
+  }
+  return out.items.length >= GAME_MIN[g.type] ? out : null;
+}
+
 async function applyAdminState(inc, baseRev, replace, sess) {
   const perms = adminPerms(sess);                 // null = full access (owner / purono session)
   const can = (key) => !perms || perms[key];
@@ -355,6 +379,7 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   if (can("courses")) state.courses = await walkMedia(arr(inc.courses).filter(isObj)); // async kaj age, tarpor sob sync
   if (can("notices")) state.notices = arr(inc.notices).filter(isObj).map((n) => { if (!n.id) n.id = uid(); return n; });
   if (can("quizzes")) state.quizzes = arr(inc.quizzes).filter(isObj);
+  if (can("quizzes")) state.games = arr(inc.games).filter(isObj).slice(0, 200).map(cleanGame).filter(Boolean);   // gem set-o "quizzes" permission-e
   if (can("payments") && isObj(inc.numbers)) state.numbers = { bkash: str(inc.numbers.bkash, 40), nagad: str(inc.numbers.nagad, 40) };
   if (can("settings") && THEMES.includes(inc.theme)) state.theme = inc.theme;
   if (typeof inc.adminUser === "string" && inc.adminUser.trim()) state.adminUser = inc.adminUser.trim().slice(0, 100);
