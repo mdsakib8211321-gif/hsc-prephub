@@ -916,6 +916,62 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
 .ai-o.ok .sp-l{background:#22c55e}
 .ai-o em{margin-left:auto;font-style:normal;font-weight:800;font-size:.75rem;color:#16a34a}
 [data-theme="dark"] .ai-o em{color:#4ade80}
+
+/* ===================== ROUND 9: materials, robots, login monitor, AI games ===================== */
+#admin-robotAdmin{--ca:#0891b2;--cb:#2563eb;--cs:rgba(8,145,178,.13)}
+@keyframes rbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes rbWave{0%,100%{transform:rotate(0)}30%{transform:rotate(-28deg)}60%{transform:rotate(12deg)}}
+@keyframes rbPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.25)}}
+@keyframes rbTalk{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.9)}}
+@keyframes rbBubIn{0%{opacity:0;transform:translateY(8px) scale(.85)}100%{opacity:1;transform:none}}
+/* materials */
+.cm-mats{display:grid;gap:6px;padding:10px;border-radius:14px;background:var(--cs,rgba(124,58,237,.1));border:1px dashed color-mix(in srgb,var(--ca,#7c3aed) 40%,var(--line))}
+.cm-mat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.mat-ic{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:1.3rem;flex:none;background:linear-gradient(135deg,var(--ca,#7c3aed),var(--cb,#db2777))}
+.mat-t{display:grid;flex:1;min-width:120px;gap:1px;line-height:1.25}
+.mat-t small{color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mat-box{display:grid;gap:8px;padding:12px;border-radius:16px;background:linear-gradient(120deg,var(--cs),transparent 80%),var(--bg);border:1px solid color-mix(in srgb,var(--ca) 30%,var(--line))}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.mat-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.mat-item:hover{transform:translateY(-3px);border-color:var(--ca);box-shadow:0 10px 20px -12px var(--ca)}
+.mat-go{font-size:.78rem;font-weight:800;color:var(--ca);white-space:nowrap}
+.note-body{white-space:pre-wrap;line-height:1.7;max-height:60vh;overflow:auto;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+/* robots */
+.rb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.rb-card.card{display:grid;gap:6px;justify-items:center;text-align:center;padding:14px 10px}
+.rb-prev{width:92px;height:110px;display:grid;place-items:center}
+.rb-prev .rb-svg,.rb-prev .rb-img{width:100%;height:100%}
+.rb-upprev{width:110px;height:110px;object-fit:contain;border-radius:14px;background:repeating-conic-gradient(#e2e8f0 0 25%,#f8fafc 0 50%) 0 0/16px 16px}
+.rb-svg{overflow:visible}
+.rb-img{object-fit:contain;animation:rbFloat 3s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.rb-float{animation:rbFloat 3s ease-in-out infinite}
+.rb-eyes{animation:rbBlink 4.2s infinite;transform-origin:60px 59px;transform-box:view-box}
+.rb-arm-r{transform-origin:95px 98px;transform-box:view-box}
+.rb-ant,.rb-chest{animation:rbPulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.rb-mouth{transform-origin:60px 74px;transform-box:view-box}
+.rbt{position:fixed;right:14px;bottom:96px;z-index:140;width:92px;display:grid;justify-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.rbt-body{width:84px;height:100px;cursor:grab;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));transition:transform .2s;-webkit-tap-highlight-color:transparent}
+.rbt-body:hover{transform:scale(1.08)}
+.rbt.drag .rbt-body{cursor:grabbing;transform:scale(1.14) rotate(-4deg)}
+.rbt-body .rb-svg,.rbt-body .rb-img{width:100%;height:100%}
+.rbt.waving .rb-arm-r{animation:rbWave .7s ease-in-out infinite}
+.rbt.talking .rb-mouth{animation:rbTalk .3s ease-in-out infinite}
+.rbt-bub{position:absolute;bottom:108px;right:0;width:max-content;max-width:210px;padding:9px 12px;border-radius:16px 16px 4px 16px;font-size:.84rem;font-weight:650;line-height:1.35;color:#0f172a;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform-origin:bottom right}
+.rbt-bub.show{opacity:1;animation:rbBubIn .35s cubic-bezier(.2,.9,.3,1.3) both}
+.rbt-x{position:absolute;top:-6px;right:-4px;width:24px;height:24px;padding:0!important;border-radius:50%!important;font-size:.7rem;display:grid;place-items:center;opacity:.85}
+.rbt.min .rbt-body,.rbt.min .rbt-bub{display:none}
+.rbt.min{width:auto}
+.rbt.min .rbt-x{position:static;width:46px;height:46px;font-size:1.4rem}
+/* login monitor */
+.login-box{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.login-line{flex-basis:100%;font-size:.85rem;word-break:break-word}
+.lh-row{display:grid;gap:4px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:.9rem}
+.lh-active{border-color:#22c55e;background:rgba(34,197,94,.12)}
+.lh-warn{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.1)}
+.ai-pair{padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.ai-word{font-size:1.2rem;letter-spacing:3px}
+html[data-color="glass"] :is(.cm-mats,.cm-mat,.mat-box,.mat-item,.lh-row,.note-body,.ai-pair){background:var(--gsoft)!important;border:1px solid var(--gb)!important;box-shadow:inset 0 1.5px 0 var(--gh)!important}
 </style>
 </head>
 <body>
@@ -1035,6 +1091,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
         <button class="active" data-perm="courses" onclick="adminTab('manage', this)">কোর্স ম্যানেজমেন্ট</button>
         <button data-perm="quizzes" onclick="adminTab('quizAdmin', this)">MCQ কুইজ</button>
         <button data-perm="quizzes" onclick="adminTab('gameAdmin', this)">🎮 গেম</button>
+        <button data-perm="courses" onclick="adminTab('robotAdmin', this)">🤖 রোবট</button>
         <button data-perm="payments" onclick="adminTab('paymentAdmin', this)">পেমেন্ট যাচাই</button>
         <button data-perm="coupons" onclick="adminTab('couponAdmin', this)">🎟 কুপন</button>
         <button data-perm="students" onclick="adminTab('studentList', this)">স্টুডেন্ট তালিকা</button>
@@ -1054,6 +1111,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
             <div class="thumb-row"><input id="newCourseThumb" placeholder="URL বসান অথবা ছবি আপলোড করুন" oninput="updateThumbPrev('newCourseThumb')"><button type="button" class="secondary" id="newCourseThumbBtn" onclick="pickThumb('newCourseThumb')">📷 আপলোড</button></div>
             <img class="thumb-prev" id="newCourseThumbPrev" alt="" hidden></div>
           <div class="field"><label>কোর্সের বিবরণ</label><textarea id="newCourseDesc" placeholder="কোর্স সম্পর্কে লিখুন..."></textarea></div>
+          <div class="field"><label>🤖 এই কোর্সের মিনি রোবট (ভিডিও খুললে স্টুডেন্টের স্ক্রিনে থাকবে)</label><select id="newCourseRobot"></select></div>
           <label class="perm-chip draft-chip"><input type="checkbox" id="newCourseDraft"> 📝 ড্রাফট হিসেবে সেভ করুন (ছাত্ররা দেখবে না)</label>
           <button onclick="addCourse()">কোর্স যোগ করুন</button>
         </div>
@@ -1099,6 +1157,16 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
       </div>
 
       <div id="admin-gameAdmin" class="hidden">
+        <div class="card stack ai-card">
+          <h3>🤖 AI দিয়ে গেম বানান</h3>
+          <p class="muted small" style="margin:0">কোর্স, কোনো ক্লাস বা ম্যাটেরিয়াল (PDF) বেছে নিন। AI ভিডিও, PDF বা আপনার নোট দেখে নিজেই গেম সেট বানিয়ে দেবে, আপনি দেখে এক ক্লিকে যোগ করবেন।</p>
+          <div class="grid">
+            <div class="field"><label>কোর্স</label><select id="aiGCourse" onchange="aiGFill()"></select></div>
+            <div class="field"><label>উৎস</label><select id="aiGSource"></select></div>
+            <div class="field"><label>গেমের ধরন</label><select id="aiGType"><option value="match">🃏 কার্ড মেলানো</option><option value="speed">⚡ দ্রুত MCQ</option><option value="hangman">🔤 শব্দ অনুমান</option></select></div>
+          </div>
+          <button onclick="aiGFromSelects()">✨ AI দিয়ে গেম বানান</button>
+        </div>
         <div class="card stack">
           <h3 id="gameFormTitle">🎮 নতুন গেম সেট বানান</h3>
           <div class="grid">
@@ -1116,6 +1184,26 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
           </div>
         </div>
         <div class="section stack" id="adminGameList"></div>
+      </div>
+
+      <div id="admin-robotAdmin" class="hidden">
+        <div class="card stack">
+          <h3>🤖 মিনি রোবট</h3>
+          <p class="muted small" style="margin:0">কোর্সের ভিডিও খুললে স্টুডেন্টের স্ক্রিনে রোবট ভেসে থাকবে, মাঝে মাঝে উৎসাহ দেবে। কোন কোর্সে কোন রোবট থাকবে তা কোর্স এডিটে বেছে নিন, অথবা নিচ থেকে সব কোর্সে একসাথে বসান। ৫টি প্রিসেট আছে, নিজের ছবি দিয়েও যত খুশি রোবট বানাতে পারবেন।</p>
+          <div id="robotPresetGrid" class="rb-grid"></div>
+        </div>
+        <div class="card stack">
+          <h3 id="robotFormTitle">➕ নিজের রোবট যোগ করুন</h3>
+          <div class="grid">
+            <div class="field"><label>রোবটের নাম *</label><input id="rbName" maxlength="40" placeholder="যেমন: টুনটুনি"></div>
+            <div class="field"><label>ছবি * (PNG/GIF/SVG, ব্যাকগ্রাউন্ড ছাড়া হলে ভালো)</label><input type="file" id="rbFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onchange="rbPickImg(this)"></div>
+          </div>
+          <img id="rbPrev" class="rb-upprev" alt="" hidden>
+          <div class="field"><label>রোবট যা বলবে (ঐচ্ছিক, প্রতি লাইনে একটা বাক্য)</label><textarea id="rbMsgs" rows="4" placeholder="যেমন:&#10;আজ একটা নতুন কিছু শিখি!&#10;তুমি পারবে, আমি জানি 💪"></textarea></div>
+          <div id="rbMsg" class="auth-msg"></div>
+          <div class="row"><button id="rbSaveBtn" onclick="saveRobot()">✅ রোবট সেভ করুন</button><button class="secondary hidden" id="rbCancelBtn" onclick="resetRobotForm()">বাতিল</button></div>
+        </div>
+        <div class="section stack" id="adminRobotList"></div>
       </div>
 
       <div id="admin-paymentAdmin" class="hidden">
@@ -1399,7 +1487,7 @@ async function verifyStudentPin(email, storedHash, pin) {
 
 function normalizeDB(d) {
   if (!d || typeof d !== "object" || Array.isArray(d)) return makeDefaults();
-  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "progress", "coupons", "games"].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "progress", "coupons", "games", "robots"].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
   if (!d.numbers || typeof d.numbers !== "object") d.numbers = { bkash: "", nagad: "" };
   if (!d.adminUser) d.adminUser = "BILLU";
   if (!d.adminPassHash) d.adminPassHash = DEFAULT_ADMIN_HASH;
@@ -1472,7 +1560,8 @@ function patchMedia(serverCourses) {
 
 const LOGOUT_MSG = {
   other_device: "আপনার অ্যাকাউন্টে অন্য ডিভাইসে লগইন হয়েছে, তাই এখান থেকে লগআউট হয়েছে।",
-  pin_reset: "আপনার পাসকোড পরিবর্তন হয়েছে। নতুন পাসকোড দিয়ে আবার লগইন করুন।"
+  pin_reset: "আপনার পাসকোড পরিবর্তন হয়েছে। নতুন পাসকোড দিয়ে আবার লগইন করুন।",
+  admin_logout: "অ্যাডমিন আপনাকে লগআউট করিয়েছেন। আবার লগইন করুন।"
 };
 function sessionExpired(role, reason) {
   if (role === "admin") {
@@ -1612,6 +1701,7 @@ window.closeModal = function() {
   saveVideoPosition();
   clearTimeout(vpIdleTimer); clearTimeout(vpClickTimer);
   stopPlayback();
+  mascotStop();
   activeVideoContext = null; vpDragging = false;
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
   try { screen.orientation?.unlock?.(); } catch {}
@@ -1833,7 +1923,7 @@ function renderAllCourses() {
         <div class="cv-body">
           <h3>${esc(c.title)}</h3>
           <p class="muted small">${esc(c.desc)}</p>
-          <div class="cm-chips"><span class="cchip">📁 ${cnt.ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${cnt.cl}টি ক্লাস</span></div>
+          <div class="cm-chips"><span class="cchip">📁 ${cnt.ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${cnt.cl}টি ক্লাস</span>${(c.materials || []).length ? `<span class="cchip">📎 ${c.materials.length}টি ম্যাটেরিয়াল</span>` : ""}</div>
           ${pr && pr.total ? `<div class="prog"><div class="prog-bar"><span style="width:${pr.pct}%"></span></div><div class="muted small">${pr.pct}% সম্পন্ন</div></div>` : ""}
         </div>
         <div class="cv-foot">${btn}</div>
@@ -1881,13 +1971,14 @@ function renderMyEnrolledCourses() {
         <div class="ce-info">
           <h3><span class="chev">▶</span> ${esc(c.title)}</h3>
           ${c.desc ? `<p class="muted small ce-desc">${esc(c.desc)}</p>` : ""}
-          <div class="cm-chips"><span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${pr.total}টি ক্লাস</span><span class="cchip ok">✅ ${pr.done} সম্পন্ন</span></div>
+          <div class="cm-chips"><span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${pr.total}টি ক্লাস</span><span class="cchip ok">✅ ${pr.done} সম্পন্ন</span>${(c.materials || []).length ? `<span class="cchip">📎 ${c.materials.length}টি ম্যাটেরিয়াল</span>` : ""}</div>
           <div class="prog"><div class="prog-bar"><span style="width:${pr.pct}%"></span></div>
             <div class="muted small" style="margin-top:4px">${pr.done}/${pr.total} ক্লাস সম্পন্ন</div></div>
         </div>
       </div>
       ${open ? `<div class="ce-body">
         <div class="row">${nx ? `<button onclick="openClassPlayer('${c.id}','${nx.chapter.id}','${nx.cls.id}')">▶ ${pr.done ? "চালিয়ে যান" : "শুরু করুন"}</button>` : (pr.total ? "<b>🎉 কোর্স সম্পন্ন!</b>" : "")}</div>
+        ${studentMatsHtml(c)}
         ${chs.map((ch, hi) => {
           const chOpen = stuOpen.chapter[c.id] === ch.id;
           const cls = ch.classes || [];
@@ -2459,6 +2550,7 @@ window.openClassPlayer = function(cid, chid, clid) {
   setPlayerStatus('ভিডিও লোড হচ্ছে…');
   playerOpenCh = ch.id; stuOpen.course = c.id; stuOpen.chapter[c.id] = ch.id;   // ফিরে এলে এই কোর্স ও চ্যাপ্টারই খোলা থাকবে
   updateDoneBtn();
+  mascotStart(c, cl);
   try {
     const mp = myProgress();
     if (currentStudent && !(mp?.last && mp.last.classId === cl.id)) {
@@ -2956,7 +3048,7 @@ function renderAdmin() {
 
 window.adminTab = function(tab, btn) {
   curAdminTab = tab;
-  ["manage", "quizAdmin", "gameAdmin", "paymentAdmin", "couponAdmin", "studentList", "messagesAdmin", "noticeAdmin", "settingsAdmin"].forEach(t => {
+  ["manage", "quizAdmin", "gameAdmin", "robotAdmin", "paymentAdmin", "couponAdmin", "studentList", "messagesAdmin", "noticeAdmin", "settingsAdmin"].forEach(t => {
     document.getElementById("admin-" + t).classList.toggle("hidden", t !== tab);
   });
   if (btn) {
@@ -2966,9 +3058,10 @@ window.adminTab = function(tab, btn) {
   if (tab === "manage") renderAdminCourses();
   if (tab === "quizAdmin") renderAdminQuizzes();
   if (tab === "gameAdmin") renderAdminGames();
+  if (tab === "robotAdmin") renderAdminRobots();
   if (tab === "paymentAdmin") renderAdminPayments();
   if (tab === "couponAdmin") renderAdminCoupons();
-  if (tab === "studentList") renderAdminStudents();
+  if (tab === "studentList") { renderAdminStudents(); loadLoginSummary(); }
   if (tab === "messagesAdmin") renderAdminMessages();
   if (tab === "noticeAdmin") renderAdminNotices();
   if (tab === "settingsAdmin") { renderThemeSwatches(); renderAdminAccounts(); }
@@ -2981,7 +3074,7 @@ window.addCourse = function() {
   const thumb = document.getElementById("newCourseThumb").value.trim();
   const desc = document.getElementById("newCourseDesc").value.trim();
   if (!title) { toast("কোর্সের নাম দিন", "err"); return; }
-  const nc = { id: uid(), title, desc, price, thumb, chapters: [], draft: !!(document.getElementById("newCourseDraft") && document.getElementById("newCourseDraft").checked) };
+  const nc = { id: uid(), title, desc, price, thumb, chapters: [], materials: [], robotId: (document.getElementById("newCourseRobot") || {}).value || "", draft: !!(document.getElementById("newCourseDraft") && document.getElementById("newCourseDraft").checked) };
   db.courses.push(nc); adminOpen.course = nc.id; adminOpen.chapter[nc.id] = null;
   saveDB(); toast("কোর্স যোগ হয়েছে", "ok"); renderAdminCourses();
   document.getElementById("newCourseTitle").value = "";
@@ -3005,6 +3098,7 @@ window.toggleChapterOpen = function(cid, chid) {
 };
 
 function renderAdminCourses() {
+  fillRobotSelect("newCourseRobot", "r-robi");
   const host = document.getElementById("adminCourseList");
   if (!db.courses.length) { host.innerHTML = '<div class="empty">কোনো কোর্স নেই।</div>'; accAnim = null; return; }
   host.innerHTML = `<div class="cm-list">` + db.courses.map((c, ci) => {
@@ -3019,7 +3113,7 @@ function renderAdminCourses() {
         ${cthumb(c, "cm-thumb")}
         <div class="cm-info">
           <h3><span class="chev">▶</span> ${esc(c.title)}</h3>
-          <div class="cm-chips"><span class="cchip price">${priceLabel(c)}</span><span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${clsCount}টি ক্লাস</span>${c.draft ? '<span class="cchip draft">📝 ড্রাফট · ছাত্ররা দেখবে না</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}</div>
+          <div class="cm-chips"><span class="cchip price">${priceLabel(c)}</span><span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${clsCount}টি ক্লাস</span>${c.draft ? '<span class="cchip draft">📝 ড্রাফট · ছাত্ররা দেখবে না</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}${(c.materials || []).length ? '<span class="cchip">📎 ' + c.materials.length + 'টি ম্যাটেরিয়াল</span>' : ''}${(robotFor(c) || null) ? '<span class="cchip">🤖 ' + esc(robotFor(c).name) + '</span>' : ''}</div>
         </div>
       </div>
       ${isOpen ? `<div class="cm-body">
@@ -3027,9 +3121,11 @@ function renderAdminCourses() {
           <button class="secondary sm" onclick="openCourseEdit('${c.id}')">✏️ কোর্স এডিট</button>
           <button class="secondary sm" onclick="duplicateCourse('${c.id}')">📑 কপি করুন</button>
           <button class="secondary sm" onclick="toggleDraft('${c.id}')">${c.draft ? "🚀 পাবলিশ করুন" : "📝 ড্রাফটে রাখুন"}</button>
+          <button class="secondary sm" onclick="openMaterialModal('${c.id}')">📎 ম্যাটেরিয়াল যোগ</button>
           <button class="secondary sm" onclick="addChapterPrompt('${c.id}')">+ চ্যাপ্টার যোগ করুন</button>
           <button class="danger sm" onclick="deleteCourse('${c.id}')">কোর্স মুছুন</button>
         </div>
+        ${adminMatsHtml(c)}
         ${chs.map((ch, hi) => {
           const chOpen = adminOpen.chapter[c.id] === ch.id;
           const cls = ch.classes || [];
@@ -3673,6 +3769,7 @@ window.deleteGame = function(id) {
 };
 function renderAdminGames() {
   const host = document.getElementById("adminGameList"); if (!host) return;
+  fillAiGameSelects();
   gameFormHint();
   host.innerHTML = db.games.length ? db.games.map((g, i) => {
     const T = G_TYPES[g.type] || G_TYPES.match;
@@ -3686,26 +3783,361 @@ function renderAdminGames() {
 }
 
 
-// ================= 🤖 AI দিয়ে ক্লাস থেকে কুইজ =================
+// ================= 📎 কোর্স ম্যাটেরিয়াল (লিংক / PDF / বই / নোট) =================
+const MAT_META = { link: ["🔗", "লিংক"], pdf: ["📄", "PDF"], book: ["📚", "বই"], note: ["📝", "নোট"], other: ["🧩", "অন্যান্য"] };
+const matOk = u => /^(https?:\/\/|\/media\/)/i.test(String(u || ""));
+const matShort = u => { try { const x = new URL(u, location.href); return x.hostname + (x.pathname.length > 1 ? x.pathname.slice(0, 26) : ""); } catch { return String(u).slice(0, 40); } };
+let matFile = null;
+window.openMaterialModal = function(cid, mid) {
+  const c = db.courses.find(x => x.id === cid); if (!c) return;
+  const m = mid ? (c.materials || []).find(x => x.id === mid) : null;
+  matFile = null;
+  openModal(`<div class="stack">
+    <div class="fp-head"><h3 style="margin:0">${m ? "✏️ ম্যাটেরিয়াল এডিট" : "📎 ম্যাটেরিয়াল যোগ করুন"}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="muted small">📚 ${esc(c.title)}</div>
+    <div class="grid">
+      <div class="field"><label>ধরন</label><select id="matType" onchange="matTypeChange()">${Object.keys(MAT_META).map(k => `<option value="${k}" ${m && m.type === k ? "selected" : ""}>${MAT_META[k][0]} ${MAT_META[k][1]}</option>`).join("")}</select></div>
+      <div class="field"><label>নাম *</label><input id="matTitle" maxlength="150" value="${esc(m ? m.title : "")}" placeholder="যেমন: অধ্যায় ১ এর নোট"></div>
+    </div>
+    <div class="field" id="matUrlBox"><label>লিংক (URL)</label><input id="matUrl" value="${esc(m ? m.url : "")}" placeholder="https://… (Google Drive, ওয়েবসাইট, ই-বুক ইত্যাদি)"></div>
+    <div class="field" id="matFileBox"><label>অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ২৫ MB)</label><input type="file" id="matFile" accept="application/pdf" onchange="matPick(this)"><div class="muted small" id="matFileInfo"></div></div>
+    <div class="field"><label id="matDescLbl">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</label><textarea id="matDesc" rows="3">${esc(m ? m.desc || "" : "")}</textarea></div>
+    <div id="matMsg" class="auth-msg"></div>
+    <button onclick="saveMaterial('${cid}','${mid || ""}')">✅ সেভ করুন</button>
+  </div>`);
+  matTypeChange();
+};
+window.matTypeChange = function() {
+  const t = document.getElementById("matType").value, note = t === "note";
+  document.getElementById("matUrlBox").classList.toggle("hidden", note);
+  document.getElementById("matFileBox").classList.toggle("hidden", note);
+  document.getElementById("matDescLbl").textContent = note ? "নোটের লেখা *" : "সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)";
+  document.getElementById("matDesc").rows = note ? 8 : 3;
+};
+window.matPick = function(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (f.type !== "application/pdf") { inp.value = ""; return authMsg("matMsg", "শুধু PDF ফাইল দিন।", "err"); }
+  if (f.size > 25 * 1024 * 1024) { inp.value = ""; return authMsg("matMsg", "ফাইল ২৫ MB এর বেশি বড়।", "err"); }
+  const rd = new FileReader();
+  rd.onload = () => {
+    matFile = rd.result; authMsg("matMsg", "");
+    document.getElementById("matFileInfo").textContent = "✅ " + f.name + " (" + (f.size / 1048576).toFixed(1) + " MB) বেছে নেওয়া হয়েছে";
+    const u = document.getElementById("matUrl"); u.value = ""; u.disabled = true;
+    const t = document.getElementById("matTitle"); if (!t.value.trim()) t.value = f.name.replace(/\.pdf$/i, "");
+  };
+  rd.readAsDataURL(f);
+};
+window.saveMaterial = function(cid, mid) {
+  const c = db.courses.find(x => x.id === cid); if (!c) return;
+  const type = document.getElementById("matType").value, title = document.getElementById("matTitle").value.trim();
+  const desc = document.getElementById("matDesc").value.trim(), urlIn = document.getElementById("matUrl").value.trim();
+  if (!title) return authMsg("matMsg", "নাম দিন।", "err");
+  let url = "";
+  if (type === "note") { if (!desc) return authMsg("matMsg", "নোটের লেখা দিন।", "err"); }
+  else {
+    url = matFile || urlIn;
+    if (!url) return authMsg("matMsg", "লিংক দিন অথবা PDF আপলোড করুন।", "err");
+    if (!matFile && !matOk(url)) return authMsg("matMsg", "লিংক http:// বা https:// দিয়ে শুরু হতে হবে।", "err");
+  }
+  c.materials = c.materials || [];
+  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url };
+  const i = mid ? c.materials.findIndex(x => x.id === mid) : -1;
+  if (i >= 0) c.materials[i] = item; else c.materials.push(item);
+  saveDB(); closeModal(); adminOpen.course = c.id; renderAdminCourses();
+  toast(i >= 0 ? "✅ ম্যাটেরিয়াল আপডেট হয়েছে" : "✅ ম্যাটেরিয়াল যোগ হয়েছে", "ok");
+};
+window.deleteMaterial = function(cid, mid) {
+  const c = db.courses.find(x => x.id === cid); if (!c) return;
+  const m = (c.materials || []).find(x => x.id === mid); if (!m || !confirm("“" + m.title + "” মুছে ফেলবেন?")) return;
+  c.materials = c.materials.filter(x => x.id !== mid); saveDB(); renderAdminCourses(); toast("🗑 ম্যাটেরিয়াল মুছে ফেলা হয়েছে", "ok");
+};
+function adminMatsHtml(c) {
+  const list = c.materials || [];
+  if (!list.length) return "";
+  return `<div class="cm-mats"><b>📎 কোর্সের ম্যাটেরিয়াল (${list.length}টি)</b>${list.map(m => `
+    <div class="cm-mat"><span class="mat-ic">${(MAT_META[m.type] || MAT_META.other)[0]}</span>
+      <span class="mat-t"><b>${esc(m.title)}</b><small>${m.type === "note" ? "টেক্সট নোট" : esc(matShort(m.url))}</small></span>
+      <span class="row"><button class="secondary sm" onclick="openMaterialModal('${c.id}','${m.id}')">✏️</button><button class="danger sm" onclick="deleteMaterial('${c.id}','${m.id}')">🗑</button></span></div>`).join("")}</div>`;
+}
+function studentMatsHtml(c) {
+  const list = (c.materials || []).filter(m => m.type === "note" || matOk(m.url));
+  if (!list.length) return "";
+  return `<div class="mat-box"><b>📎 কোর্সের ম্যাটেরিয়াল</b><div class="mat-grid">${list.map(m => {
+    const meta = MAT_META[m.type] || MAT_META.other, inner = `<span class="mat-ic">${meta[0]}</span><span class="mat-t"><b>${esc(m.title)}</b>${m.desc && m.type !== "note" ? `<small>${esc(m.desc)}</small>` : `<small>${meta[1]}</small>`}</span><span class="mat-go">${m.type === "note" ? "পড়ুন" : "খুলুন ↗"}</span>`;
+    return m.type === "note" ? `<div class="mat-item" role="button" tabindex="0" onclick="openNote('${c.id}','${m.id}')">${inner}</div>`
+      : `<a class="mat-item" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+  }).join("")}</div></div>`;
+}
+window.openNote = function(cid, mid) {
+  const c = db.courses.find(x => x.id === cid), m = c && (c.materials || []).find(x => x.id === mid); if (!m) return;
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">📝 ${esc(m.title)}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div><div class="note-body">${esc(m.desc)}</div></div>`);
+};
+
+// ================= 🤖 মিনি রোবট =================
+function robotSvg(c) {
+  const E = c.eye;
+  const eyes = {
+    round: `<ellipse cx="46" cy="59" rx="7" ry="8" fill="${E}"/><ellipse cx="74" cy="59" rx="7" ry="8" fill="${E}"/>`,
+    visor: `<rect x="36" y="53" width="48" height="12" rx="6" fill="${E}"/><circle cx="48" cy="59" r="3" fill="#fff"/><circle cx="72" cy="59" r="3" fill="#fff"/>`,
+    happy: `<path d="M38 63 Q46 50 54 63" stroke="${E}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 63 Q74 50 82 63" stroke="${E}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    glow: `<ellipse cx="46" cy="59" rx="8" ry="9" fill="${E}"/><ellipse cx="74" cy="59" rx="8" ry="9" fill="${E}"/><ellipse cx="44" cy="56" rx="2.6" ry="3.2" fill="#fff"/><ellipse cx="72" cy="56" rx="2.6" ry="3.2" fill="#fff"/>`
+  }[c.eyes];
+  const head = { square: `<rect x="22" y="30" width="76" height="58" rx="22" fill="${c.c1}"/><rect x="30" y="40" width="60" height="38" rx="14" fill="#0f172a"/>`,
+    round: `<ellipse cx="60" cy="59" rx="42" ry="32" fill="${c.c1}"/><ellipse cx="60" cy="59" rx="32" ry="23" fill="#0f172a"/>`,
+    dome: `<path d="M20 88 V62 Q20 28 60 28 Q100 28 100 62 V88 Z" fill="${c.c1}"/><path d="M28 80 V62 Q28 38 60 38 Q92 38 92 62 V80 Z" fill="#0b1226"/><path d="M36 50 Q60 36 84 50" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none" stroke-linecap="round"/>` }[c.head];
+  const ant = { ball: `<line x1="60" y1="30" x2="60" y2="18" stroke="${c.c3}" stroke-width="4" stroke-linecap="round"/><circle class="rb-ant" cx="60" cy="14" r="6" fill="${c.c3}"/>`,
+    bolt: `<path class="rb-ant" d="M62 6 L54 20 L61 20 L57 32 L68 15 L60 15 Z" fill="${c.c3}"/>`,
+    star: `<line x1="60" y1="30" x2="60" y2="20" stroke="${c.c3}" stroke-width="4" stroke-linecap="round"/><polygon class="rb-ant" points="60,2 63,10 72,10 65,15 68,24 60,19 52,24 55,15 48,10 57,10" fill="${c.c3}"/>`,
+    double: `<line x1="46" y1="32" x2="38" y2="16" stroke="${c.c3}" stroke-width="4" stroke-linecap="round"/><circle class="rb-ant" cx="37" cy="13" r="5" fill="${c.c3}"/><line x1="74" y1="32" x2="82" y2="16" stroke="${c.c3}" stroke-width="4" stroke-linecap="round"/><circle class="rb-ant" cx="83" cy="13" r="5" fill="${c.c3}"/>` }[c.ant];
+  const extra = c.extra === "phones" ? `<path d="M22 60 Q22 24 60 24 Q98 24 98 60" stroke="${c.c3}" stroke-width="5" fill="none"/><rect x="11" y="48" width="13" height="26" rx="6" fill="${c.c3}"/><rect x="96" y="48" width="13" height="26" rx="6" fill="${c.c3}"/>`
+    : `<rect x="14" y="48" width="8" height="22" rx="4" fill="${c.c2}"/><rect x="98" y="48" width="8" height="22" rx="4" fill="${c.c2}"/>`;
+  const blush = c.blush ? `<ellipse cx="38" cy="70" rx="5" ry="3" fill="#fb7185" opacity=".55"/><ellipse cx="82" cy="70" rx="5" ry="3" fill="#fb7185" opacity=".55"/>` : "";
+  const chest = c.chestBolt ? `<path class="rb-chest" d="M62 102 L54 114 L60 114 L57 124 L67 111 L61 111 Z" fill="${c.c3}"/>` : `<circle class="rb-chest" cx="60" cy="112" r="7" fill="${c.c3}"/>`;
+  return `<svg class="rb-svg" viewBox="0 0 120 150" aria-hidden="true"><g class="rb-float">${ant}${extra}${head}
+    <g class="rb-eyes">${eyes}</g>${blush}<path class="rb-mouth" d="M52 72 Q60 78 68 72" stroke="${E}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="34" y="92" width="52" height="40" rx="14" fill="${c.c2}"/>${chest}
+    <rect x="18" y="96" width="14" height="30" rx="7" fill="${c.c1}"/><g class="rb-arm-r"><rect x="88" y="96" width="14" height="30" rx="7" fill="${c.c1}"/></g>
+    <rect x="38" y="132" width="16" height="10" rx="5" fill="${c.c3}"/><rect x="66" y="132" width="16" height="10" rx="5" fill="${c.c3}"/></g></svg>`;
+}
+const RB_PRESETS = [
+  { id: "r-robi", name: "রোবি", cfg: { c1: "#60a5fa", c2: "#3b82f6", c3: "#fbbf24", eye: "#67e8f9", eyes: "round", head: "square", ant: "ball" }, tap: ["আমি রোবি, তোমার পড়ার সঙ্গী! 🤖"] },
+  { id: "r-spark", name: "স্পার্ক", cfg: { c1: "#fbbf24", c2: "#f59e0b", c3: "#ef4444", eye: "#fff7ed", eyes: "visor", head: "round", ant: "bolt", chestBolt: true }, tap: ["⚡ এনার্জি ফুল! পড়া চালিয়ে যাও!"] },
+  { id: "r-minty", name: "মিন্টি", cfg: { c1: "#34d399", c2: "#10b981", c3: "#fde047", eye: "#ecfdf5", eyes: "happy", head: "square", ant: "double" }, tap: ["🌿 শান্ত মনে পড়লে বেশি মনে থাকে।"] },
+  { id: "r-candy", name: "ক্যান্ডি", cfg: { c1: "#f472b6", c2: "#ec4899", c3: "#a78bfa", eye: "#fdf2f8", eyes: "round", head: "round", ant: "ball", extra: "phones", blush: true }, tap: ["🍬 পড়া শেষ করলে নিজেকে একটা মিষ্টি পুরস্কার দিও!"] },
+  { id: "r-cosmo", name: "কসমো", cfg: { c1: "#a78bfa", c2: "#7c3aed", c3: "#22d3ee", eye: "#22d3ee", eyes: "glow", head: "dome", ant: "star" }, tap: ["🚀 জ্ঞান মহাকাশের মতো, কোনো শেষ নেই!"] }
+];
+const RB_MSG = {
+  hi: ["হাই {n}! আজকের ক্লাস শুরু করি? 🚀", "স্বাগতম {n}! আমি আছি তোমার সাথে 😊", "চলো {n}, মনোযোগ দিয়ে শিখি! 📚"],
+  idle: ["দারুণ চলছে! একটু পানি খেয়ে নাও 💧", "মনোযোগ ধরে রাখো, তুমি পারবে! 💪", "নোট নিতে ভুলো না ✍️", "চোখটা একটু বিশ্রাম দাও, দূরের কিছু দেখো 👀", "কোনো কিছু না বুঝলে খাতায় লিখে রাখো, পরে খুঁজে দেখো 🔍"],
+  tap: ["হিহি, সুড়সুড়ি লাগে! 😆", "তুমি দারুণ করছো! ⭐", "আরেকটু বাকি, থেমো না! 🔥", "পড়াশোনা এক বিশাল অ্যাডভেঞ্চার! 🗺️", "আমি ঘুমাই না, কিন্তু তুমি ঠিকমতো ঘুমিয়ো 😴"],
+  pause: ["একটু বিরতি? ঠিক আছে, আমি অপেক্ষা করছি ⏸️", "বিশ্রাম নাও, তারপর আবার! 😌"],
+  play: ["চলো আবার শুরু! ▶️", "ফিরে এসেছো! দারুণ 🎉"],
+  done: ["🎉 দারুণ! ক্লাস শেষ। পরের ক্লাসে যাবে?", "অসাধারণ {n}! আরেকটা ধাপ পেরোলে ⭐"]
+};
+const allRobots = () => RB_PRESETS.concat((db.robots || []).filter(r => r.img).map(r => ({ id: r.id, name: r.name, img: r.img, msgs: r.msgs || [] })));
+function robotFor(course) {
+  const id = course && course.robotId; if (!id || id === "none") return null;
+  return allRobots().find(r => r.id === id) || null;
+}
+const robotArt = rb => rb.img ? `<img class="rb-img" src="${esc(rb.img)}" alt="">` : robotSvg(rb.cfg);
+function robotPool(rb, key) {
+  let pool = RB_MSG[key].slice();
+  if (key === "tap" || key === "idle") { if (rb.tap) pool = pool.concat(rb.tap, rb.tap); if (rb.msgs && rb.msgs.length) pool = rb.msgs.concat(rb.msgs, pool.slice(0, 2)); }
+  return pool;
+}
+let mascot = null, rbtMin = false;
+try { rbtMin = lsGet("hsc_rbt_min") === "1"; } catch {}
+function mascotSay(key, ms) {
+  if (!mascot || rbtMin) return;
+  const first = String((currentStudent && currentStudent.name) || "বন্ধু").trim().split(/\s+/)[0];
+  const pool = robotPool(mascot.rb, key), msg = pool[Math.floor(Math.random() * pool.length)].replace(/\{n\}/g, first);
+  const bub = mascot.el.querySelector(".rbt-bub");
+  bub.textContent = msg; bub.classList.add("show"); mascot.el.classList.add("talking", "waving");
+  clearTimeout(mascot.hide); mascot.hide = setTimeout(() => { if (mascot) { bub.classList.remove("show"); mascot.el.classList.remove("talking", "waving"); } }, ms || 4800);
+}
+function mascotStop() {
+  if (!mascot) return;
+  mascot.timers.forEach(clearTimeout); clearTimeout(mascot.hide); mascot.el.remove(); mascot = null;
+}
+function mascotAttachVideo() {
+  const v = document.getElementById("studentLocalVideo");
+  if (!mascot || !v || v.__rb) return; v.__rb = true;
+  let paused = false;
+  v.addEventListener("pause", () => setTimeout(() => { if (mascot && v.paused && !v.ended && !paused) { paused = true; mascotSay("pause"); } }, 1500));
+  v.addEventListener("play", () => { if (paused) { paused = false; mascotSay("play", 3000); } });
+  v.addEventListener("ended", () => mascotSay("done"));
+}
+function mascotStart(course, cl) {
+  const rb = robotFor(course);
+  if (!rb || !currentStudent) { mascotStop(); return; }
+  if (mascot && mascot.cid === course.id && mascot.rid === rb.id && document.body.contains(mascot.el)) {
+    setTimeout(mascotAttachVideo, 1200); setTimeout(() => mascotSay("hi"), 500); return;
+  }
+  mascotStop();
+  const el = document.createElement("div"); el.id = "rbt"; el.className = "rbt" + (rbtMin ? " min" : "");
+  el.innerHTML = `<div class="rbt-bub"></div><div class="rbt-body" role="button" tabindex="0" aria-label="${esc(rb.name)} রোবট">${robotArt(rb)}</div><button type="button" class="rbt-x" title="রোবট লুকান/দেখান">${rbtMin ? "🤖" : "✕"}</button>`;
+  try { const pos = JSON.parse(lsGet("hsc_rbt_pos") || "null"); if (pos && isFinite(pos.x) && isFinite(pos.y)) { el.style.left = Math.min(Math.max(0, pos.x), innerWidth - 90) + "px"; el.style.top = Math.min(Math.max(0, pos.y), innerHeight - 110) + "px"; el.style.right = "auto"; el.style.bottom = "auto"; } } catch {}
+  document.body.appendChild(el);
+  mascot = { el, cid: course.id, rid: rb.id, rb, timers: [], hide: 0 };
+  const body = el.querySelector(".rbt-body"), xbtn = el.querySelector(".rbt-x");
+  let drag = null;
+  body.addEventListener("pointerdown", e => { const r = el.getBoundingClientRect(); drag = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false }; try { body.setPointerCapture(e.pointerId); } catch {} });
+  body.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true; el.classList.add("drag");
+    el.style.left = Math.min(Math.max(0, drag.ox + dx), innerWidth - el.offsetWidth) + "px"; el.style.top = Math.min(Math.max(0, drag.oy + dy), innerHeight - el.offsetHeight) + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+  });
+  const end = () => {
+    if (!drag) return; const was = drag; drag = null; el.classList.remove("drag");
+    if (was.moved) { const r = el.getBoundingClientRect(); lsSet("hsc_rbt_pos", JSON.stringify({ x: r.left, y: r.top })); }
+    else { if (window.sfx) sfx("pop"); mascotSay("tap"); }
+  };
+  body.addEventListener("pointerup", end); body.addEventListener("pointercancel", () => { drag = null; el.classList.remove("drag"); });
+  body.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mascotSay("tap"); } });
+  xbtn.addEventListener("click", () => { rbtMin = !rbtMin; lsSet("hsc_rbt_min", rbtMin ? "1" : ""); el.classList.toggle("min", rbtMin); xbtn.textContent = rbtMin ? "🤖" : "✕"; if (!rbtMin) mascotSay("hi", 3000); else el.querySelector(".rbt-bub").classList.remove("show"); });
+  const idle = () => mascot && mascot.timers.push(setTimeout(() => { mascotSay("idle"); idle(); }, 240000 + Math.random() * 180000));
+  idle();
+  setTimeout(() => mascotSay("hi"), 700); setTimeout(mascotAttachVideo, 1200);
+}
+(function wrapDone() {
+  const f = window.toggleCurrentDone; if (typeof f !== "function") return;
+  window.toggleCurrentDone = function() {
+    const r = f.apply(this, arguments);
+    setTimeout(() => { if (activeVideoContext && isClassDone(activeVideoContext.cl.id)) mascotSay("done"); }, 250);
+    return r;
+  };
+})();
+
+// ---- অ্যাডমিন: রোবট ট্যাব ----
+let rbEditId = null, rbImg = "";
+function robotOptionsHtml(sel) {
+  return `<option value="">🚫 কোনোটা নয়</option>` + allRobots().map(r => `<option value="${esc(r.id)}" ${r.id === sel ? "selected" : ""}>🤖 ${esc(r.name)}${r.img ? " (কাস্টম)" : ""}</option>`).join("");
+}
+function fillRobotSelect(id, def) {
+  const el = document.getElementById(id); if (!el) return;
+  const keep = el.dataset.ready ? el.value : def; el.innerHTML = robotOptionsHtml(keep); el.dataset.ready = "1";
+}
+window.applyRobotAll = function(id) {
+  const r = id ? allRobots().find(x => x.id === id) : null;
+  if (!confirm(id ? "“" + (r ? r.name : "রোবট") + "” কে সব কোর্সে বসাবেন?" : "সব কোর্স থেকে রোবট সরাবেন?")) return;
+  db.courses.forEach(c => { c.robotId = id || ""; }); saveDB(); renderAdminRobots(); renderAdminCourses();
+  toast(id ? "✅ সব কোর্সে রোবট বসানো হয়েছে" : "রোবট সরানো হয়েছে", "ok");
+};
+const rbUsage = id => db.courses.filter(c => (c.robotId || "") === id).length;
+function renderAdminRobots() {
+  const grid = document.getElementById("robotPresetGrid"), list = document.getElementById("adminRobotList"); if (!grid || !list) return;
+  const card = (r, custom) => `<div class="rb-card card"><div class="rb-prev">${robotArt(r)}</div><b>${esc(r.name)}</b>
+    <div class="cm-chips"><span class="cchip">${custom ? "কাস্টম" : "প্রিসেট"}</span><span class="cchip ${rbUsage(r.id) ? "ok" : ""}">${rbUsage(r.id)}টি কোর্সে</span></div>
+    <div class="row" style="justify-content:center"><button class="secondary sm" onclick="applyRobotAll('${r.id}')">সব কোর্সে বসান</button>${custom ? `<button class="secondary sm" onclick="editRobot('${r.id}')">✏️</button><button class="danger sm" onclick="deleteRobot('${r.id}')">🗑</button>` : ""}</div></div>`;
+  grid.innerHTML = RB_PRESETS.map(r => card(r, false)).join("") + `<div class="rb-card card"><div class="rb-prev" style="font-size:3rem">🚫</div><b>কোনোটা নয়</b><div class="cm-chips"><span class="cchip">${rbUsage("")}টি কোর্সে</span></div><button class="secondary sm" onclick="applyRobotAll('')">সব কোর্স থেকে সরান</button></div>`;
+  const mine = (db.robots || []).filter(r => r.img);
+  list.innerHTML = mine.length ? `<h3 style="margin:0">🎨 আপনার বানানো রোবট (${mine.length}টি)</h3><div class="rb-grid">${mine.map(r => card(allRobots().find(x => x.id === r.id) || r, true)).join("")}</div>` : '<div class="empty">এখনো কোনো কাস্টম রোবট নেই। উপরের ফর্মে নিজের ছবি দিয়ে বানান।</div>';
+}
+window.rbPickImg = function(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(f.type)) { inp.value = ""; return authMsg("rbMsg", "PNG, JPG, WEBP, GIF বা SVG ছবি দিন।", "err"); }
+  const done = url => { rbImg = url; const p = document.getElementById("rbPrev"); p.src = url; p.hidden = false; authMsg("rbMsg", ""); };
+  if (/gif|svg/.test(f.type)) { if (f.size > 1.5 * 1024 * 1024) { inp.value = ""; return authMsg("rbMsg", "GIF/SVG ১.৫ MB এর মধ্যে হতে হবে।", "err"); } const rd = new FileReader(); rd.onload = () => done(rd.result); rd.readAsDataURL(f); return; }
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url); const k = Math.min(1, 360 / Math.max(img.width, img.height)), w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(img, 0, 0, w, h); done(cv.toDataURL("image/png"));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); authMsg("rbMsg", "ছবিটি পড়া যায়নি।", "err"); };
+  img.src = url;
+};
+window.resetRobotForm = function() {
+  rbEditId = null; rbImg = "";
+  ["rbName", "rbMsgs"].forEach(i => { const e = document.getElementById(i); if (e) e.value = ""; });
+  const f = document.getElementById("rbFile"); if (f) f.value = ""; const p = document.getElementById("rbPrev"); if (p) { p.hidden = true; p.removeAttribute("src"); }
+  const t = document.getElementById("robotFormTitle"); if (t) t.textContent = "➕ নিজের রোবট যোগ করুন";
+  const b = document.getElementById("rbSaveBtn"); if (b) b.textContent = "✅ রোবট সেভ করুন"; const c = document.getElementById("rbCancelBtn"); if (c) c.classList.add("hidden"); authMsg("rbMsg", "");
+};
+window.saveRobot = function() {
+  const name = document.getElementById("rbName").value.trim(), msgs = document.getElementById("rbMsgs").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 12);
+  if (!name) return authMsg("rbMsg", "রোবটের নাম দিন।", "err");
+  if (!rbImg) return authMsg("rbMsg", "রোবটের ছবি দিন।", "err");
+  db.robots = db.robots || [];
+  if (rbEditId) { const r = db.robots.find(x => x.id === rbEditId); if (r) { r.name = name; r.img = rbImg; r.msgs = msgs; } }
+  else db.robots.push({ id: uid(), name, img: rbImg, msgs });
+  const wasEdit = !!rbEditId; saveDB(); resetRobotForm(); renderAdminRobots(); toast(wasEdit ? "✅ রোবট আপডেট হয়েছে" : "✅ রোবট যোগ হয়েছে। এবার কোর্সে বসান", "ok");
+};
+window.editRobot = function(id) {
+  const r = (db.robots || []).find(x => x.id === id); if (!r) return;
+  rbEditId = id; rbImg = r.img;
+  document.getElementById("rbName").value = r.name; document.getElementById("rbMsgs").value = (r.msgs || []).join("\n");
+  const p = document.getElementById("rbPrev"); p.src = r.img; p.hidden = false;
+  document.getElementById("robotFormTitle").textContent = "✏️ রোবট এডিট"; document.getElementById("rbSaveBtn").textContent = "💾 আপডেট করুন"; document.getElementById("rbCancelBtn").classList.remove("hidden");
+  document.getElementById("admin-robotAdmin").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+window.deleteRobot = function(id) {
+  const r = (db.robots || []).find(x => x.id === id); if (!r || !confirm("“" + r.name + "” রোবট মুছবেন? যেসব কোর্সে এটি আছে সেখান থেকেও সরে যাবে।")) return;
+  db.robots = db.robots.filter(x => x.id !== id); db.courses.forEach(c => { if (c.robotId === id) c.robotId = ""; });
+  if (rbEditId === id) resetRobotForm(); saveDB(); renderAdminRobots(); renderAdminCourses(); toast("🗑 রোবট মুছে ফেলা হয়েছে", "ok");
+};
+
+
+// ================= 📍 কোন শিক্ষার্থী কোথায় লগইন করেছে (অ্যাডমিন) =================
+let loginSum = {};
+function agoBn(ms) {
+  if (!ms) return "—";
+  const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 60) return "এইমাত্র";
+  if (s < 3600) return toBn(Math.round(s / 60)) + " মিনিট আগে";
+  if (s < 86400) return toBn(Math.round(s / 3600)) + " ঘণ্টা আগে";
+  return toBn(Math.round(s / 86400)) + " দিন আগে";
+}
+const fmtDTime = ms => { try { return new Date(ms).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }); } catch { return ""; } };
+const geoText = g => g ? (g.place ? esc(g.place) : "") + (g.isp ? " (" + esc(g.isp) + ")" : "") : "";
+function loginLineHtml(sid) {
+  const x = loginSum[sid];
+  if (!x) return '<div class="login-box muted small">⏳ লগইনের তথ্য আসছে…</div>';
+  const st = x.online ? '<span class="pill unlocked">🟢 অনলাইন</span>' : x.active ? '<span class="pill pending">🟡 লগইন আছে · ' + agoBn(x.active.last) + ' সক্রিয় ছিল</span>' : '<span class="pill">⚪ লগআউট</span>';
+  const warn = x.switches24h >= 3 ? `<span class="pill locked">⚠️ ২৪ ঘণ্টায় ${toBn(x.switches24h)} বার ডিভাইস বদল</span>` : "";
+  const where = x.active
+    ? `<div class="login-line">📱 ${esc(x.active.dev)} · 🌐 ${esc(x.active.ip || "?")}${x.active.geo ? " · 📍 " + geoText(x.active.geo) : ""}</div>`
+    : `<div class="login-line muted">${x.lastLogin ? "শেষ লগইন: " + agoBn(x.lastLogin) : "এখনো লগইন করেনি"}</div>`;
+  return `<div class="login-box">${st} ${warn}${where}</div>`;
+}
+async function loadLoginSummary() {
+  if (!adminToken) return;
+  let r = null; try { r = await api("/api/admin/login-summary", { token: adminToken }); } catch {}
+  if (r && r.ok && r.data && r.data.summary) { loginSum = r.data.summary; if (curAdminTab === "studentList" && !modalOpen()) renderAdminStudents(); }
+}
+setInterval(() => { if (adminToken && curAdminTab === "studentList" && !document.hidden) loadLoginSummary(); }, 15000);
+window.openLoginHistory = async function(sid) {
+  const s = db.students.find(x => x.id === sid); if (!s) return;
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">📍 লগইন ইতিহাস</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="muted small">${esc(s.name)} · ${esc(s.email)}</div><div id="lhBody"><div class="ai-wait"><div class="ai-spin"></div><span class="muted small">তথ্য আনা হচ্ছে…</span></div></div></div>`, true);
+  let r = null; try { r = await api("/api/admin/student-logins?studentId=" + encodeURIComponent(sid), { token: adminToken }); } catch {}
+  const host = document.getElementById("lhBody"); if (!host) return;
+  if (!r || !r.ok) { host.innerHTML = '<div class="empty">তথ্য আনা যায়নি। আবার চেষ্টা করুন।</div>'; return; }
+  const { active, log } = r.data;
+  host.innerHTML = `
+    <div class="stack"><b>${active.length ? "🟢 এখন লগইন আছে" : "⚪ এখন কোনো ডিভাইসে লগইন নেই"}</b>
+      ${active.map(a => `<div class="lh-row lh-active"><b>📱 ${esc(a.dev)}</b><span>🌐 ${esc(a.ip || "?")}</span><span class="muted small">লগইন: ${fmtDTime(a.at)} · সর্বশেষ সক্রিয়: ${agoBn(a.last)}</span></div>`).join("")}
+      ${active.length ? `<button class="danger sm" onclick="forceLogoutStudent('${sid}')">🚪 এখনই লগআউট করান</button>` : ""}</div>
+    <div class="stack"><b>🕘 শেষ ${toBn(log.length)}টি লগইন</b>
+      ${log.length ? log.map(e => `<div class="lh-row ${e.kicked ? "lh-warn" : ""}"><div class="row between"><b>📱 ${esc(e.dev)}</b><span class="muted small">${fmtDTime(e.at)}</span></div>
+        <span>🌐 ${esc(e.ip || "?")}${e.geo ? " · 📍 " + geoText(e.geo) : ""}</span>
+        ${e.via === "register" ? '<span class="cchip ok">✨ নতুন অ্যাকাউন্ট খুলেছে</span>' : ""}
+        ${e.kicked ? `<span class="cchip draft">⚠️ আগের ডিভাইস (${esc(e.kicked.dev)}${e.kicked.ip ? " · " + esc(e.kicked.ip) : ""}) থেকে লগআউট করানো হয়েছে</span>` : ""}</div>`).join("") : '<div class="empty">কোনো লগইনের রেকর্ড নেই।</div>'}</div>
+    <div class="muted small">ℹ️ জায়গার নাম IP ঠিকানা থেকে আন্দাজ করা, তাই শহর কখনো কখনো ভুল হতে পারে (বিশেষ করে মোবাইল ডেটায় ইন্টারনেট কোম্পানির সার্ভারের শহর দেখাতে পারে)। একই অ্যাকাউন্টে বারবার ডিভাইস বদল হলে সেটা অ্যাকাউন্ট শেয়ারের লক্ষণ হতে পারে।</div>`;
+};
+window.forceLogoutStudent = async function(sid) {
+  const s = db.students.find(x => x.id === sid); if (!s || !confirm(s.name + " কে এখনই সব ডিভাইস থেকে লগআউট করাবেন?")) return;
+  let r = null; try { r = await api("/api/admin/force-logout", { method: "POST", token: adminToken, body: { studentId: sid } }); } catch {}
+  if (r && r.ok) { toast("🚪 লগআউট করানো হয়েছে", "ok"); closeModal(); loadLoginSummary(); } else toast("লগআউট করানো যায়নি", "err");
+};
+
+
+// ================= 🤖 AI জেনারেটর: কুইজ + গেম (ক্লাস / ম্যাটেরিয়াল / পুরো কোর্স থেকে) =================
 const AI_ERR = {
   ai_not_configured: "AI এখনো চালু করা হয়নি। aistudio.google.com/apikey থেকে ফ্রি কী নিয়ে Render-এর Environment-এ GEMINI_API_KEY নামে বসান।",
   ai_key: "AI-এর কী ভুল বা বাতিল হয়ে গেছে। নতুন কী নিয়ে Render-এ GEMINI_API_KEY বদলে দিন।",
   ai_quota: "AI-এর ফ্রি সীমা এখন শেষ। কিছুক্ষণ পরে বা কাল আবার চেষ্টা করুন।",
   rate_limited: "এক ঘণ্টায় সর্বোচ্চ ১২ বার AI ব্যবহার করা যায়। একটু পরে চেষ্টা করুন।",
-  ai_blocked: "AI এই উপকরণ থেকে প্রশ্ন বানাতে রাজি হয়নি। নোট বদলে আবার চেষ্টা করুন।",
-  ai_bad_output: "AI ঠিকমতো প্রশ্ন বানাতে পারেনি। আবার চেষ্টা করুন, অথবা নোট যোগ করে দিন।",
-  no_class: "ক্লাসটি সার্ভারে পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
-  no_permission: "কুইজ বানানোর অনুমতি আপনার নেই।"
+  ai_blocked: "AI এই উপকরণ থেকে বানাতে রাজি হয়নি। নোট বদলে আবার চেষ্টা করুন।",
+  ai_bad_output: "AI ঠিকমতো বানাতে পারেনি। আবার চেষ্টা করুন, অথবা নোট যোগ করে দিন।",
+  no_class: "ক্লাস বা কোর্সটি সার্ভারে পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
+  no_material: "ম্যাটেরিয়ালটি সার্ভারে পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
+  no_permission: "এটি করার অনুমতি আপনার নেই।"
 };
 let aiCtx = null, aiSeq = 0;
 const AI_LET = ["ক", "খ", "গ", "ঘ"];
+const AI_TYPES = { quiz: ["📝", "MCQ কুইজ"], match: ["🃏", "কার্ড মেলানো গেম"], speed: ["⚡", "দ্রুত MCQ গেম"], hangman: ["🔤", "শব্দ অনুমান গেম"] };
+const AI_COUNTS = { quiz: [5, 10, 15, 20, 10], match: [6, 8, 10, 12, 8], speed: [5, 10, 15, 20, 10], hangman: [4, 6, 8, 10, 6] };
 const aiYt = u => /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{6,15}/.test(String(u || "").trim());
 const aiPdfCount = cl => (cl.pdfs || []).filter(p => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(p))).length;
+const matIsPdf = m => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(m.url || ""));
 async function waitSaved() {
   const t0 = Date.now();
   if (dirty && !pushing && !pushTimer) schedulePush();
   while ((dirty || pushing || pushTimer) && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 120));
 }
+// ---- কুইজ ট্যাবের কার্ড ----
 function fillAiSelects() {
   const c = document.getElementById("aiCourse"); if (!c) return;
   const keep = { c: c.value, h: document.getElementById("aiChapter").value, k: document.getElementById("aiClass").value };
@@ -3715,8 +4147,7 @@ function fillAiSelects() {
 }
 window.aiFillChapters = function(keepH, keepK) {
   const course = db.courses.find(x => x.id === document.getElementById("aiCourse").value);
-  const h = document.getElementById("aiChapter"), k = document.getElementById("aiClass");
-  const chs = (course && course.chapters) || [];
+  const h = document.getElementById("aiChapter"), k = document.getElementById("aiClass"), chs = (course && course.chapters) || [];
   h.innerHTML = chs.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
   if (typeof keepH === "string" && chs.some(x => x.id === keepH)) h.value = keepH;
   const ch = chs.find(x => x.id === h.value), cls = (ch && ch.classes) || [];
@@ -3726,69 +4157,127 @@ window.aiFillChapters = function(keepH, keepK) {
 window.aiFromSelects = function() {
   const c = document.getElementById("aiCourse").value, h = document.getElementById("aiChapter").value, k = document.getElementById("aiClass").value;
   if (!c || !h || !k) { toast("আগে কোর্স, অধ্যায় ও ক্লাস বেছে নিন (ক্লাস না থাকলে আগে ক্লাস যোগ করুন)", "err"); return; }
-  window.openAiQuiz(c, h, k);
+  window.openAiGen({ cid: c, chid: h, clid: k, scope: "class", type: "quiz" });
 };
-window.openAiQuiz = function(cid, chid, clid) {
-  const course = db.courses.find(x => x.id === cid), ch = course && (course.chapters || []).find(x => x.id === chid), cl = ch && (ch.classes || []).find(x => x.id === clid);
-  if (!cl) return toast("ক্লাস পাওয়া যায়নি", "err");
-  const hasYt = cl.videoType !== "local" && cl.videoType !== "embed" && aiYt(cl.videoSource), nPdf = aiPdfCount(cl);
-  aiCtx = { id: ++aiSeq, cid, chid, clid, qs: [], courseTitle: course.title, classTitle: cl.title };
+// ---- গেম ট্যাবের কার্ড ----
+function fillAiGameSelects() {
+  const c = document.getElementById("aiGCourse"); if (!c) return;
+  const keep = c.value, keepS = document.getElementById("aiGSource").value;
+  c.innerHTML = db.courses.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("");
+  if (db.courses.some(x => x.id === keep)) c.value = keep;
+  window.aiGFill(keepS);
+}
+window.aiGFill = function(keepS) {
+  const course = db.courses.find(x => x.id === document.getElementById("aiGCourse").value), s = document.getElementById("aiGSource");
+  if (!course) { s.innerHTML = ""; return; }
+  let h = `<option value="course|">📚 পুরো কোর্স (নাম + PDF ম্যাটেরিয়াল)</option>`;
+  (course.chapters || []).forEach(ch => { if ((ch.classes || []).length) h += `<optgroup label="📁 ${esc(ch.title)}">` + ch.classes.map(cl => `<option value="class|${ch.id}|${cl.id}">🎬 ${esc(cl.title)}</option>`).join("") + `</optgroup>`; });
+  if ((course.materials || []).length) h += `<optgroup label="📎 ম্যাটেরিয়াল">` + course.materials.map(m => `<option value="mat|${m.id}">${(MAT_META[m.type] || MAT_META.other)[0]} ${esc(m.title)}${matIsPdf(m) ? " (PDF)" : ""}</option>`).join("") + `</optgroup>`;
+  s.innerHTML = h; if (typeof keepS === "string" && [...s.options].some(o => o.value === keepS)) s.value = keepS;
+};
+window.aiGFromSelects = function() {
+  const cid = document.getElementById("aiGCourse").value, v = (document.getElementById("aiGSource").value || "course|").split("|");
+  if (!cid) return toast("আগে একটা কোর্স বানান", "err");
+  const type = document.getElementById("aiGType").value;
+  if (v[0] === "class") window.openAiGen({ cid, chid: v[1], clid: v[2], scope: "class", type });
+  else if (v[0] === "mat") window.openAiGen({ cid, scope: "material", matId: v[1], type });
+  else window.openAiGen({ cid, scope: "course", type });
+};
+window.openAiQuiz = function(cid, chid, clid) { window.openAiGen({ cid, chid, clid, scope: "class", type: "quiz" }); };
+
+// ---- মূল মডাল ----
+window.openAiGen = function(o) {
+  const course = db.courses.find(x => x.id === o.cid); if (!course) return toast("কোর্স পাওয়া যায়নি", "err");
+  const ch = o.chid ? (course.chapters || []).find(x => x.id === o.chid) : null, cl = ch ? (ch.classes || []).find(x => x.id === o.clid) : null;
+  const mat = o.matId ? (course.materials || []).find(x => x.id === o.matId) : null;
+  if (o.scope === "class" && !cl) return toast("ক্লাস পাওয়া যায়নি", "err");
+  if (o.scope === "material" && !mat) return toast("ম্যাটেরিয়াল পাওয়া যায়নি", "err");
+  const crumb = o.scope === "class" ? `${course.title} › ${ch.title} › ${cl.title}` : o.scope === "material" ? `${course.title} › ${mat.title}` : `${course.title} › পুরো কোর্স`;
+  aiCtx = { id: ++aiSeq, cid: o.cid, chid: o.chid || "", clid: o.clid || "", matId: o.matId || "", courseTitle: course.title, classTitle: cl ? cl.title : (mat ? mat.title : course.title), qs: [], type: o.type };
+  const scopeOpts = (cl ? `<option value="class">🎬 এই ক্লাস (${esc(cl.title)})</option>` : "") + `<option value="course">📚 পুরো কোর্স</option>` + (course.materials || []).map(m => `<option value="mat:${m.id}">${(MAT_META[m.type] || MAT_META.other)[0]} ${esc(m.title)}</option>`).join("");
   openModal(`<div class="stack ai-modal">
-    <div class="fp-head"><h3 style="margin:0">🤖 AI কুইজ জেনারেটর</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
-    <div class="muted small">📚 ${esc(course.title)} › ${esc(ch.title)} › <b>${esc(cl.title)}</b></div>
+    <div class="fp-head"><h3 style="margin:0">🤖 AI জেনারেটর</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="muted small">📚 ${esc(crumb)}</div>
     <div id="aiStep1" class="stack">
-      <div class="muted small">AI কী থেকে প্রশ্ন বানাবে সেটা বেছে নিন:</div>
-      <div class="ai-src">
-        <label class="perm-chip"><input type="checkbox" id="aiVid" ${hasYt ? "checked" : "disabled"} onchange="aiWarnUpdate()"> ▶️ YouTube ভিডিও ${hasYt ? "" : "(নেই)"}</label>
-        <label class="perm-chip"><input type="checkbox" id="aiPdf" ${nPdf ? "checked" : "disabled"} onchange="aiWarnUpdate()"> 📄 আপলোড করা PDF ${nPdf ? "(" + nPdf + "টি)" : "(নেই)"}</label>
-      </div>
-      <div class="field"><label>📝 নিজের নোট বা ট্রান্সক্রিপ্ট (ঐচ্ছিক, যত বেশি দেবেন প্রশ্ন তত নির্ভুল হবে)</label>
-        <textarea id="aiNotes" rows="5" placeholder="ক্লাসের মূল পয়েন্ট বা ভিডিওর লেখা এখানে পেস্ট করুন…" oninput="aiWarnUpdate()"></textarea></div>
       <div class="grid">
-        <div class="field"><label>কয়টি প্রশ্ন</label><select id="aiCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
-        <div class="field"><label>কঠিনতা</label><select id="aiDiff"><option value="mixed">মিশ্র</option><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></div>
+        <div class="field"><label>কী বানাবেন?</label><select id="aiType" onchange="aiTypeChange()">${Object.keys(AI_TYPES).filter(t => t !== "quiz" || cl).map(t => `<option value="${t}" ${t === o.type ? "selected" : ""}>${AI_TYPES[t][0]} ${AI_TYPES[t][1]}</option>`).join("")}</select></div>
+        <div class="field" id="aiScopeBox"><label>কোথা থেকে?</label><select id="aiScope" onchange="aiTypeChange()">${scopeOpts}</select></div>
+      </div>
+      <div class="muted small">AI কী থেকে বানাবে সেটা বেছে নিন:</div>
+      <div class="ai-src">
+        <label class="perm-chip" id="aiVidLbl"><input type="checkbox" id="aiVid" onchange="aiWarnUpdate()"> ▶️ YouTube ভিডিও</label>
+        <label class="perm-chip" id="aiPdfLbl"><input type="checkbox" id="aiPdf" onchange="aiWarnUpdate()"> <span id="aiPdfTxt">📄 PDF</span></label>
+      </div>
+      <div class="field"><label>📝 নিজের নোট বা ট্রান্সক্রিপ্ট (ঐচ্ছিক, যত বেশি দেবেন তত নির্ভুল হবে)</label>
+        <textarea id="aiNotes" rows="5" placeholder="মূল পয়েন্ট বা ভিডিওর লেখা এখানে পেস্ট করুন…" oninput="aiWarnUpdate()"></textarea></div>
+      <div class="grid">
+        <div class="field"><label id="aiCountLbl2">কয়টি</label><select id="aiCount"></select></div>
+        <div class="field" id="aiDiffBox"><label>কঠিনতা</label><select id="aiDiff"><option value="mixed">মিশ্র</option><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></div>
       </div>
       <div id="aiWarn" class="auth-msg"></div>
-      <button id="aiGo" onclick="aiGenerate()">✨ প্রশ্ন বানান</button>
-      <div class="muted small">ℹ️ ফ্রি AI ব্যবহার হয়, তাই ক্লাসের ভিডিও/PDF/নোট Google-এর কাছে যায়। পেইড কোর্সের গোপন কনটেন্ট হলে আগে ভেবে নিন।</div>
+      <button id="aiGo" onclick="aiGenerate()">✨ বানান</button>
+      <div class="muted small">ℹ️ ফ্রি AI ব্যবহার হয়, তাই ভিডিও/PDF/নোট Google-এর কাছে যায়। পেইড কোর্সের গোপন কনটেন্ট হলে আগে ভেবে নিন।</div>
     </div>
     <div id="aiStep2" class="stack hidden"></div>
   </div>`, true);
+  const sc = document.getElementById("aiScope"); sc.value = o.scope === "material" ? "mat:" + o.matId : (o.scope === "class" && cl ? "class" : o.scope === "course" ? "course" : sc.value);
+  aiTypeChange(true);
+};
+function aiScopeInfo() {
+  const ctx = aiCtx, course = db.courses.find(x => x.id === ctx.cid), type = document.getElementById("aiType").value;
+  const v = type === "quiz" ? "class" : document.getElementById("aiScope").value;
+  const ch = (course.chapters || []).find(x => x.id === ctx.chid), cl = ch && (ch.classes || []).find(x => x.id === ctx.clid);
+  if (v === "class" && cl) return { scope: "class", video: cl.videoType !== "local" && cl.videoType !== "embed" && aiYt(cl.videoSource), pdfN: aiPdfCount(cl), label: "ক্লাসের PDF" };
+  if (v.startsWith("mat:")) { const m = (course.materials || []).find(x => x.id === v.slice(4)); return { scope: "material", matId: v.slice(4), video: false, pdfN: m && matIsPdf(m) ? 1 : 0, label: "ম্যাটেরিয়ালের PDF" }; }
+  const n = (course.materials || []).filter(matIsPdf).length + (course.chapters || []).reduce((a, c) => a + (c.classes || []).reduce((b, k) => b + aiPdfCount(k), 0), 0);
+  return { scope: "course", video: false, pdfN: n, label: "কোর্সের PDF (ম্যাটেরিয়াল + ক্লাস)" };
+}
+window.aiTypeChange = function(first) {
+  if (!aiCtx || !document.getElementById("aiType")) return;
+  const type = document.getElementById("aiType").value, quiz = type === "quiz";
+  document.getElementById("aiScopeBox").classList.toggle("hidden", quiz);
+  document.getElementById("aiDiffBox").classList.toggle("hidden", !quiz);
+  const cnt = AI_COUNTS[type], sel = document.getElementById("aiCount"), keep = sel.value;
+  sel.innerHTML = cnt.slice(0, 4).map(n => `<option ${String(n) === (first ? String(cnt[4]) : keep) ? "selected" : ""}>${n}</option>`).join("");
+  if (!sel.value || ![...sel.options].some(o => o.selected)) sel.value = String(cnt[4]);
+  document.getElementById("aiCountLbl2").textContent = quiz ? "কয়টি প্রশ্ন" : type === "match" ? "কয়টি জোড়া" : type === "speed" ? "কয়টি প্রশ্ন" : "কয়টি শব্দ";
+  document.getElementById("aiGo").textContent = "✨ " + AI_TYPES[type][1] + " বানান";
+  const info = aiScopeInfo(), v = document.getElementById("aiVid"), p = document.getElementById("aiPdf");
+  v.disabled = !info.video; v.checked = !!info.video; document.getElementById("aiVidLbl").classList.toggle("hidden", info.scope !== "class");
+  p.disabled = !info.pdfN; p.checked = !!info.pdfN; document.getElementById("aiPdfTxt").textContent = "📄 " + info.label + (info.pdfN ? " (" + info.pdfN + "টি)" : " (নেই)");
   aiWarnUpdate();
 };
 window.aiWarnUpdate = function() {
-  const v = document.getElementById("aiVid"), p = document.getElementById("aiPdf"), n = document.getElementById("aiNotes");
-  if (!n) return;
-  const any = (v && v.checked) || (p && p.checked) || n.value.trim();
-  const w = document.getElementById("aiWarn");
+  const v = document.getElementById("aiVid"), p = document.getElementById("aiPdf"), n = document.getElementById("aiNotes"); if (!n) return;
+  const any = (v && v.checked) || (p && p.checked) || n.value.trim(), w = document.getElementById("aiWarn");
   w.className = "auth-msg" + (any ? "" : " err");
-  w.textContent = any ? "" : "⚠️ কিছুই বাছা নেই, তাই শুধু ক্লাসের নামের ভিত্তিতে প্রশ্ন হবে। নোট বা PDF দিলে অনেক বেশি নির্ভুল হবে।";
+  w.textContent = any ? "" : "⚠️ কিছুই বাছা নেই, তাই শুধু নামের ভিত্তিতে বানানো হবে। নোট বা PDF দিলে অনেক বেশি নির্ভুল হবে।";
 };
 window.aiGenerate = async function() {
   const ctx = aiCtx; if (!ctx) return;
+  const type = document.getElementById("aiType").value, info = aiScopeInfo();
   const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2");
-  const body = {
-    courseId: ctx.cid, chapterId: ctx.chid, classId: ctx.clid,
-    count: Number(document.getElementById("aiCount").value), difficulty: document.getElementById("aiDiff").value,
-    notes: document.getElementById("aiNotes").value.trim(),
-    useVideo: !!(document.getElementById("aiVid") && document.getElementById("aiVid").checked),
-    usePdf: !!(document.getElementById("aiPdf") && document.getElementById("aiPdf").checked)
-  };
+  const common = { courseId: ctx.cid, count: Number(document.getElementById("aiCount").value), notes: document.getElementById("aiNotes").value.trim(), useVideo: !!document.getElementById("aiVid").checked, usePdf: !!document.getElementById("aiPdf").checked };
+  let path, body;
+  if (type === "quiz") { path = "/api/admin/ai-quiz"; body = { ...common, chapterId: ctx.chid, classId: ctx.clid, difficulty: document.getElementById("aiDiff").value }; }
+  else { path = "/api/admin/ai-game"; body = { ...common, type, scope: info.scope, chapterId: ctx.chid, classId: ctx.clid, materialId: info.matId || "" }; }
+  ctx.type = type; ctx.scopeLabel = info.scope;
   s1.classList.add("hidden"); s2.classList.remove("hidden");
-  s2.innerHTML = `<div class="ai-wait"><div class="ai-spin"></div><b>AI প্রশ্ন বানাচ্ছে…</b><span class="muted small">ভিডিও বা PDF থাকলে ১০–৬০ সেকেন্ড লাগতে পারে। এই উইন্ডো খোলা রাখুন।</span></div>`;
+  s2.innerHTML = `<div class="ai-wait"><div class="ai-spin"></div><b>AI ${esc(AI_TYPES[type][1])} বানাচ্ছে…</b><span class="muted small">ভিডিও বা PDF থাকলে ১০–৬০ সেকেন্ড লাগতে পারে। এই উইন্ডো খোলা রাখুন।</span></div>`;
   let r = null;
-  try { await waitSaved(); r = await api("/api/admin/ai-quiz", { method: "POST", token: adminToken, body }); } catch { r = null; }
-  if (!aiCtx || aiCtx.id !== ctx.id || !document.getElementById("aiStep2")) return;          // মাঝখানে উইন্ডো বন্ধ হলে কিছু করা হবে না
+  try { await waitSaved(); r = await api(path, { method: "POST", token: adminToken, body }); } catch { r = null; }
+  if (!aiCtx || aiCtx.id !== ctx.id || !document.getElementById("aiStep2")) return;
   if (r && r.status === 401) { closeModal(); sessionExpired("admin"); return; }
-  if (!r || !r.ok || !r.data || !r.data.questions) {
+  const list = r && r.ok && r.data ? (r.data.questions || r.data.items) : null;
+  if (!list) {
     const msg = !r ? "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।" : (AI_ERR[r.data && r.data.error] || "AI এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
     s2.innerHTML = `<div class="ai-fail"><div style="font-size:2.4rem">😕</div><div>${esc(msg)}</div><div class="row" style="justify-content:center"><button onclick="aiRetry()">↩ ফিরে যান</button></div></div>`;
     if (window.sfx) sfx("error"); return;
   }
-  ctx.qs = r.data.questions.slice(); ctx.used = r.data.used || {}; ctx.model = r.data.model || "";
-  ctx.asked = { video: body.useVideo, pdf: body.usePdf };
-  renderAiResult();
-  if (window.sfx) sfx("success");
+  ctx.qs = list.slice(); ctx.used = r.data.used || {}; ctx.model = r.data.model || "";
+  ctx.asked = { video: common.useVideo, pdf: common.usePdf };
+  ctx.label = r.data.label || ctx.classTitle;
+  renderAiResult(); if (window.sfx) sfx("success");
 };
 window.aiRetry = function() {
   const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2"); if (!s1) return;
@@ -3796,39 +4285,53 @@ window.aiRetry = function() {
 };
 function renderAiResult() {
   const ctx = aiCtx, s2 = document.getElementById("aiStep2"); if (!ctx || !s2) return;
-  const u = ctx.used || {}, a = ctx.asked || {};
+  const u = ctx.used || {}, a = ctx.asked || {}, quiz = ctx.type === "quiz";
   const chips = [u.video ? "▶️ ভিডিও" : "", u.pdf ? "📄 PDF" : "", u.notes ? "📝 নোট" : ""].filter(Boolean);
   const lost = a.video && !u.video ? '<span class="cchip draft">⚠️ ভিডিও পড়া যায়নি</span>' : "";
+  const base = quiz ? ctx.classTitle : (ctx.scopeLabel === "course" ? ctx.courseTitle : ctx.classTitle);
   s2.innerHTML = `
-    <div class="ai-head"><b id="aiCountLbl"></b>${chips.length ? '<span class="cchip ok">উৎস: ' + chips.join(" + ") + '</span>' : '<span class="cchip draft">শুধু ক্লাসের নাম থেকে</span>'}${lost}</div>
-    <div class="ai-note">⚠️ AI ভুল করতে পারে। যোগ করার আগে প্রশ্ন ও উত্তর দেখে নিন। ভুল প্রশ্ন ✕ দিয়ে বাদ দিন, ভুল উত্তর হলে সঠিক অপশনে চাপ দিয়ে বদলে দিন।</div>
+    <div class="ai-head"><b id="aiCountLbl"></b>${chips.length ? '<span class="cchip ok">উৎস: ' + chips.join(" + ") + '</span>' : '<span class="cchip draft">শুধু নামের ভিত্তিতে</span>'}${lost}</div>
+    <div class="ai-note">⚠️ AI ভুল করতে পারে। যোগ করার আগে দেখে নিন। ভুল আইটেম ✕ দিয়ে বাদ দিন${ctx.type === "quiz" || ctx.type === "speed" ? "; ভুল উত্তর হলে সঠিক অপশনে চাপ দিয়ে বদলে দিন" : ""}।</div>
     <div id="aiList" class="ai-list"></div>
-    <div class="field"><label>কুইজের নাম</label><input id="aiTitle" value="${esc(ctx.classTitle)} – AI কুইজ"></div>
+    <div class="field"><label>${quiz ? "কুইজের নাম" : "গেম সেটের নাম"}</label><input id="aiTitle" value="${esc(base)} – AI ${quiz ? "কুইজ" : AI_TYPES[ctx.type][1].replace(" গেম", "")}"></div>
+    ${quiz ? "" : '<label class="perm-chip draft-chip"><input type="checkbox" id="aiDraft"> 📝 ড্রাফট হিসেবে রাখুন (ছাত্ররা দেখবে না)</label>'}
     <div class="row"><button id="aiSaveBtn" onclick="aiSave()"></button><button class="secondary" onclick="aiRetry()">🔄 আবার বানান</button></div>`;
   renderAiList();
 }
 function renderAiList() {
   const ctx = aiCtx, host = document.getElementById("aiList"); if (!ctx || !host) return;
-  host.innerHTML = ctx.qs.map((q, i) => `<div class="ai-q" style="--i:${i}">
-      <button type="button" class="secondary sm ai-del" onclick="aiDel(${i})" title="এই প্রশ্ন বাদ দিন" aria-label="বাদ দিন">✕</button>
-      <b>${i + 1}. ${esc(q.q)}</b>
+  const del = i => `<button type="button" class="secondary sm ai-del" onclick="aiDel(${i})" title="বাদ দিন" aria-label="বাদ দিন">✕</button>`;
+  host.innerHTML = ctx.qs.map((q, i) => {
+    if (ctx.type === "match") return `<div class="ai-q" style="--i:${i}">${del(i)}<b>${i + 1}. ${esc(q.a)}</b><div class="ai-pair">➜ ${esc(q.b)}</div></div>`;
+    if (ctx.type === "hangman") return `<div class="ai-q" style="--i:${i}">${del(i)}<b class="ai-word">${esc(q.word)}</b><small class="muted">💡 ${esc(q.hint || "হিন্ট নেই")}</small></div>`;
+    return `<div class="ai-q" style="--i:${i}">${del(i)}<b>${i + 1}. ${esc(q.q)}</b>
       <div class="ai-opts">${q.options.map((o, k) => `<div class="ai-o ${k === q.correct ? "ok" : ""}" onclick="aiSetCorrect(${i},${k})" title="এটাকে সঠিক উত্তর করুন"><span class="sp-l">${AI_LET[k]}</span><span>${esc(o)}</span>${k === q.correct ? "<em>✓ সঠিক</em>" : ""}</div>`).join("")}</div>
-      ${q.explanation ? `<small class="muted">💡 ${esc(q.explanation)}</small>` : ""}</div>`).join("") || '<div class="empty">সব প্রশ্ন বাদ দেওয়া হয়েছে। আবার বানান।</div>';
+      ${q.explanation ? `<small class="muted">💡 ${esc(q.explanation)}</small>` : ""}</div>`;
+  }).join("") || '<div class="empty">সব আইটেম বাদ দেওয়া হয়েছে। আবার বানান।</div>';
   const n = ctx.qs.length, lbl = document.getElementById("aiCountLbl"), btn = document.getElementById("aiSaveBtn");
-  if (lbl) lbl.textContent = "✅ " + n + "টি প্রশ্ন তৈরি হয়েছে";
-  if (btn) { btn.textContent = "✅ কুইজে যোগ করুন (" + n + "টি)"; btn.disabled = n === 0; }
+  if (lbl) lbl.textContent = "✅ " + n + "টি আইটেম তৈরি হয়েছে";
+  if (btn) { btn.textContent = ctx.type === "quiz" ? "✅ কুইজে যোগ করুন (" + n + "টি)" : "✅ গেম সেটে যোগ করুন (" + n + "টি)"; btn.disabled = n === 0; }
 }
 window.aiDel = function(i) { if (!aiCtx) return; aiCtx.qs.splice(i, 1); renderAiList(); };
 window.aiSetCorrect = function(i, k) { if (!aiCtx || !aiCtx.qs[i]) return; aiCtx.qs[i].correct = k; renderAiList(); if (window.sfx) sfx("pop"); };
 window.aiSave = function() {
   const ctx = aiCtx; if (!ctx || !ctx.qs.length) return;
-  const title = (document.getElementById("aiTitle").value || "").trim() || ctx.classTitle + " – AI কুইজ";
-  db.quizzes.push({ id: uid(), courseId: ctx.cid, title, questions: ctx.qs.map(q => ({ q: q.q, options: q.options.slice(), correct: q.correct })) });
-  saveDB(); const n = ctx.qs.length; aiCtx = null; closeModal();
-  toast("🎉 " + n + "টি প্রশ্নের কুইজ যোগ হয়েছে। ‘MCQ কুইজ’ ট্যাবে দেখুন", "ok");
+  const title = (document.getElementById("aiTitle").value || "").trim() || ctx.classTitle + " – AI";
+  const n = ctx.qs.length;
+  if (ctx.type === "quiz") {
+    db.quizzes.push({ id: uid(), courseId: ctx.cid, title, questions: ctx.qs.map(q => ({ q: q.q, options: q.options.slice(), correct: q.correct })) });
+    saveDB(); aiCtx = null; closeModal(); toast("🎉 " + n + "টি প্রশ্নের কুইজ যোগ হয়েছে। ‘MCQ কুইজ’ ট্যাবে দেখুন", "ok");
+    try { renderAdminQuizzes(); } catch (_) {}
+  } else {
+    const items = ctx.qs.map(q => ctx.type === "match" ? { a: q.a, b: q.b } : ctx.type === "hangman" ? { word: q.word, hint: q.hint || "" } : { q: q.q, options: q.options.slice(), correct: q.correct });
+    const dEl = document.getElementById("aiDraft");
+    db.games.push({ id: uid(), type: ctx.type, title, items, draft: !!(dEl && dEl.checked) });
+    saveDB(); aiCtx = null; closeModal(); toast("🎮 " + n + "টি আইটেমের গেম সেট যোগ হয়েছে। ‘গেম’ ট্যাবে দেখুন", "ok");
+    try { renderAdminGames(); } catch (_) {}
+  }
   if (window.confetti) window.confetti(innerWidth / 2, innerHeight / 3);
-  try { renderAdminQuizzes(); } catch (_) {}
 };
+
 
 
 function moveItem(list, i, dir) {
@@ -3869,6 +4372,7 @@ window.openCourseEdit = function(cid) {
         <div class="thumb-row"><input id="ecThumb" value="${esc(c.thumb || "")}" placeholder="URL বসান অথবা ছবি আপলোড করুন" oninput="updateThumbPrev('ecThumb')"><button type="button" class="secondary" id="ecThumbBtn" onclick="pickThumb('ecThumb')">📷 আপলোড</button></div>
         <img class="thumb-prev" id="ecThumbPrev" alt="" src="${esc(c.thumb || "")}" ${c.thumb ? "" : "hidden"} onerror="this.hidden=true"></div>
       <div class="field"><label>কোর্সের বিবরণ</label><textarea id="ecDesc">${esc(c.desc || "")}</textarea></div>
+      <div class="field"><label>🤖 এই কোর্সের মিনি রোবট</label><select id="ecRobot">${robotOptionsHtml(c.robotId || "")}</select></div>
       <label class="perm-chip draft-chip"><input type="checkbox" id="ecDraft" ${c.draft ? "checked" : ""}> 📝 ড্রাফট (ছাত্ররা দেখবে না)</label>
       <p class="muted small">ফি বদলালে যারা আগে কিনে ফেলেছে তাদের কোনো সমস্যা হবে না, নতুন ফি শুধু নতুন কেনার ক্ষেত্রে। ফি ০ করলে কোর্সটি সবার জন্য ফ্রি হয়ে যাবে।</p>
       <div class="row" style="justify-content:flex-end">
@@ -3892,6 +4396,7 @@ window.saveCourseEdit = function(cid) {
   c.thumb = document.getElementById("ecThumb").value.trim();
   c.desc = document.getElementById("ecDesc").value.trim();
   c.draft = !!document.getElementById("ecDraft").checked;
+  c.robotId = document.getElementById("ecRobot").value;
   db.payments.forEach(p => { if (p.courseId === c.id) p.courseTitle = c.title; });   // পেমেন্ট তালিকায়ও নতুন নাম দেখাবে
   saveDB(); closeModal(); renderAdminCourses(); toast("কোর্স আপডেট হয়েছে", "ok");
 };
@@ -4195,8 +4700,10 @@ function renderAdminStudents() {
           <b>নাম:</b> ${esc(s.name)}<br>
           <b>ইমেইল:</b> ${esc(s.email)}<br>
           <span class="pill">📚 ${doneMap.get(s.id) || 0}টি ক্লাস সম্পন্ন</span>
+          ${loginLineHtml(s.id)}
         </div>
         <div class="row">
+          <button class="secondary sm" onclick="openLoginHistory('${s.id}')">📍 লগইন ইতিহাস</button>
           <button class="secondary sm" onclick="openStudentPinReset('${s.id}')">পাসকোড Reset</button>
           <button class="danger sm" onclick="removeStudent('${s.id}')">User Remove</button>
         </div>
@@ -4603,6 +5110,15 @@ init();
     if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }
   });
 })();
+</script>
+
+<script>
+/* আগের অফলাইন-ডাউনলোড ফিচারের পুরনো ডেটা পরিষ্কার (ফিচারটি বাদ দেওয়া হয়েছে) */
+try {
+  if (window.indexedDB) indexedDB.deleteDatabase("hsc_offline");
+  localStorage.removeItem("hsc_offline_user");
+  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+} catch (e) {}
 </script>
 </body>
 </html>
