@@ -63,13 +63,13 @@ function defaults() {
         pdfs: ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"], isFree: true }] }]
     }],
     notices: [{ id: "n1", title: "স্বাগতম", body: "HSC PrepHub এ আপনাকে স্বাগতম।", date: new Date().toISOString() }],
-    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [],
+    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [], robots: [],
     numbers: { bkash: "01700000000", nagad: "01800000000" }
   };
 }
 function normalizeState(d) {
   if (!isObj(d)) d = defaults();
-  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "games"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
+  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "games", "robots"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
   if (!isObj(d.numbers)) d.numbers = { bkash: "", nagad: "" };
   if (!d.adminUser) d.adminUser = "BILLU";
   if (!isHex64(d.adminPassHash) && !String(d.adminPassHash || "").startsWith("fb_")) d.adminPassHash = DEFAULT_ADMIN_HASH;
@@ -98,7 +98,7 @@ function enqueue(fn) {
 }
 
 // Prottek dhoroner data nijer collection-e: ekta item = ekta document (_id = item.id).
-const COLS = ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "admins", "games"];
+const COLS = ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "admins", "games", "robots"];
 const lastSaved = {};      // collection -> Map(id -> json)  (last DB-te ja likha ache)
 let lastSettings = "";
 
@@ -161,9 +161,9 @@ function saveSessions() {           // chhoto change (expiry barano, revoke) –
   if (sessTimer) return;
   sessTimer = setTimeout(flushSessions, 300);
 }
-async function newSession(role, studentId, adminId) {
+async function newSession(role, studentId, adminId, meta) {
   const token = crypto.randomBytes(32).toString("hex");
-  sessions[sha256(token)] = { role, studentId: studentId || null, adminId: adminId || null, exp: Date.now() + SESSION_MS };
+  sessions[sha256(token)] = { role, studentId: studentId || null, adminId: adminId || null, exp: Date.now() + SESSION_MS, ip: meta ? meta.ip : "", ua: meta ? meta.ua : "", at: Date.now(), last: Date.now() };
   await flushSessions();            // notun login sathe sathe DB-te
   return token;
 }
@@ -178,6 +178,7 @@ function getSession(req) {
   if (s.exp < Date.now()) { delete sessions[key]; saveSessions(); return null; }
   if (s.role === "student" && !state.students.some((x) => x.id === s.studentId)) { delete sessions[key]; saveSessions(); return null; }
   if (s.exp - Date.now() < SESSION_MS / 2) { s.exp = Date.now() + SESSION_MS; saveSessions(); }
+  if (Date.now() - (s.last || 0) > 60000) s.last = Date.now();       // shesh kokhon online chhilo
   return { key, role: s.role, studentId: s.studentId, adminId: s.adminId };
 }
 const replacedKeys = new Map();     // session key -> { why, t }  (kon karone logout hoyeche)
@@ -322,11 +323,12 @@ function viewFor(role, me) {
     if (Number(c.price) <= 0 || approved.has(c.id)) return c;
     const copy = JSON.parse(JSON.stringify(c)); // lock kora course-er paid class-er source pathano hoy na
     arr(copy.chapters).forEach((ch) => arr(ch.classes).forEach((cl) => { if (!cl.isFree) { cl.videoSource = ""; cl.pdfs = []; } }));
+    copy.materials = [];                       // course kena na thakle material dekha jay na
     return copy;
   });
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
-    adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), numbers: state.numbers, theme: state.theme,
+    adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
     students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: mine("messages"), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
@@ -371,12 +373,86 @@ function cleanGame(g) {
   return out.items.length >= GAME_MIN[g.type] ? out : null;
 }
 
+/* ---------- course material (link / pdf / book / note) + robot ---------- */
+const MAT_TYPES = ["link", "pdf", "book", "note", "other"];
+function cleanMaterials(list) {
+  const seen = new Set(), out = [];
+  for (const m of arr(list).slice(0, 100)) {
+    if (!isObj(m)) continue;
+    const type = MAT_TYPES.includes(m.type) ? m.type : "other";
+    const url = str(m.url, 2000).trim();
+    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "" };
+    if (!item.title || (type !== "note" && !item.url) || seen.has(item.id)) continue;
+    seen.add(item.id); out.push(item);
+  }
+  return out;
+}
+function cleanRobot(r) {
+  const img = str(r.img, 2000).trim();
+  const out = { id: str(r.id, 64) || uid(), name: str(r.name, 40).trim(), img: /^(https:\/\/|\/media\/)/i.test(img) ? img : "", msgs: arr(r.msgs).map((x) => str(x, 120).trim()).filter(Boolean).slice(0, 12) };
+  return out.name && out.img ? out : null;
+}
+
+/* ---------- login-er itihash: kon device / IP / kothai theke ---------- */
+let loginLog = [];                     // sobcheye notun sheshe
+const LOG_MAX = 3000;
+let logTimer = null;
+function saveLoginLog() {
+  if (logTimer) return;
+  logTimer = setTimeout(() => { logTimer = null; const json = JSON.stringify(loginLog); enqueue(() => dbh.collection("app").replaceOne({ _id: "loginlog" }, { _id: "loginlog", json, updated: new Date() }, { upsert: true })).catch(() => {}); }, 2000);
+}
+function devName(ua) {
+  ua = String(ua || "");
+  const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iPhone/iPad" : /Windows/i.test(ua) ? "Windows" : /Mac OS X|Macintosh/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "";
+  const br = /SamsungBrowser/i.test(ua) ? "Samsung Browser" : /Edg\//i.test(ua) ? "Edge" : /OPR\/|Opera/i.test(ua) ? "Opera" : /Firefox|FxiOS/i.test(ua) ? "Firefox" : /CriOS|Chrome\//i.test(ua) ? "Chrome" : /Safari\//i.test(ua) ? "Safari" : "";
+  return [br, os].filter(Boolean).join(" · ") || "অজানা ডিভাইস";
+}
+const reqMeta = (req) => ({ ip: clientIp(req), ua: str(req.headers["user-agent"], 300) });
+const geoCache = new Map();
+const isPrivateIp = (ip) => /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|fc|fd|unknown)/i.test(ip) || !ip;
+function getJsonHttps(url, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const rq = https.request({ hostname: u.hostname, path: u.pathname + u.search, method: "GET", timeout: timeoutMs || 4000, headers: { Accept: "application/json" } }, (r) => {
+      const ch = []; r.on("data", (c) => ch.push(c)); r.on("end", () => { try { resolve(JSON.parse(Buffer.concat(ch).toString("utf8"))); } catch (e) { reject(e); } });
+    });
+    rq.on("timeout", () => rq.destroy(new Error("geo_timeout"))); rq.on("error", reject); rq.end();
+  });
+}
+async function lookupGeo(ip) {
+  if (process.env.GEO_LOOKUP === "0") return null;
+  if (isPrivateIp(ip)) return { place: "লোকাল/প্রাইভেট নেটওয়ার্ক", isp: "" };
+  if (geoCache.has(ip)) return geoCache.get(ip);
+  try {
+    const j = await getJsonHttps("https://ipwho.is/" + encodeURIComponent(ip) + "?fields=success,country,region,city,connection", 4000);
+    const g = j && j.success ? { place: [j.city, j.region, j.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", "), isp: str(j.connection && (j.connection.isp || j.connection.org), 80) } : null;
+    if (g) { geoCache.set(ip, g); if (geoCache.size > 2000) geoCache.delete(geoCache.keys().next().value); }
+    return g;
+  } catch { return null; }
+}
+function activeSessions(studentId) {
+  return Object.values(sessions).filter((x) => x.role === "student" && x.studentId === studentId && x.exp > Date.now());
+}
+function recordLogin(student, meta, via) {
+  const old = activeSessions(student.id).sort((a, b) => (b.last || b.at || 0) - (a.last || a.at || 0))[0];
+  const entry = { id: uid(), sid: student.id, at: Date.now(), ip: meta.ip, dev: devName(meta.ua), via, geo: null,
+    kicked: old ? { ip: old.ip || "", dev: devName(old.ua), at: old.last || old.at || 0 } : null };
+  loginLog.push(entry);
+  if (loginLog.length > LOG_MAX) loginLog = loginLog.slice(-LOG_MAX);
+  saveLoginLog();
+  lookupGeo(meta.ip).then((g) => { if (g) { entry.geo = g; saveLoginLog(); } }).catch(() => {});
+  return entry;
+}
+
 async function applyAdminState(inc, baseRev, replace, sess) {
   const perms = adminPerms(sess);                 // null = full access (owner / purono session)
   const can = (key) => !perms || perms[key];
   const newRev = state.rev + 1;
 
-  if (can("courses")) state.courses = await walkMedia(arr(inc.courses).filter(isObj)); // async kaj age, tarpor sob sync
+  if (can("courses")) {
+    state.courses = (await walkMedia(arr(inc.courses).filter(isObj))).map((c) => { c.materials = cleanMaterials(c.materials); c.robotId = str(c.robotId, 64); return c; });   // async kaj age, tarpor sob sync
+    state.robots = (await walkMedia(arr(inc.robots).filter(isObj))).slice(0, 30).map(cleanRobot).filter(Boolean);
+  }
   if (can("notices")) state.notices = arr(inc.notices).filter(isObj).map((n) => { if (!n.id) n.id = uid(); return n; });
   if (can("quizzes")) state.quizzes = arr(inc.quizzes).filter(isObj);
   if (can("quizzes")) state.games = arr(inc.games).filter(isObj).slice(0, 200).map(cleanGame).filter(Boolean);   // gem set-o "quizzes" permission-e
@@ -547,6 +623,75 @@ function parseAiQuestions(text, count) {
   return out;
 }
 
+/* ---------- Gemini: ekta jaygay (quiz ar game duto-i eta use kore) ---------- */
+async function geminiGenerate({ yt, media, prompt }) {
+  let withVideo = !!yt, err = "ai_failed";
+  const build = (v) => [...(v && yt ? [{ file_data: { file_uri: yt } }] : []), ...media, { text: prompt }];
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let r;
+      try {
+        r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
+          { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
+      } catch (e) { console.error("gemini request failed:", e.message); err = "ai_failed"; break; }
+      if (r.status === 400 && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
+      if (r.status === 401 || r.status === 403) return { err: "ai_key" };
+      if (r.status === 404) { err = "ai_model"; break; }                        // ei model nai -> porer model
+      if (r.status === 429) { err = "ai_quota"; break; }                        // ei model-er free limit shesh -> porer model
+      if (r.status >= 300) { console.error("gemini error", r.status, r.body.slice(0, 300)); err = "ai_failed"; break; }
+      let j = null; try { j = JSON.parse(r.body); } catch {}
+      if (j && j.promptFeedback && j.promptFeedback.blockReason) return { err: "ai_blocked" };
+      const cand = j && j.candidates && j.candidates[0];
+      const text = cand && cand.content ? arr(cand.content.parts).map((x) => (x && x.text) || "").join("") : "";
+      if (text) return { text, model, withVideo };
+      err = "ai_failed"; break;
+    }
+  }
+  return { err };
+}
+const aiStatus = (err) => (err === "ai_quota" ? 429 : err === "ai_blocked" ? 422 : 502);
+async function pdfPartsFrom(urls, maxFiles, budget) {
+  const parts = []; let total = 0;
+  for (const u of urls) {
+    if (parts.length >= maxFiles) break;
+    const m = /^\/media\/([a-f0-9]{32}\.pdf)$/.exec(String(u)); if (!m) continue;
+    const buf = await readMediaBuffer(m[1], budget - total); if (!buf) continue;
+    total += buf.length; parts.push({ inline_data: { mime_type: "application/pdf", data: buf.toString("base64") } });
+  }
+  return parts;
+}
+function aiJson(text) {
+  const t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
+  try { return JSON.parse(t); } catch { const m = /\{[\s\S]*\}|\[[\s\S]*\]/.exec(t); if (!m) return null; try { return JSON.parse(m[0]); } catch { return null; } }
+}
+const AI_GAME_RANGE = { match: [4, 12, 8], speed: [5, 20, 10], hangman: [3, 10, 6] };
+function parseAiGameItems(type, text, count) {
+  const data = aiJson(text); if (!data) return [];
+  const list = Array.isArray(data) ? data : arr(data.items || data.pairs || data.words || data.questions);
+  const out = [], seen = new Set();
+  for (const x of list) {
+    if (!isObj(x)) continue;
+    let item = null, key = "";
+    if (type === "match") {
+      const a = str(x.a || x.term, 120).trim(), b = str(x.b || x.meaning, 200).trim();
+      if (a && b) { item = { a, b }; key = a.toLowerCase(); }
+    } else if (type === "hangman") {
+      const word = str(x.word, 40).toUpperCase().replace(/[^A-Z]/g, "");
+      if (word.length >= 3 && word.length <= 20) { item = { word, hint: str(x.hint, 160).trim() }; key = word; }
+    } else {
+      const q = str(x.q || x.question, 300).trim(), options = arr(x.options).map((o) => str(o, 150).trim()), correct = Number(x.correct);
+      if (q.length >= 5 && options.length === 4 && options.every(Boolean) && new Set(options).size === 4 && Number.isInteger(correct) && correct >= 0 && correct < 4) {
+        const items = options.map((t, i) => ({ t, ok: i === correct })); shuffleInPlace(items);
+        item = { q, options: items.map((i) => i.t), correct: items.findIndex((i) => i.ok) }; key = q;
+      }
+    }
+    if (!item || seen.has(key)) continue;
+    seen.add(key); out.push(item);
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
 async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname, M = req.method;
@@ -709,7 +854,8 @@ async function route(req, res) {
     state.students.push(student);
     state.rev += 1;
     await saveState();
-    return json(res, 200, { token: await newSession("student", student.id), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
+    const meta = reqMeta(req); recordLogin(student, meta, "register");
+    return json(res, 200, { token: await newSession("student", student.id, null, meta), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
   }
 
   if (M === "POST" && p === "/api/student/login") {
@@ -727,8 +873,57 @@ async function route(req, res) {
     if (!student) return json(res, 401, { error: "bad_credentials" });
     if (!student.pinHash.startsWith("pbkdf2$")) { student.pinHash = await hashPin(pass); await saveState(); }   // purono hash upgrade
     fails.delete(key);
+    const meta = reqMeta(req); recordLogin(student, meta, "login");
     revokeStudent(student.id, "other_device");          // ek account = ek device
-    return json(res, 200, { token: await newSession("student", student.id), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
+    return json(res, 200, { token: await newSession("student", student.id, null, meta), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
+  }
+
+  /* ---------- purono Service Worker ke nijei bondho kore deya ---------- */
+  if ((M === "GET" || M === "HEAD") && p === "/sw.js") {
+    res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" });
+    return res.end(M === "HEAD" ? undefined : 'self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.registration.unregister();})()));');
+  }
+
+  /* ---------- admin: kon student kothay login (device, IP, jaygar naam) ---------- */
+  if (M === "GET" && p === "/api/admin/login-summary") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "admin") return json(res, 401, sessionBody(req));
+    if (adminPerms(sess) && !adminPerms(sess).students) return json(res, 403, { error: "no_permission" });
+    const out = {}, dayAgo = Date.now() - 864e5;
+    for (const s of state.students) {
+      const act = activeSessions(s.id).sort((a, b) => (b.last || b.at || 0) - (a.last || a.at || 0))[0];
+      const mine = loginLog.filter((e) => e.sid === s.id);
+      const lastLog = mine[mine.length - 1];
+      const geo = act ? ((mine.slice().reverse().find((e) => e.ip === act.ip) || {}).geo || null) : null;
+      out[s.id] = {
+        online: !!act && Date.now() - (act.last || act.at || 0) < 3 * 60 * 1000,
+        active: act ? { ip: act.ip || "", dev: devName(act.ua), at: act.at || 0, last: act.last || act.at || 0, geo } : null,
+        lastLogin: lastLog ? lastLog.at : 0,
+        switches24h: mine.filter((e) => e.at > dayAgo && e.kicked).length,
+        logins24h: mine.filter((e) => e.at > dayAgo).length
+      };
+    }
+    return json(res, 200, { ok: true, summary: out });
+  }
+  if (M === "GET" && p === "/api/admin/student-logins") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "admin") return json(res, 401, sessionBody(req));
+    if (adminPerms(sess) && !adminPerms(sess).students) return json(res, 403, { error: "no_permission" });
+    const sid = str(url.searchParams.get("studentId"), 64);
+    if (!state.students.some((s) => s.id === sid)) return json(res, 404, { error: "no_student" });
+    const log = loginLog.filter((e) => e.sid === sid).slice(-40).reverse();
+    const active = activeSessions(sid).map((x) => ({ ip: x.ip || "", dev: devName(x.ua), at: x.at || 0, last: x.last || x.at || 0 }));
+    return json(res, 200, { ok: true, active, log });
+  }
+  if (M === "POST" && p === "/api/admin/force-logout") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "admin") return json(res, 401, sessionBody(req));
+    if (adminPerms(sess) && !adminPerms(sess).students) return json(res, 403, { error: "no_permission" });
+    const b = await readJson(req);
+    const sid = str(b.studentId, 64);
+    if (!state.students.some((s) => s.id === sid)) return json(res, 404, { error: "no_student" });
+    revokeStudent(sid, "admin_logout");
+    return json(res, 200, { ok: true });
   }
 
   /* ---------- notun: thumbnail / chhobi upload (admin) ---------- */
@@ -743,6 +938,64 @@ async function route(req, res) {
     const url = await externalize(data);
     if (typeof url !== "string" || !url.startsWith("/media/")) return json(res, 400, { error: "bad_image" });
     return json(res, 200, { ok: true, url });
+  }
+
+  /* ---------- notun: AI diye course / class / material theke GAME toiri (admin) ---------- */
+  if (M === "POST" && p === "/api/admin/ai-game") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "admin") return json(res, 401, sessionBody(req));
+    if (adminPerms(sess) && !adminPerms(sess).quizzes) return json(res, 403, { error: "no_permission" });
+    if (!GEMINI_KEY) return json(res, 503, { error: "ai_not_configured" });
+    const a = currentAdmin(sess);
+    if (aiLimited("ai|" + (a ? a.id : "owner"), 12)) return json(res, 429, { error: "rate_limited" });
+    const b = await readJson(req);
+    const type = AI_GAME_RANGE[b.type] ? b.type : null;
+    if (!type) return json(res, 400, { error: "bad_type" });
+    const course = state.courses.find((c) => c.id === b.courseId);
+    if (!course) return json(res, 404, { error: "no_class" });
+    const [lo, hi, def] = AI_GAME_RANGE[type];
+    const count = Math.min(hi, Math.max(lo, parseInt(b.count, 10) || def));
+    const notes = str(b.notes, 20000).trim();
+    let yt = null, pdfUrls = [], label = "", ctxText = "";
+    if (b.scope === "material") {
+      const mat = arr(course.materials).find((m) => m.id === b.materialId);
+      if (!mat) return json(res, 404, { error: "no_material" });
+      label = "ম্যাটেরিয়াল: " + str(mat.title, 150); ctxText = str(mat.desc, 1000);
+      if (b.usePdf !== false) pdfUrls = [mat.url];
+    } else if (b.scope === "class") {
+      const chapter = arr(course.chapters).find((x) => x.id === b.chapterId);
+      const cls = chapter && arr(chapter.classes).find((x) => x.id === b.classId);
+      if (!cls) return json(res, 404, { error: "no_class" });
+      label = "ক্লাস: " + str(cls.title, 200) + " (অধ্যায়: " + str(chapter.title, 200) + ")";
+      if (b.useVideo !== false && cls.videoType !== "local" && cls.videoType !== "embed") yt = ytNormalize(cls.videoSource);
+      if (b.usePdf !== false) pdfUrls = arr(cls.pdfs);
+    } else {
+      label = "পুরো কোর্স";
+      ctxText = arr(course.chapters).map((ch) => "- " + str(ch.title, 150) + ": " + arr(ch.classes).map((c) => str(c.title, 120)).join(", ")).join("\n").slice(0, 4000);
+      if (b.usePdf !== false) pdfUrls = [...arr(course.materials).filter((m) => m.type === "pdf" || m.type === "book").map((m) => m.url), ...arr(course.chapters).flatMap((ch) => arr(ch.classes).flatMap((c) => arr(c.pdfs)))];
+    }
+    const media = await pdfPartsFrom(pdfUrls, b.scope === "course" ? 3 : 3, 12 * 1024 * 1024);
+    const spec = {
+      match: `ঠিক ${count}টি জোড়া বানাও: "a" = গুরুত্বপূর্ণ শব্দ/ধারণা/সূত্রের নাম (সর্বোচ্চ ৪ শব্দ), "b" = তার সংক্ষিপ্ত অর্থ বা সূত্র/বৈশিষ্ট্য (এক লাইনে, ১০০ অক্ষরের মধ্যে)। প্রতিটি "a" আলাদা হবে।\nফরম্যাট: {"items":[{"a":"...","b":"..."}]}`,
+      speed: `ঠিক ${count}টি MCQ প্রশ্ন বানাও। প্রতিটিতে ঠিক ৪টি অপশন, ঠিক একটি সঠিক, বাকি তিনটি বিশ্বাসযোগ্য ভুল। প্রশ্ন ছোট ও পরিষ্কার হবে, যেন দ্রুত উত্তর দেওয়া যায়।\nফরম্যাট: {"items":[{"q":"...","options":["...","...","...","..."],"correct":0}]} ("correct" হলো সঠিক অপশনের ইনডেক্স, ০ থেকে ৩)`,
+      hangman: `ঠিক ${count}টি গুরুত্বপূর্ণ ইংরেজি পরিভাষা/শব্দ বেছে নাও (শুধু A-Z অক্ষর, ৩ থেকে ১৫ অক্ষর, ফাঁকা বা চিহ্ন ছাড়া একটিমাত্র শব্দ) এবং প্রতিটির জন্য বাংলায় ছোট হিন্ট দাও (হিন্টে শব্দটি নিজে লিখবে না)।\nফরম্যাট: {"items":[{"word":"ALGORITHM","hint":"..."}]}`
+    }[type];
+    const prompt = `তুমি বাংলাদেশের HSC স্তরের একজন অভিজ্ঞ শিক্ষক এবং শিক্ষামূলক গেম ডিজাইনার। নিচের উপকরণ (ভিডিও / পিডিএফ / নোট / কোর্সের রূপরেখা) থেকে শিক্ষার্থীদের জন্য একটি গেম সেট বানাও।
+কোর্স: ${str(course.title, 200)}
+উৎস: ${label}${ctxText ? "\nতথ্য:\n" + ctxText : ""}
+
+${spec}
+
+নিয়ম:
+- বাংলায় লেখো; পারিভাষিক শব্দ ইংরেজিতে থাকতে পারে (hangman এ শব্দ অবশ্যই ইংরেজি)।
+- শুধু দেওয়া উপকরণের ভিত্তিতে বানাও, নিজে থেকে তথ্য বানিয়ে বলবে না। উপকরণ না থাকলে কোর্স/ক্লাসের নাম ও HSC সিলেবাসের নির্ভরযোগ্য জ্ঞান থেকে করো।
+- আইটেমগুলো আলাদা আলাদা বিষয়ের ওপর হবে, পুনরাবৃত্তি নয়।
+শুধু JSON ফেরত দাও।${notes ? "\n\nশিক্ষকের নোট / ট্রান্সক্রিপ্ট:\n" + notes : ""}`;
+    const g = await geminiGenerate({ yt, media, prompt });
+    if (!g.text) return json(res, aiStatus(g.err), { error: g.err || "ai_failed" });
+    const items = parseAiGameItems(type, g.text, count);
+    if (items.length < lo) return json(res, 502, { error: "ai_bad_output" });
+    return json(res, 200, { ok: true, type, items, used: { video: g.withVideo && !!yt, pdf: media.length > 0, notes: !!notes }, label, model: g.model });
   }
 
   /* ---------- notun: AI diye class theke quiz toiri (admin) ---------- */
@@ -786,32 +1039,11 @@ async function route(req, res) {
 - "correct" হলো সঠিক অপশনের ইনডেক্স (০ থেকে শুরু, ০-৩)।
 - "explanation" এ এক লাইনে সংক্ষিপ্ত ব্যাখ্যা দাও।
 শুধু JSON ফেরত দাও, এই ফরম্যাটে: {"questions":[{"q":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}]}${notes ? "\n\nশিক্ষকের নোট / ট্রান্সক্রিপ্ট:\n" + notes : ""}`;
-    const build = (withVideo) => [...(withVideo && yt ? [{ file_data: { file_uri: yt } }] : []), ...pdfParts, { text: prompt }];
-    let withVideo = !!yt, text = "", usedModel = "", err = "ai_failed";
-    for (const model of GEMINI_MODELS) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        let r;
-        try {
-          r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
-            { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
-        } catch (e) { console.error("gemini request failed:", e.message); err = "ai_failed"; break; }
-        if (r.status === 400 && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
-        if (r.status === 401 || r.status === 403) return json(res, 502, { error: "ai_key" });
-        if (r.status === 404) { err = "ai_model"; break; }                        // ei model nai -> porer model
-        if (r.status === 429) { err = "ai_quota"; break; }                        // ei model-er free limit shesh -> porer model
-        if (r.status >= 300) { console.error("gemini error", r.status, r.body.slice(0, 300)); err = "ai_failed"; break; }
-        let j = null; try { j = JSON.parse(r.body); } catch {}
-        if (j && j.promptFeedback && j.promptFeedback.blockReason) return json(res, 422, { error: "ai_blocked" });
-        const cand = j && j.candidates && j.candidates[0];
-        text = cand && cand.content ? arr(cand.content.parts).map((x) => (x && x.text) || "").join("") : "";
-        usedModel = model; break;
-      }
-      if (text) break;
-    }
-    if (!text) return json(res, err === "ai_quota" ? 429 : 502, { error: err });
-    const questions = parseAiQuestions(text, count);
+    const g = await geminiGenerate({ yt, media: pdfParts, prompt });
+    if (!g.text) return json(res, aiStatus(g.err), { error: g.err || "ai_failed" });
+    const questions = parseAiQuestions(g.text, count);
     if (questions.length < 3) return json(res, 502, { error: "ai_bad_output" });
-    return json(res, 200, { ok: true, questions, used: { video: withVideo && !!yt, pdf: pdfParts.length > 0, notes: !!notes }, model: usedModel });
+    return json(res, 200, { ok: true, questions, used: { video: g.withVideo && !!yt, pdf: pdfParts.length > 0, notes: !!notes }, model: g.model });
   }
 
   /* ---------- notun: password bhule gele (email-e 6 digit code) ---------- */
@@ -893,8 +1125,9 @@ async function route(req, res) {
     fails.delete(key);
     state.rev += 1;
     await saveState();
+    const meta = reqMeta(req); recordLogin(student, meta, "login");
     revokeStudent(student.id, "other_device");        // ek account = ek device: purono device logout
-    return json(res, 200, { token: await newSession("student", student.id), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
+    return json(res, 200, { token: await newSession("student", student.id, null, meta), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
   }
 
   if (M === "POST" && p === "/api/student/coupon") {
@@ -1025,6 +1258,7 @@ async function init() {
   let sdoc = await dbh.collection("sessions").findOne({ _id: "all" });
   if (!sdoc) sdoc = await dbh.collection("app").findOne({ _id: "sessions" });   // purono login-o rakho
   try { sessions = sdoc ? JSON.parse(sdoc.json) : {}; } catch { sessions = {}; }
+  try { const ldoc = await dbh.collection("app").findOne({ _id: "loginlog" }); loginLog = ldoc ? JSON.parse(ldoc.json) : []; } catch { loginLog = []; }
   ready = true;
   console.log("Database: MongoDB connected");
 }
