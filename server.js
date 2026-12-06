@@ -51,7 +51,7 @@ function defaults() {
     adminUser: "BILLU",
     adminPassHash: DEFAULT_ADMIN_HASH,
     admins: [{ id: "owner", username: "BILLU", passHash: DEFAULT_ADMIN_HASH, name: "Admin", owner: true, created: new Date().toISOString() }],
-    theme: "violet",
+    theme: "glass",
     students: [],
     courses: [{
       id: "c1", title: "HSC ICT পূর্ণাঙ্গ কোর্স",
@@ -75,7 +75,7 @@ function normalizeState(d) {
   if (!isHex64(d.adminPassHash) && !String(d.adminPassHash || "").startsWith("fb_")) d.adminPassHash = DEFAULT_ADMIN_HASH;
   if (!Array.isArray(d.admins)) d.admins = [];
   d.admins = d.admins.filter((a) => isObj(a) && a.username && (isHex64(a.passHash) || String(a.passHash || "").startsWith("fb_")));
-  if (!THEMES.includes(d.theme)) d.theme = "violet";
+  if (!THEMES.includes(d.theme)) d.theme = "glass";
   d.admins.forEach((a) => { if (!a.owner) a.permissions = cleanPerms(a.permissions); });
   if (!d.admins.some((a) => a.owner)) {
     // Purono single-admin field-ke admins list-e niye asho, jate login age-er moto-i cholte thake.
@@ -320,7 +320,13 @@ function viewFor(role, me) {
   const approved = new Set(me ? state.payments.filter((p) => p.studentId === me.id && p.status === "Approved").map((p) => p.courseId) : []);
   const draftIds = new Set(state.courses.filter((c) => c.draft === true).map((c) => c.id));   // draft course student-ke pathano hoy na
   const courses = state.courses.filter((c) => c.draft !== true).map((c) => {
-    if (Number(c.price) <= 0 || approved.has(c.id)) return c;
+    if (Number(c.price) <= 0 || approved.has(c.id)) {
+      // Course kena thakleo admin jodi kono material lock kore rakhe, tar link/lekha student-ke pathano hoy na.
+      if (!arr(c.materials).some((m) => m && m.locked)) return c;
+      const copy = JSON.parse(JSON.stringify(c));
+      copy.materials = arr(copy.materials).map((m) => (m && m.locked ? { ...m, url: "", desc: "", locked: true } : m));
+      return copy;
+    }
     const copy = JSON.parse(JSON.stringify(c)); // lock kora course-er paid class-er source pathano hoy na
     arr(copy.chapters).forEach((ch) => arr(ch.classes).forEach((cl) => { if (!cl.isFree) { cl.videoSource = ""; cl.pdfs = []; } }));
     copy.materials = [];                       // course kena na thakle material dekha jay na
@@ -417,7 +423,7 @@ function cleanMaterials(list) {
     if (!isObj(m)) continue;
     const type = MAT_TYPES.includes(m.type) ? m.type : "other";
     const url = str(m.url, 2000).trim();
-    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "" };
+    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "", locked: m.locked === true };
     if (!item.title || (type !== "note" && !item.url) || seen.has(item.id)) continue;
     seen.add(item.id); out.push(item);
   }
@@ -1010,25 +1016,34 @@ async function route(req, res) {
     const [lo, hi, def] = AI_GAME_RANGE[type];
     const count = Math.min(hi, Math.max(lo, parseInt(b.count, 10) || def));
     const notes = str(b.notes, 20000).trim();
-    let yt = null, pdfUrls = [], label = "", ctxText = "";
+    let yt = null, allowedPdfs = [], allowedVideos = [], label = "", ctxText = "";
     if (b.scope === "material") {
       const mat = arr(course.materials).find((m) => m.id === b.materialId);
       if (!mat) return json(res, 404, { error: "no_material" });
       label = "ম্যাটেরিয়াল: " + str(mat.title, 150); ctxText = str(mat.desc, 1000);
-      if (b.usePdf !== false) pdfUrls = [mat.url];
+      allowedPdfs = [mat.url];
+      const mv = ytNormalize(mat.url); if (mv) { allowedVideos = [mv]; if (b.useVideo !== false && ytNormalize(b.videoUrl) === mv) yt = mv; }
     } else if (b.scope === "class") {
       const chapter = arr(course.chapters).find((x) => x.id === b.chapterId);
       const cls = chapter && arr(chapter.classes).find((x) => x.id === b.classId);
       if (!cls) return json(res, 404, { error: "no_class" });
       label = "ক্লাস: " + str(cls.title, 200) + " (অধ্যায়: " + str(chapter.title, 200) + ")";
-      if (b.useVideo !== false && cls.videoType !== "local" && cls.videoType !== "embed") yt = ytNormalize(cls.videoSource);
-      if (b.usePdf !== false) pdfUrls = arr(cls.pdfs);
+      if (b.useVideo !== false && cls.videoType !== "local") yt = ytNormalize(b.videoUrl) || (cls.videoType !== "embed" ? ytNormalize(cls.videoSource) : null);
+      allowedPdfs = arr(cls.pdfs);
     } else {
       label = "পুরো কোর্স";
       ctxText = arr(course.chapters).map((ch) => "- " + str(ch.title, 150) + ": " + arr(ch.classes).map((c) => str(c.title, 120)).join(", ")).join("\n").slice(0, 4000);
-      if (b.usePdf !== false) pdfUrls = [...arr(course.materials).filter((m) => m.type === "pdf" || m.type === "book").map((m) => m.url), ...arr(course.chapters).flatMap((ch) => arr(ch.classes).flatMap((c) => arr(c.pdfs)))];
+      allowedPdfs = [...arr(course.materials).filter((m) => m.type === "pdf" || m.type === "book").map((m) => m.url), ...arr(course.chapters).flatMap((ch) => arr(ch.classes).flatMap((c) => arr(c.pdfs)))];
+      // course-er je kono class-er YouTube video theke o banano jabe; admin UI theke select kora link-i grahon kora hoy
+      allowedVideos = arr(course.chapters).flatMap((ch) => arr(ch.classes).map((c) => (c.videoType === "local" || c.videoType === "embed" ? null : ytNormalize(c.videoSource)))).filter(Boolean);
+      const pv = ytNormalize(b.videoUrl);
+      if (b.useVideo !== false && pv && allowedVideos.includes(pv)) yt = pv;
     }
-    const media = await pdfPartsFrom(pdfUrls, b.scope === "course" ? 3 : 3, 12 * 1024 * 1024);
+    // Admin UI theke je je PDF select kora hoyeche shudhu segulo-i pathano hoy; list na dile age-er moto sob.
+    const picked = arr(b.pdfUrls).map((u) => String(u || "").trim()).filter(Boolean);
+    let pdfUrls = b.usePdf === false ? [] : (picked.length ? picked.filter((u) => allowedPdfs.includes(u)) : allowedPdfs);
+    if (!pdfUrls.length) pdfUrls = [];
+    const media = await pdfPartsFrom(pdfUrls, 3, 12 * 1024 * 1024);
     const MCQ = `প্রতিটিতে ঠিক ৪টি অপশন, ঠিক একটি সঠিক, বাকি তিনটি বিশ্বাসযোগ্য ভুল।`;
     const spec = {
       match: `ঠিক ${count}টি জোড়া বানাও: "a" = গুরুত্বপূর্ণ শব্দ/ধারণা/সূত্রের নাম (সর্বোচ্চ ৪ শব্দ), "b" = তার সংক্ষিপ্ত অর্থ বা সূত্র/বৈশিষ্ট্য (এক লাইনে, ১০০ অক্ষরের মধ্যে)। প্রতিটি "a" আলাদা হবে।\nফরম্যাট: {"items":[{"a":"...","b":"..."}]}`,
@@ -1078,11 +1093,13 @@ ${spec}
     const count = Math.min(20, Math.max(3, parseInt(b.count, 10) || 10));
     const diff = { easy: "সহজ", medium: "মাঝারি", hard: "কঠিন", mixed: "সহজ-মাঝারি-কঠিন মিশিয়ে" }[b.difficulty] || "সহজ-মাঝারি-কঠিন মিশিয়ে";
     const notes = str(b.notes, 20000).trim();
-    const yt = b.useVideo !== false && cls.videoType !== "local" && cls.videoType !== "embed" ? ytNormalize(cls.videoSource) : null;
+    const yt = b.useVideo !== false && cls.videoType !== "local" ? (ytNormalize(b.videoUrl) || (cls.videoType !== "embed" ? ytNormalize(cls.videoSource) : null)) : null;
+    const picked = arr(b.pdfUrls).map((u) => String(u || "").trim()).filter(Boolean);
+    const pdfList = b.usePdf === false ? [] : (picked.length ? picked.filter((u) => arr(cls.pdfs).includes(u)) : arr(cls.pdfs));
     const pdfParts = [];
-    if (b.usePdf !== false) {
+    if (pdfList.length) {
       let total = 0;
-      for (const u of arr(cls.pdfs).slice(0, 3)) {
+      for (const u of pdfList.slice(0, 3)) {
         const m = /^\/media\/([a-f0-9]{32}\.pdf)$/.exec(String(u)); if (!m) continue;
         const buf = await readMediaBuffer(m[1], 12 * 1024 * 1024 - total); if (!buf) continue;
         total += buf.length; pdfParts.push({ inline_data: { mime_type: "application/pdf", data: buf.toString("base64") } });
