@@ -972,9 +972,155 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
 .ai-pair{padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .ai-word{font-size:1.2rem;letter-spacing:3px}
 html[data-color="glass"] :is(.cm-mats,.cm-mat,.mat-box,.mat-item,.lh-row,.note-body,.ai-pair){background:var(--gsoft)!important;border:1px solid var(--gb)!important;box-shadow:inset 0 1.5px 0 var(--gh)!important}
+
+/* ===================== ROUND 10: new games + robot menu + WATER-CLEAR GLASS ===================== */
+/* ---- new games ---- */
+.sc-slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.sc-slot{width:44px;height:54px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--ca) 45%,var(--line));display:grid;place-items:center;font-size:1.5rem;font-weight:800;cursor:pointer;background:var(--card);transition:transform .15s}
+.sc-slot.on{border-style:solid;border-color:var(--ca);animation:tileIn .25s both}
+.sc-slot.okk{background:rgba(34,197,94,.25);border-color:#22c55e;animation:gmOk .5s}
+.sc-slot.bad{background:rgba(239,68,68,.2);border-color:#ef4444;animation:gmShake .45s}
+.sc-tiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sc-tile{width:46px;height:52px;display:grid;place-items:center;border-radius:12px;font-size:1.4rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--ca),var(--cb));box-shadow:0 8px 14px -8px var(--ca);cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .15s,opacity .2s}
+.sc-tile:hover{transform:translateY(-3px)}
+.sc-tile.used{opacity:.18;pointer-events:none;transform:scale(.8)}
+.tf-q{text-align:center}
+.tf-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf-btn{padding:18px;border-radius:18px;text-align:center;font-size:1.2rem;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;border:3px solid transparent;transition:transform .15s}
+.tf-t{background:rgba(34,197,94,.2);border-color:rgba(34,197,94,.5);color:#15803d}
+.tf-f{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#b91c1c}
+[data-theme="dark"] .tf-t{color:#86efac}[data-theme="dark"] .tf-f{color:#fca5a5}
+.tf-btn:hover{transform:translateY(-3px)}.tf-btn:active{transform:scale(.95)}
+.tf-btn.okk{box-shadow:0 0 0 4px #22c55e;animation:gmOk .45s}.tf-btn.bad{animation:gmShake .45s;opacity:.6}
+.fl-blank{display:inline-block;min-width:80px;padding:2px 12px;border-bottom:3px solid var(--ca);color:var(--ca);font-weight:800;text-align:center}
+.fl-blank.okk{background:rgba(34,197,94,.25);border-color:#22c55e;color:#15803d;border-radius:8px}
+.fl-blank.bad{background:rgba(239,68,68,.2);border-color:#ef4444;color:#b91c1c;border-radius:8px}
+.or-chosen{padding:0;margin:8px 0;list-style:none;display:grid;gap:6px;counter-reset:o}
+.or-done{counter-increment:o;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.5);font-weight:700;animation:slideInLeft .3s both}
+.or-done::before{content:counter(o) ". ";font-weight:800;color:#16a34a}
+.or-steps{display:grid;gap:8px}
+.or-step{padding:12px;border-radius:14px;border:2px solid color-mix(in srgb,var(--ca) 35%,var(--line));background:var(--card);cursor:pointer;font-weight:650;transition:transform .15s}
+.or-step:hover{transform:translateX(4px)}.or-step.used{display:none}
+.or-step.bad{animation:gmShake .4s;border-color:#ef4444;background:rgba(239,68,68,.15)}
+.so-card{padding:26px;text-align:center;font-size:1.6rem;min-height:110px;display:grid;gap:6px;align-content:center}
+.so-card.pop{animation:tileIn .35s both}
+.so-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.so-cat{padding:16px 8px;border-radius:16px;text-align:center;font-weight:800;cursor:pointer;color:#fff;user-select:none;-webkit-user-select:none;transition:transform .15s,box-shadow .2s}
+.so-c0{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.so-c1{background:linear-gradient(135deg,#f59e0b,#ef4444)}.so-c2{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.so-cat:hover{transform:translateY(-3px)}.so-cat.okk{box-shadow:0 0 0 4px #22c55e;animation:gmOk .45s}.so-cat.bad{animation:gmShake .45s;opacity:.6}
+.fc-card{perspective:900px;min-height:200px;cursor:pointer;max-width:420px;margin:0 auto;width:100%}
+.fc-in{position:relative;min-height:200px;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.fc-card.flipped .fc-in{transform:rotateY(180deg)}
+.fc-f{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:1.4rem;font-weight:800}
+.fc-front{background:linear-gradient(135deg,var(--ca),var(--cb));color:#fff;box-shadow:0 16px 28px -14px var(--ca)}
+.fc-back{transform:rotateY(180deg);background:var(--card);border:3px solid var(--ca);color:var(--ink)}
+.ld-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800}
+.ld-prize{font-size:1.3rem}
+.ld-steps{display:flex;gap:4px;flex-wrap:wrap}
+.ld-steps i{font-style:normal;font-size:.7rem;font-weight:700;padding:3px 7px;border-radius:99px;background:rgba(100,116,139,.2)}
+.ld-steps i.safe{border:1px solid #f59e0b}.ld-steps i.won{background:rgba(34,197,94,.3)}
+.ld-steps i.cur{background:linear-gradient(135deg,var(--ca),var(--cb));color:#fff;animation:gmPulse 1s infinite}
+.sp-opt.gone{opacity:.15;pointer-events:none}
+.ws-grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;max-width:440px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.ws-c{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-weight:800;font-size:clamp(.8rem,3.6vw,1.2rem);background:var(--card);border:1px solid var(--line);cursor:pointer}
+.ws-c.sel{background:linear-gradient(135deg,var(--ca),var(--cb));color:#fff;transform:scale(1.1)}
+.ws-c.found{color:#fff}.ws-c.wc0{background:#ef4444}.ws-c.wc1{background:#f59e0b}.ws-c.wc2{background:#10b981}.ws-c.wc3{background:#6366f1}
+.ws-c.badc{background:rgba(239,68,68,.35);animation:gmShake .35s}.ws-c.hintc{outline:3px solid #facc15;animation:gmPulse .6s infinite}
+.ws-list{display:grid;gap:6px}.ws-w{padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.9rem}
+.ws-w.done{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5);font-weight:800}
+.ty-row{display:flex;gap:8px}.ty-in{flex:1;min-width:0;padding:14px;font-size:1.1rem;border-radius:14px;border:2px solid color-mix(in srgb,var(--ca) 40%,var(--line));background:var(--card);color:var(--ink)}
+.ty-in:focus{outline:none;border-color:var(--ca);box-shadow:0 0 0 4px color-mix(in srgb,var(--ca) 22%,transparent)}
+.ai-detail{font-size:.8rem;padding:8px 10px;border-radius:10px;background:rgba(100,116,139,.15);word-break:break-word;text-align:left;max-width:100%}
+.ai-steps{margin:4px 0 0;padding-left:20px;font-size:.9rem}
+/* ---- robot menu ---- */
+.rbt-menu{position:fixed;z-index:150;display:none;overflow:auto;padding:12px;border-radius:22px;background:var(--bg);border:1px solid var(--line);box-shadow:0 24px 50px -12px rgba(0,0,0,.5);color:var(--ink);-webkit-overflow-scrolling:touch}
+.rbt-menu.open{display:block;animation:rbBubIn .25s both}
+.rbm-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rbm-head b{flex:1;font-size:.95rem}
+.rbm-back,.rbm-x{width:32px;height:32px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;flex:none}
+.rbm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rbm-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rbm-b{display:grid!important;gap:2px;justify-items:center;padding:10px 4px!important;border-radius:16px!important;font-size:.8rem;line-height:1.2;text-align:center}
+.rbm-i{font-size:1.4rem}
+.rbm-list{display:grid;gap:6px}
+.rbm-folder{font-weight:800;font-size:.85rem;margin-top:6px;color:var(--muted)}
+.rbm-item{display:flex!important;align-items:center;gap:10px;text-align:left;padding:10px 12px!important;border-radius:14px!important;width:100%;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.rbm-item.now{border-color:#ef4444!important;background:rgba(239,68,68,.1)!important}
+.rbm-item.sub{margin-left:18px;width:calc(100% - 18px);font-size:.85rem}
+.rbm-t{flex:1;display:grid;line-height:1.25;min-width:0}.rbm-t small{color:var(--muted);font-size:.74rem}.rbm-go{font-size:1.2rem;opacity:.6}
+.rbm-note{width:100%;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:.95rem}
+.rbm-timer{text-align:center;padding:10px}.rbm-time{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums}
+.rbm-prow{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:.88rem}
+.rbm-help p{margin:6px 0;font-size:.88rem;line-height:1.5}
+.rbt-badge{position:absolute;top:-8px;left:-6px;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:800;color:#fff;background:#0ea5e9;box-shadow:0 4px 10px rgba(0,0,0,.3);font-variant-numeric:tabular-nums}
+.rbt.listening .rbt-body{animation:rbPulse .9s ease-in-out infinite;filter:drop-shadow(0 0 14px #ef4444)}
+
+/* ======== WATER-CLEAR GLASS (iOS liquid glass, পানির মতো স্বচ্ছ) ======== */
+@keyframes waveMove{to{transform:translateX(-50%)}}
+@keyframes bubbleUp{0%{transform:translateY(0) translateX(0) scale(.6);opacity:0}10%{opacity:.9}50%{transform:translateY(-55vh) translateX(18px) scale(1)}100%{transform:translateY(-115vh) translateX(-14px) scale(1.1);opacity:0}}
+@keyframes causticDrift{0%{background-position:0 0,40px 30px,0 0}100%{background-position:220px 140px,-180px 200px,0 0}}
+.water-fx{display:none}
+html[data-color="glass"] .water-fx{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+html[data-color="glass"] .water-fx::before{content:"";position:absolute;inset:-10%;mix-blend-mode:soft-light;opacity:.75;animation:causticDrift 30s linear infinite;
+  background:radial-gradient(ellipse 90px 40px at 50% 50%,rgba(255,255,255,.55),transparent 70%) 0 0/190px 110px,radial-gradient(ellipse 70px 34px at 50% 50%,rgba(186,230,253,.6),transparent 70%) 40px 30px/150px 90px}
+.wv{position:absolute;left:0;width:200%;height:150px;bottom:-34px;background-repeat:repeat-x;background-size:50% 100%}
+.wv1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 140' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C150 10 300 130 450 70 C600 10 750 130 900 70 C1050 10 1150 130 1200 70 V140 H0 Z' fill='rgba(255,255,255,0.38)'/%3E%3C/svg%3E");animation:waveMove 17s linear infinite;opacity:.9}
+.wv2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 140' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C150 10 300 130 450 70 C600 10 750 130 900 70 C1050 10 1150 130 1200 70 V140 H0 Z' fill='rgba(103,232,249,0.35)'/%3E%3C/svg%3E");animation:waveMove 25s linear infinite reverse;bottom:-52px;opacity:.9}
+.wv3{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 140' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C150 10 300 130 450 70 C600 10 750 130 900 70 C1050 10 1150 130 1200 70 V140 H0 Z' fill='rgba(45,212,191,0.3)'/%3E%3C/svg%3E");animation:waveMove 34s linear infinite;bottom:-70px;opacity:.9}
+.water-fx i{position:absolute;bottom:-60px;border-radius:50%;border:1px solid rgba(255,255,255,.65);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.95),rgba(255,255,255,.18) 55%,rgba(255,255,255,0) 72%);animation:bubbleUp linear infinite}
+.water-fx i:nth-of-type(1){left:6%;width:16px;height:16px;animation-duration:19s}.water-fx i:nth-of-type(2){left:17%;width:9px;height:9px;animation-duration:14s;animation-delay:-4s}
+.water-fx i:nth-of-type(3){left:31%;width:22px;height:22px;animation-duration:24s;animation-delay:-9s}.water-fx i:nth-of-type(4){left:44%;width:11px;height:11px;animation-duration:16s;animation-delay:-2s}
+.water-fx i:nth-of-type(5){left:58%;width:18px;height:18px;animation-duration:21s;animation-delay:-12s}.water-fx i:nth-of-type(6){left:69%;width:8px;height:8px;animation-duration:13s;animation-delay:-6s}
+.water-fx i:nth-of-type(7){left:80%;width:24px;height:24px;animation-duration:27s;animation-delay:-15s}.water-fx i:nth-of-type(8){left:90%;width:12px;height:12px;animation-duration:17s;animation-delay:-8s}
+.water-fx i:nth-of-type(9){left:49%;width:30px;height:30px;animation-duration:30s;animation-delay:-20s}
+:root[data-color="glass"]{
+  --bg:#cdeefc; --card:rgba(255,255,255,.16); --ink:#052338; --muted:#33566d;
+  --primary:#0a84ff; --primary2:#06b6d4; --primary-hover:#0073e6; --line:rgba(255,255,255,.5);
+  --g1:#06b6d4; --g2:#0a84ff; --g3:#6366f1; --g4:#14b8a6; --bg1:#bae6fd; --bg2:#a5f3fc; --bg3:#c7d2fe;
+  --gf1:rgba(255,255,255,.3); --gf2:rgba(255,255,255,.05); --gb:rgba(255,255,255,.64); --gh:rgba(255,255,255,.98);
+  --gsoft:rgba(255,255,255,.2); --gsh:rgba(6,70,120,.24); --gact:rgba(255,255,255,.92); --gactc:#0a6cff;
+}
+[data-theme="dark"][data-color="glass"]{
+  --bg:#04182b; --card:rgba(120,200,255,.1); --ink:#eaf8ff; --muted:#9cc4d9;
+  --primary:#38bdf8; --primary2:#2dd4bf; --primary-hover:#7dd3fc; --line:rgba(160,220,255,.24);
+  --gf1:rgba(150,220,255,.18); --gf2:rgba(150,220,255,.04); --gb:rgba(170,225,255,.3); --gh:rgba(210,240,255,.5);
+  --gsoft:rgba(140,210,255,.12); --gsh:rgba(0,10,25,.6); --gact:rgba(190,235,255,.28); --gactc:#fff;
+}
+html[data-color="glass"] body{background:
+  radial-gradient(55% 40% at 12% 6%,rgba(255,255,255,.85),transparent 62%),
+  radial-gradient(48% 42% at 90% 12%,rgba(103,232,249,.95),transparent 66%),
+  radial-gradient(56% 50% at 78% 88%,rgba(45,212,191,.85),transparent 66%),
+  radial-gradient(50% 46% at 8% 84%,rgba(96,165,250,.95),transparent 66%),
+  linear-gradient(172deg,#7dd3fc 0%,#38bdf8 38%,#22d3ee 70%,#a5f3fc 100%);
+  background-attachment:fixed;background-repeat:no-repeat}
+html[data-theme="dark"][data-color="glass"] body{background:
+  radial-gradient(50% 38% at 14% 6%,rgba(56,189,248,.35),transparent 64%),
+  radial-gradient(46% 40% at 90% 14%,rgba(20,184,166,.45),transparent 66%),
+  radial-gradient(54% 48% at 76% 90%,rgba(14,116,144,.7),transparent 66%),
+  radial-gradient(48% 44% at 6% 86%,rgba(30,64,175,.65),transparent 66%),
+  linear-gradient(172deg,#031525 0%,#052e4b 45%,#06384d 75%,#04243a 100%);
+  background-attachment:fixed;background-repeat:no-repeat}
+html[data-theme="dark"][data-color="glass"] .water-fx .wv{opacity:.4}
+html[data-color="glass"] .bg-blobs i{opacity:.28}
+html[data-color="glass"] :is(.card,.modal,.toast){
+  background:linear-gradient(115deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.14) 16%,rgba(255,255,255,0) 38%),linear-gradient(135deg,color-mix(in srgb,var(--cs,transparent) 40%,var(--gf1)),var(--gf2))!important;
+  border:1px solid var(--gb)!important;
+  box-shadow:0 14px 40px var(--gsh),inset 0 1.5px 0 var(--gh),inset 0 -2px 0 rgba(125,211,252,.4),inset 0 0 28px rgba(255,255,255,.2)!important;
+  backdrop-filter:blur(13px) saturate(230%) brightness(1.07);-webkit-backdrop-filter:blur(13px) saturate(230%) brightness(1.07)}
+html[data-theme="dark"][data-color="glass"] :is(.card,.modal,.toast){background:linear-gradient(115deg,rgba(190,235,255,.28) 0%,rgba(190,235,255,.06) 18%,rgba(190,235,255,0) 40%),linear-gradient(135deg,var(--gf1),var(--gf2))!important}
+html[data-color="glass"] :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]){background:var(--gsoft)!important;border:1px solid var(--gb)!important;box-shadow:0 16px 46px var(--gsh),inset 0 1.5px 0 var(--gh)!important}
+html[data-color="glass"] :is(.hero,.stu-banner){background:linear-gradient(120deg,rgba(6,182,212,.8),rgba(10,132,255,.76) 45%,rgba(99,102,241,.72) 75%,rgba(20,184,166,.72))!important}
+html[data-color="glass"] button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye){
+  background:radial-gradient(120% 90% at 28% 8%,rgba(255,255,255,.75),rgba(255,255,255,0) 46%),linear-gradient(180deg,#67e8f9 0%,#0ea5e9 52%,#0a84ff 100%)!important;
+  color:#fff!important;border:1px solid rgba(255,255,255,.7)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -3px 8px rgba(0,80,170,.3),0 10px 22px rgba(10,132,255,.4)!important}
+html[data-color="glass"] :is(.cm-ch,.cm-cl,.stu-chapter,.stu-class,.item,.notice,.empty,.stu-stat,.perm-chip){background:var(--gsoft)!important;border-color:var(--gb)!important}
+html[data-color="glass"] .rbt-menu{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.28))!important;backdrop-filter:blur(18px) saturate(220%);-webkit-backdrop-filter:blur(18px) saturate(220%)}
+html[data-theme="dark"][data-color="glass"] .rbt-menu{background:linear-gradient(135deg,rgba(8,40,66,.82),rgba(6,50,72,.7))!important}
+html[data-color="glass"] :is(.sc-slot,.or-step,.ws-c,.ws-w,.ty-in,.rbm-note,.fc-back){background:var(--gsoft)}
 </style>
 </head>
 <body>
+<div class="water-fx" aria-hidden="true"><span class="wv wv1"></span><span class="wv wv2"></span><span class="wv wv3"></span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <header>
@@ -1163,7 +1309,7 @@ html[data-color="glass"] :is(.cm-mats,.cm-mat,.mat-box,.mat-item,.lh-row,.note-b
           <div class="grid">
             <div class="field"><label>কোর্স</label><select id="aiGCourse" onchange="aiGFill()"></select></div>
             <div class="field"><label>উৎস</label><select id="aiGSource"></select></div>
-            <div class="field"><label>গেমের ধরন</label><select id="aiGType"><option value="match">🃏 কার্ড মেলানো</option><option value="speed">⚡ দ্রুত MCQ</option><option value="hangman">🔤 শব্দ অনুমান</option></select></div>
+            <div class="field"><label>গেমের ধরন</label><select id="aiGType"></select></div>
           </div>
           <button onclick="aiGFromSelects()">✨ AI দিয়ে গেম বানান</button>
         </div>
@@ -1171,7 +1317,7 @@ html[data-color="glass"] :is(.cm-mats,.cm-mat,.mat-box,.mat-item,.lh-row,.note-b
           <h3 id="gameFormTitle">🎮 নতুন গেম সেট বানান</h3>
           <div class="grid">
             <div class="field"><label>গেমের ধরন</label>
-              <select id="gType" onchange="gameFormHint()"><option value="match">🃏 কার্ড মেলানো</option><option value="speed">⚡ দ্রুত MCQ</option><option value="hangman">🔤 শব্দ অনুমান</option></select></div>
+              <select id="gType" onchange="gameFormHint()"></select></div>
             <div class="field"><label>সেটের নাম</label><input id="gTitle" placeholder="যেমন: ICT পরিভাষা"></div>
           </div>
           <div class="field"><label id="gTextLabel"></label><textarea id="gText" rows="9" placeholder="এখানে লাইন ধরে ধরে লিখুন…"></textarea></div>
@@ -1363,7 +1509,7 @@ const THEME_LIST = [
   { id: "rose", label: "গোলাপি", c1: "#e11d48", c2: "#db2777" },
   { id: "sunset", label: "সূর্যাস্ত", c1: "#ea580c", c2: "#dc2626" },
   { id: "slate", label: "স্লেট (গাঢ় ধূসর)", c1: "#475569", c2: "#334155" },
-  { id: "glass", label: "গ্লাস (iOS স্টাইল)", c1: "#0a84ff", c2: "#bf5af2" },
+  { id: "glass", label: "💧 পানি / গ্লাস (iOS স্টাইল)", c1: "#06b6d4", c2: "#0a84ff" },
 ];
 function permChipsHtml(idPrefix, checkedObj) {
   return Object.keys(PERM_LABELS).map(k => `<label class="perm-chip"><input type="checkbox" id="${idPrefix}_${k}" ${checkedObj && checkedObj[k] ? "checked" : ""}> ${PERM_LABELS[k]}</label>`).join("");
@@ -3391,7 +3537,16 @@ let gameRun = null, gameEditId = null;
 const G_TYPES = {
   match:   { icon: "🃏", name: "কার্ড মেলানো", tone: 4, min: 4, desc: "কার্ড উল্টে শব্দ আর তার অর্থ মেলান। কম চালে বেশি স্টার!" },
   speed:   { icon: "⚡", name: "দ্রুত MCQ", tone: 3, min: 5, desc: "১২ সেকেন্ডে উত্তর দিন। ৩টা লাইফ, টানা সঠিক হলে কম্বো পয়েন্ট!" },
-  hangman: { icon: "🔤", name: "শব্দ অনুমান", tone: 5, min: 3, desc: "হিন্ট দেখে অক্ষর বসিয়ে শব্দ ধরুন। ৬টা ভুলের মধ্যে!" }
+  hangman: { icon: "🔤", name: "শব্দ অনুমান", tone: 5, min: 3, desc: "হিন্ট দেখে অক্ষর বসিয়ে শব্দ ধরুন। ৬টা ভুলের মধ্যে!" },
+  scramble:{ icon: "🔀", name: "শব্দ জাম্বল", tone: 1, min: 4, desc: "এলোমেলো অক্ষর সাজিয়ে সঠিক শব্দ বানান।" },
+  tf:      { icon: "✔️", name: "ঠিক / ভুল", tone: 2, min: 6, desc: "বাক্যটি ঠিক না ভুল? ৮ সেকেন্ডে বলুন, ব্যাখ্যাও দেখুন।" },
+  fill:    { icon: "🧩", name: "শূন্যস্থান পূরণ", tone: 0, min: 5, desc: "বাক্যের ফাঁকা জায়গায় সঠিক শব্দ বসান।" },
+  order:   { icon: "🔢", name: "ক্রম সাজানো", tone: 4, min: 2, desc: "ধাপগুলো সঠিক ক্রমে ট্যাপ করে সাজান।" },
+  sort:    { icon: "🗂️", name: "শ্রেণিবিন্যাস", tone: 5, min: 6, desc: "প্রতিটি আইটেম সঠিক বিভাগে পাঠান।" },
+  flash:   { icon: "📇", name: "ফ্ল্যাশকার্ড", tone: 3, min: 4, desc: "কার্ড উল্টে মনে আছে কিনা যাচাই করুন, ভুলগুলো ফিরে আসবে।" },
+  ladder:  { icon: "🏆", name: "কুইজ ল্যাডার", tone: 1, min: 8, desc: "ধাপে ধাপে পুরস্কারের সিঁড়ি বেয়ে উঠুন, তিনটি লাইফলাইন সহ!" },
+  wsearch: { icon: "🔎", name: "শব্দ খোঁজো", tone: 2, min: 4, desc: "গ্রিডের ভেতর লুকানো শব্দগুলো খুঁজে বের করুন।" },
+  typing:  { icon: "⌨️", name: "টাইপ করে উত্তর", tone: 0, min: 5, desc: "প্রশ্ন দেখে নিজে টাইপ করে সঠিক উত্তর লিখুন।" }
 };
 const G_BUILTIN = {
   match: [
@@ -3472,6 +3627,7 @@ function initGameEvents() {
       if (a === "hmnext" && gameRun && gameRun.next) return gameRun.next();
     }
     if (!gameRun || gameRun.done) return;
+    const gt = e.target.closest("[data-g]"); if (gt && gameRun.onTap) return gameRun.onTap(gt);
     const c = e.target.closest(".mc"); if (c && gameRun.onCard) return gameRun.onCard(c);
     const o = e.target.closest(".sp-opt"); if (o && gameRun.onOpt) return gameRun.onOpt(Number(o.dataset.k));
     const k = e.target.closest(".hk"); if (k && gameRun.onKey) return gameRun.onKey(k.dataset.k);
@@ -3507,7 +3663,7 @@ window.gmPlay = function(type) {
   const sel = document.getElementById("gmSet_" + type);
   const set = gameSets(type).find(s => s.id === (sel && sel.value));
   if (!set) { toast("কোনো সেট পাওয়া যায়নি", "err"); return; }
-  ({ match: playMatch, speed: playSpeed, hangman: playHangman })[type](set);
+  GAME_PLAY[type](set);
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 function gmFrame(type, set) {
@@ -3687,37 +3843,390 @@ function playHangman(set) {
   next();
 }
 
+// ================= 🎮 আরও ৯টি গেম =================
+const GAME_BUILTIN2 = {
+  scramble: [{ id: "b-sc1", title: "📦 ICT ও বিজ্ঞানের শব্দ (নমুনা)", items: [
+    { word: "INTERNET", hint: "বিশ্বজুড়ে কম্পিউটার নেটওয়ার্কের জাল" }, { word: "ALGORITHM", hint: "সমস্যা সমাধানের ধাপে ধাপে নির্দেশনা" }, { word: "DATABASE", hint: "সাজানো তথ্যভান্ডার" },
+    { word: "BROWSER", hint: "ওয়েব ঘুরে দেখার সফটওয়্যার" }, { word: "KEYBOARD", hint: "টাইপ করার ইনপুট ডিভাইস" }, { word: "PROGRAM", hint: "কম্পিউটারকে দেওয়া নির্দেশমালা" }, { word: "VELOCITY", hint: "পদার্থবিজ্ঞান: দিকসহ দ্রুতি" }, { word: "MOLECULE", hint: "রসায়ন: পদার্থের ক্ষুদ্রতম কণা যা স্বাধীনভাবে থাকতে পারে" }] }],
+  wsearch: [{ id: "b-ws1", title: "📦 ICT শব্দ খোঁজা (নমুনা)", items: [
+    { word: "CURSOR", hint: "স্ক্রিনে মাউসের চিহ্ন" }, { word: "BROWSER", hint: "ওয়েব ঘুরে দেখার সফটওয়্যার" }, { word: "MEMORY", hint: "তথ্য জমা রাখার অংশ" }, { word: "NETWORK", hint: "কম্পিউটারগুলোর সংযোগ" }, { word: "SCANNER", hint: "ছবি/কাগজ কপি করে কম্পিউটারে নেয়" }, { word: "PIXEL", hint: "ছবির ক্ষুদ্রতম বিন্দু" }] }],
+  tf: [{ id: "b-tf1", title: "📦 ঠিক না ভুল? (নমুনা)", items: [
+    { s: "RAM একটি স্থায়ী (non-volatile) মেমোরি।", ok: false, why: "RAM অস্থায়ী মেমোরি, বন্ধ করলে তথ্য মুছে যায়।" }, { s: "১ বাইট = ৮ বিট।", ok: true, why: "৮ বিট মিলে ১ বাইট হয়।" },
+    { s: "আলোর বেগ প্রায় ৩ × ১০⁸ মি/সে।", ok: true, why: "শূন্যস্থানে আলোর বেগ প্রায় ৩ লক্ষ কিমি/সে।" }, { s: "HTML একটি প্রোগ্রামিং ভাষা।", ok: false, why: "HTML একটি মার্কআপ ভাষা, প্রোগ্রামিং ভাষা নয়।" },
+    { s: "বাইনারি পদ্ধতিতে শুধু ০ আর ১ ব্যবহার হয়।", ok: true, why: "বাইনারির ভিত্তি ২।" }, { s: "পানির রাসায়নিক সংকেত CO₂।", ok: false, why: "পানির সংকেত H₂O; CO₂ হলো কার্বন ডাই-অক্সাইড।" },
+    { s: "কিবোর্ড একটি ইনপুট ডিভাইস।", ok: true, why: "কিবোর্ড দিয়ে কম্পিউটারে তথ্য দেওয়া হয়।" }, { s: "CPU কে কম্পিউটারের স্মৃতিভান্ডার বলা হয়।", ok: false, why: "CPU কে মস্তিষ্ক বলা হয়; স্মৃতিভান্ডার হলো মেমোরি।" },
+    { s: "বল = ভর × ত্বরণ।", ok: true, why: "এটি নিউটনের দ্বিতীয় সূত্র।" }, { s: "বাংলাদেশের রাজধানী চট্টগ্রাম।", ok: false, why: "বাংলাদেশের রাজধানী ঢাকা।" }] }],
+  fill: [{ id: "b-fl1", title: "📦 শূন্যস্থান পূরণ (নমুনা)", items: [
+    { q: "কম্পিউটারের মস্তিষ্ক বলা হয় ____ কে।", options: ["RAM", "CPU", "Monitor", "Mouse"], correct: 1 }, { q: "১ বাইট = ____ বিট।", options: ["4", "8", "16", "32"], correct: 1 },
+    { q: "ওয়েবপেজের ঠিকানাকে ____ বলে।", options: ["URL", "HTML", "CPU", "RAM"], correct: 0 }, { q: "পানির রাসায়নিক সংকেত ____।", options: ["CO₂", "H₂O", "NaCl", "O₂"], correct: 1 },
+    { q: "বল = ভর × ____।", options: ["বেগ", "ত্বরণ", "সরণ", "সময়"], correct: 1 }, { q: "বাইনারি সংখ্যা পদ্ধতির ভিত্তি ____।", options: ["2", "8", "10", "16"], correct: 0 }] }],
+  order: [{ id: "b-or1", title: "📦 ধাপ সাজাও (নমুনা)", items: [
+    { q: "ওয়েবসাইট দেখার ধাপগুলো সাজাও", steps: ["ব্রাউজার খুলুন", "URL লিখুন", "সার্ভারে অনুরোধ যায়", "ওয়েবপেজ ডাউনলোড হয়", "পেজ স্ক্রিনে দেখা যায়"] },
+    { q: "অ্যালগরিদম তৈরির ধাপ সাজাও", steps: ["সমস্যা বোঝা", "ইনপুট ও আউটপুট ঠিক করা", "ধাপগুলো লেখা", "পরীক্ষা করা"] },
+    { q: "বৈজ্ঞানিক পদ্ধতির ধাপ সাজাও", steps: ["পর্যবেক্ষণ", "প্রশ্ন করা", "অনুমান (hypothesis)", "পরীক্ষা", "সিদ্ধান্ত"] }] }],
+  sort: [{ id: "b-so1", title: "📦 ডিভাইস শ্রেণিবিন্যাস (নমুনা)", items: [
+    { t: "Keyboard", cat: "Input" }, { t: "Mouse", cat: "Input" }, { t: "Scanner", cat: "Input" }, { t: "Monitor", cat: "Output" }, { t: "Printer", cat: "Output" }, { t: "Speaker", cat: "Output" },
+    { t: "Hard Disk", cat: "Storage" }, { t: "SSD", cat: "Storage" }, { t: "Pen Drive", cat: "Storage" }] }],
+  flash: [{ id: "b-fc1", title: "📦 পদার্থবিজ্ঞানের সূত্র (নমুনা)", items: [
+    { a: "বেগ", b: "সরণ ÷ সময়" }, { a: "ত্বরণ", b: "বেগের পরিবর্তন ÷ সময়" }, { a: "বল", b: "ভর × ত্বরণ" }, { a: "কাজ", b: "বল × সরণ" }, { a: "ক্ষমতা", b: "কাজ ÷ সময়" }, { a: "ঘনত্ব", b: "ভর ÷ আয়তন" }, { a: "চাপ", b: "বল ÷ ক্ষেত্রফল" }, { a: "গতিশক্তি", b: "½ × ভর × (বেগ)²" }] }],
+  typing: [{ id: "b-ty1", title: "📦 টাইপ করে উত্তর (নমুনা)", items: [
+    { q: "কম্পিউটারের মস্তিষ্ককে সংক্ষেপে কী বলে?", answers: ["CPU"], hint: "৩ অক্ষর" }, { q: "ওয়েবপেজ তৈরির মার্কআপ ভাষার নাম কী?", answers: ["HTML"], hint: "৪ অক্ষর" },
+    { q: "১ বাইটে কয়টি বিট থাকে? (সংখ্যায়)", answers: ["8", "৮", "আট"], hint: "২ এর ঘন" }, { q: "পানির রাসায়নিক সংকেত কী?", answers: ["H2O", "H₂O"], hint: "হাইড্রোজেন ও অক্সিজেন" },
+    { q: "বল = ভর × কী?", answers: ["ত্বরণ", "acceleration"], hint: "বেগের পরিবর্তনের হার" }, { q: "ওয়েবসাইটের ঠিকানাকে সংক্ষেপে কী বলে?", answers: ["URL"], hint: "৩ অক্ষর" }] }]
+};
+GAME_BUILTIN2.ladder = [{ id: "b-ld1", title: "📦 ICT ও সাধারণ জ্ঞান (নমুনা)", items: G_BUILTIN.speed[0].items }];
+Object.assign(G_BUILTIN, GAME_BUILTIN2);
+const normAns = s => String(s || "").toLowerCase().replace(/[\s.,;:!?'"()\-_/\\]/g, "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/₂/g, "2");
+const heartsOf = n => "❤️".repeat(Math.max(0, n)) + "🖤".repeat(Math.max(0, 3 - n));
+const $g = id => document.getElementById(id);
+
+// ---- শব্দ জাম্বল ----
+function playScramble(set) {
+  const run = newRun("scramble", set);
+  const words = gShuffle(set.items.filter(w => w.word.length >= 3 && w.word.length <= 12)).slice(0, 6), body = gmFrame("scramble", set);
+  let wi = 0, score = 0, solved = 0, w = null, tiles = [], slots = [], disp = [], wrong = 0, busy = false;
+  function paint() {
+    $g("scSlots").innerHTML = tiles.map((_, i) => `<span class="sc-slot ${slots[i] !== undefined ? "on" : ""}" data-g="slot" data-i="${i}">${slots[i] !== undefined ? esc(tiles[slots[i]].c) : ""}</span>`).join("");
+    $g("scTiles").innerHTML = disp.map(k => `<span class="sc-tile ${tiles[k].used ? "used" : ""}" data-g="tile" data-k="${k}">${esc(tiles[k].c)}</span>`).join("");
+  }
+  function next() {
+    if (wi >= words.length) return end();
+    w = words[wi]; busy = false; wrong = 0; slots = [];
+    const L = w.word.split(""); let idx = L.map((_, i) => i), tries = 0;
+    do { idx = gShuffle(idx); tries++; } while (tries < 10 && L.length > 3 && idx.map(i => L[i]).join("") === w.word);
+    tiles = L.map(c => ({ c, used: false })); disp = idx;
+    body.innerHTML = `<div class="hm-top"><span class="cchip">শব্দ ${wi + 1}/${words.length}</span><span class="cchip">⭐ <b id="scScore">${score}</b></span><span class="cchip ok">✅ ${solved}</span></div>
+      <div class="hm-hint">💡 ${esc(w.hint || "কোনো হিন্ট নেই")}</div><div class="sc-slots" id="scSlots"></div><div class="sc-tiles" id="scTiles"></div>
+      <div class="row" style="justify-content:center"><button class="secondary sm" data-g="shuffle">🔄 মিশিয়ে দিন</button><button class="secondary sm" data-g="clear">⌫ মুছুন</button><button class="secondary sm" data-g="skip">⏭ বাদ দিন</button></div><div id="scMsg" class="hm-msg"></div>`;
+    paint();
+  }
+  function check() {
+    busy = true;
+    if (slots.map(k => tiles[k].c).join("") === w.word) {
+      const pts = Math.max(5, 20 - wrong * 5); score += pts; solved++; gmFloat("+" + pts); if (window.sfx) sfx("success");
+      $g("scMsg").textContent = "🎉 সঠিক!"; $g("scScore").textContent = score; document.querySelectorAll(".sc-slot").forEach(e => e.classList.add("okk"));
+      gTimeout(() => { wi++; next(); }, 1000);
+    } else {
+      wrong++; if (window.sfx) sfx("error"); document.querySelectorAll(".sc-slot").forEach(e => e.classList.add("bad"));
+      gTimeout(() => { slots.forEach(k => { tiles[k].used = false; }); slots = []; busy = false; paint(); }, 650);
+    }
+  }
+  run.onTap = el => {
+    if (busy) return; const g = el.dataset.g;
+    if (g === "tile") { const k = Number(el.dataset.k); if (tiles[k].used) return; tiles[k].used = true; slots.push(k); if (window.sfx) sfx("tab"); paint(); if (slots.length === tiles.length) check(); }
+    else if (g === "slot") { const i = Number(el.dataset.i); if (slots[i] === undefined) return; slots.splice(i).forEach(k => { tiles[k].used = false; }); paint(); }
+    else if (g === "clear") { slots.forEach(k => { tiles[k].used = false; }); slots = []; paint(); }
+    else if (g === "shuffle") { disp = gShuffle(disp); paint(); }
+    else if (g === "skip") { busy = true; $g("scMsg").textContent = "শব্দটি ছিল: " + w.word; if (window.sfx) sfx("error"); gTimeout(() => { wi++; next(); }, 1400); }
+  };
+  function end() { const stars = solved >= 5 ? 3 : solved >= 3 ? 2 : solved >= 1 ? 1 : 0; finishGame("scramble", score, [["✅ সঠিক", solved + "/" + words.length]], solved * 9 + Math.round(score / 3), () => playScramble(set), stars); }
+  next();
+}
+
+// ---- ঠিক / ভুল ----
+function playTF(set) {
+  const run = newRun("tf", set), pool = gShuffle(set.items).slice(0, 15), QT = 8, body = gmFrame("tf", set);
+  body.innerHTML = `<div class="sp-top"><div class="sp-hearts" id="tfH"></div><div class="sp-score">⭐ <b id="tfS">0</b></div><div class="sp-combo" id="tfC"></div></div><div class="sp-prog"><i id="tfP"></i></div><div class="sp-bar"><i id="tfB"></i></div>
+    <div class="sp-q card tf-q" id="tfQ"></div><div class="tf-btns"><div class="tf-btn tf-t" data-g="t" role="button" tabindex="0">✅ ঠিক</div><div class="tf-btn tf-f" data-g="f" role="button" tabindex="0">❌ ভুল</div></div><div id="tfWhy" class="hm-msg"></div>`;
+  let i = 0, lives = 3, score = 0, combo = 0, best = 0, right = 0, locked = true, t0 = 0, cur = null;
+  const hud = () => { $g("tfH").textContent = heartsOf(lives); $g("tfS").textContent = score; $g("tfC").textContent = combo >= 2 ? "🔥 " + combo + "x" : ""; $g("tfP").style.width = Math.round(i / pool.length * 100) + "%"; };
+  function ask() {
+    if (i >= pool.length || lives <= 0) return end();
+    cur = { q: pool[i] }; locked = false; $g("tfWhy").textContent = ""; $g("tfQ").innerHTML = `<small class="muted">${i + 1}/${pool.length}</small><div>${esc(cur.q.s)}</div>`;
+    document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("okk", "bad"));
+    const bar = $g("tfB"); bar.style.transition = "none"; bar.style.width = "100%"; bar.classList.remove("low"); void bar.offsetWidth; bar.style.transition = "width " + QT + "s linear"; bar.style.width = "0%";
+    t0 = Date.now(); hud(); cur.tid = gTimeout(() => answer(null), QT * 1000); cur.lid = gTimeout(() => bar.classList.add("low"), (QT - 3) * 1000);
+  }
+  function answer(v) {
+    if (locked) return; locked = true; clearTimeout(cur.tid); clearTimeout(cur.lid);
+    const bar = $g("tfB"); bar.style.transition = "none"; bar.style.width = getComputedStyle(bar).width;
+    const truth = cur.q.ok ? "t" : "f", good = v === truth;
+    document.querySelector(".tf-" + truth).classList.add("okk"); if (v && !good) document.querySelector(".tf-" + v).classList.add("bad");
+    if (good) { combo++; best = Math.max(best, combo); right++; const pts = 10 + Math.min(combo, 6) * 2 + Math.round(Math.max(0, QT - (Date.now() - t0) / 1000)); score += pts; gmFloat("+" + pts); if (window.sfx) sfx("pop"); }
+    else { lives--; combo = 0; if (window.sfx) sfx("error"); if (!v) gmFloat("⏰ সময় শেষ"); }
+    $g("tfWhy").textContent = (good ? "✅ " : "❌ ") + (cur.q.why || (cur.q.ok ? "বাক্যটি ঠিক।" : "বাক্যটি ভুল।")); i++; hud(); gTimeout(ask, 1500);
+  }
+  run.onTap = el => answer(el.dataset.g);
+  function end() { const ratio = i ? right / i : 0, stars = right === 0 ? 0 : (ratio >= 0.85 && i >= 8) ? 3 : ratio >= 0.6 ? 2 : 1; finishGame("tf", score, [["✅ সঠিক", right + "/" + i], ["🔥 সেরা কম্বো", best + "x"]], right * 3 + Math.round(score / 12), () => playTF(set), stars); }
+  ask();
+}
+
+// ---- শূন্যস্থান পূরণ ----
+function playFill(set) {
+  const run = newRun("fill", set), pool = gShuffle(set.items).slice(0, 10), body = gmFrame("fill", set), LET = ["ক", "খ", "গ", "ঘ"];
+  body.innerHTML = `<div class="sp-top"><div class="sp-hearts" id="flH"></div><div class="sp-score">⭐ <b id="flS">0</b></div><div class="sp-combo" id="flC"></div></div><div class="sp-prog"><i id="flP"></i></div>
+    <div class="sp-q card fl-q" id="flQ"></div><div class="sp-opts" id="flO"></div>`;
+  let i = 0, lives = 3, score = 0, streak = 0, right = 0, locked = true, cur = null;
+  const hud = () => { $g("flH").textContent = heartsOf(lives); $g("flS").textContent = score; $g("flC").textContent = streak >= 2 ? "🔥 " + streak + "x" : ""; $g("flP").style.width = Math.round(i / pool.length * 100) + "%"; };
+  function ask() {
+    if (i >= pool.length || lives <= 0) return end();
+    const q = pool[i], order = gShuffle(q.options.map((t, idx) => ({ t, ok: idx === q.correct }))); cur = { order, q }; locked = false;
+    const blank = '<span class="fl-blank" id="flBlank">＿＿＿</span>', parts = String(q.q).split("____");
+    $g("flQ").innerHTML = `<small class="muted">${i + 1}/${pool.length}</small><div>${parts.length > 1 ? esc(parts[0]) + blank + esc(parts.slice(1).join("____")) : esc(q.q) + " " + blank}</div>`;
+    $g("flO").innerHTML = order.map((o, k) => `<div class="sp-opt" data-g="opt" data-k="${k}" role="button" tabindex="0"><span class="sp-l">${LET[k]}</span><span>${esc(o.t)}</span></div>`).join(""); hud();
+  }
+  run.onTap = el => {
+    if (locked || el.dataset.g !== "opt") return; locked = true;
+    const k = Number(el.dataset.k), okIdx = cur.order.findIndex(o => o.ok), opts = [...document.querySelectorAll(".sp-opt")], bl = $g("flBlank");
+    bl.textContent = cur.order[k].t; bl.classList.add(k === okIdx ? "okk" : "bad"); opts[okIdx].classList.add("ok");
+    if (k === okIdx) { streak++; right++; const pts = 10 + Math.min(streak, 5) * 2; score += pts; gmFloat("+" + pts); if (window.sfx) sfx("pop"); }
+    else { opts[k].classList.add("bad"); lives--; streak = 0; bl.textContent = cur.order[okIdx].t; if (window.sfx) sfx("error"); }
+    i++; hud(); gTimeout(ask, 1300);
+  };
+  function end() { const ratio = i ? right / i : 0, stars = right === 0 ? 0 : (ratio >= 0.85 && i >= 6) ? 3 : ratio >= 0.6 ? 2 : 1; finishGame("fill", score, [["✅ সঠিক", right + "/" + i]], right * 4 + Math.round(score / 10), () => playFill(set), stars); }
+  ask();
+}
+
+// ---- ক্রম সাজানো ----
+function playOrder(set) {
+  const run = newRun("order", set), puzzles = gShuffle(set.items).slice(0, 5), body = gmFrame("order", set);
+  let pi = 0, score = 0, solved = 0, totalWrong = 0, steps = [], chosen = [], wrong = 0, busy = false;
+  function next() {
+    if (pi >= puzzles.length) return end();
+    const p = puzzles[pi]; busy = false; wrong = 0; chosen = [];
+    let idx = p.steps.map((_, i) => i), tries = 0; do { idx = gShuffle(idx); tries++; } while (tries < 10 && idx.every((v, i) => v === i));
+    steps = idx.map(i => ({ i, t: p.steps[i], used: false }));
+    body.innerHTML = `<div class="hm-top"><span class="cchip">${pi + 1}/${puzzles.length}</span><span class="cchip">⭐ <b id="orS">${score}</b></span><span class="cchip">❌ <b id="orW">0</b></span></div>
+      <div class="sp-q card"><div>${esc(p.q)}</div><small class="muted">সঠিক ক্রমে ধাপগুলোতে ট্যাপ করুন</small></div><ol class="or-chosen" id="orC"></ol><div class="or-steps" id="orSt"></div><div id="orMsg" class="hm-msg"></div>`;
+    paint();
+  }
+  function paint() {
+    $g("orC").innerHTML = chosen.map(s => `<li class="or-done">${esc(s.t)}</li>`).join("");
+    $g("orSt").innerHTML = steps.map((s, k) => `<div class="or-step ${s.used ? "used" : ""}" data-g="step" data-k="${k}" role="button" tabindex="0">${esc(s.t)}</div>`).join("");
+  }
+  run.onTap = el => {
+    if (busy || el.dataset.g !== "step") return; const k = Number(el.dataset.k), s = steps[k]; if (s.used) return;
+    if (s.i === chosen.length) { s.used = true; chosen.push(s); if (window.sfx) sfx("pop"); paint();
+      if (chosen.length === steps.length) { busy = true; const pts = Math.max(8, 30 - wrong * 6); score += pts; solved++; gmFloat("+" + pts); $g("orMsg").textContent = "🎉 সঠিক ক্রম!"; $g("orS").textContent = score; if (window.sfx) sfx("success"); gTimeout(() => { pi++; next(); }, 1300); } }
+    else { wrong++; totalWrong++; $g("orW").textContent = totalWrong; if (window.sfx) sfx("error"); el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 450); }
+  };
+  function end() { const stars = solved === puzzles.length && totalWrong <= 2 ? 3 : solved >= Math.ceil(puzzles.length / 2) ? 2 : solved ? 1 : 0; finishGame("order", score, [["✅ সম্পন্ন", solved + "/" + puzzles.length], ["❌ ভুল ট্যাপ", totalWrong]], solved * 8 + Math.round(score / 6), () => playOrder(set), stars); }
+  next();
+}
+
+// ---- শ্রেণিবিন্যাস ----
+function playSort(set) {
+  const run = newRun("sort", set), cats = [...new Set(set.items.map(i => i.cat))].slice(0, 3), pool = gShuffle(set.items.filter(i => cats.includes(i.cat))).slice(0, 16), body = gmFrame("sort", set);
+  body.innerHTML = `<div class="sp-top"><div class="sp-hearts" id="soH"></div><div class="sp-score">⭐ <b id="soS">0</b></div><div class="sp-combo" id="soC"></div></div><div class="sp-prog"><i id="soP"></i></div>
+    <div class="so-card card" id="soCard"></div><div class="so-cats">${cats.map((c, k) => `<div class="so-cat so-c${k}" data-g="cat" data-c="${k}" role="button" tabindex="0">${esc(c)}</div>`).join("")}</div><div id="soMsg" class="hm-msg"></div>`;
+  let i = 0, lives = 3, score = 0, combo = 0, right = 0, locked = true;
+  const hud = () => { $g("soH").textContent = heartsOf(lives); $g("soS").textContent = score; $g("soC").textContent = combo >= 2 ? "🔥 " + combo + "x" : ""; $g("soP").style.width = Math.round(i / pool.length * 100) + "%"; };
+  function ask() { if (i >= pool.length || lives <= 0) return end(); locked = false; $g("soMsg").textContent = ""; $g("soCard").innerHTML = `<small class="muted">${i + 1}/${pool.length}</small><b>${esc(pool[i].t)}</b>`; $g("soCard").classList.remove("pop"); void $g("soCard").offsetWidth; $g("soCard").classList.add("pop"); hud(); }
+  run.onTap = el => {
+    if (locked || el.dataset.g !== "cat") return; locked = true;
+    const c = Number(el.dataset.c), truth = cats.indexOf(pool[i].cat);
+    if (c === truth) { combo++; right++; const pts = 8 + Math.min(combo, 6) * 2; score += pts; gmFloat("+" + pts); if (window.sfx) sfx("pop"); el.classList.add("okk"); }
+    else { lives--; combo = 0; if (window.sfx) sfx("error"); el.classList.add("bad"); const t = document.querySelector(".so-c" + truth); if (t) t.classList.add("okk"); $g("soMsg").textContent = "সঠিক বিভাগ: " + pool[i].cat; }
+    i++; hud(); gTimeout(() => { document.querySelectorAll(".so-cat").forEach(e => e.classList.remove("okk", "bad")); ask(); }, 1000);
+  };
+  function end() { const ratio = i ? right / i : 0, stars = right === 0 ? 0 : (ratio >= 0.9 && i >= 6) ? 3 : ratio >= 0.65 ? 2 : 1; finishGame("sort", score, [["✅ সঠিক", right + "/" + i]], right * 3 + Math.round(score / 10), () => playSort(set), stars); }
+  ask();
+}
+
+// ---- ফ্ল্যাশকার্ড ----
+function playFlash(set) {
+  const run = newRun("flash", set), deck = gShuffle(set.items).slice(0, 12).map(x => ({ x, first: true, tries: 0 })), body = gmFrame("flash", set);
+  const queue = deck.slice(); let known = 0, firstKnown = 0, flipped = false;
+  body.innerHTML = `<div class="mc-stats"><span class="cchip">📇 বাকি: <b id="fcLeft"></b></span><span class="cchip ok">✅ জানি: <b id="fcKnown">0</b></span></div>
+    <div class="fc-card" id="fcCard" data-g="flip" role="button" tabindex="0"><div class="fc-in"><div class="fc-f fc-front" id="fcF"></div><div class="fc-f fc-back" id="fcB"></div></div></div>
+    <p class="muted small" style="text-align:center">কার্ডে ট্যাপ করে উল্টান, তারপর জানেন কিনা বলুন</p><div class="row fc-btns" id="fcBtns" style="justify-content:center;visibility:hidden"><button data-g="again" class="secondary">🔁 আবার দেখব</button><button data-g="know">✅ জানি</button></div>`;
+  function show() {
+    if (!queue.length) return end(); flipped = false; const c = queue[0];
+    $g("fcF").textContent = c.x.a; $g("fcB").textContent = c.x.b; $g("fcCard").classList.remove("flipped"); $g("fcBtns").style.visibility = "hidden"; $g("fcLeft").textContent = queue.length; $g("fcKnown").textContent = known;
+  }
+  run.onTap = el => {
+    const g = el.dataset.g;
+    if (g === "flip") { if (flipped) return; flipped = true; $g("fcCard").classList.add("flipped"); $g("fcBtns").style.visibility = "visible"; if (window.sfx) sfx("tab"); return; }
+    if (!flipped) return; const c = queue.shift();
+    if (g === "know") { known++; if (c.first) firstKnown++; if (window.sfx) sfx("pop"); }
+    else { c.first = false; c.tries++; if (c.tries < 3) queue.push(c); if (window.sfx) sfx("tab"); }
+    show();
+  };
+  function end() { const n = deck.length, ratio = firstKnown / n, stars = ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1; finishGame("flash", firstKnown * 10 + known * 3, [["✅ প্রথমবারেই জানা", firstKnown + "/" + n]], 8 + firstKnown * 3 + known, () => playFlash(set), stars); }
+  show();
+}
+
+// ---- কুইজ ল্যাডার ----
+function playLadder(set) {
+  const run = newRun("ladder", set), all = gShuffle(set.items), n = Math.min(10, all.length), qs = all.slice(0, n), reserve = all.slice(n), body = gmFrame("ladder", set);
+  const PRIZE = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000].slice(0, n), SAFE = n >= 6 ? [2, 5] : [], QT = 30, LET = ["ক", "খ", "গ", "ঘ"];
+  body.innerHTML = `<div class="ld-top"><div class="ld-prize">🏆 <b id="ldPrize">0</b></div><div class="ld-lvl" id="ldLvl"></div></div><div class="ld-steps" id="ldSteps">${PRIZE.map((p, i) => `<i data-i="${i}" class="${SAFE.includes(i) ? "safe" : ""}">${p}</i>`).join("")}</div>
+    <div class="sp-bar"><i id="ldBar"></i></div><div class="row" id="ldLife" style="justify-content:center"><button class="secondary sm" data-g="5050">✂️ ৫০:৫০</button><button class="secondary sm" data-g="time">⏰ +১৫ সেকেন্ড</button><button class="secondary sm" data-g="skip" ${reserve.length ? "" : "disabled"}>⏭ প্রশ্ন বদল</button></div>
+    <div class="sp-q card" id="ldQ"></div><div class="sp-opts" id="ldO"></div><div id="ldMsg" class="hm-msg"></div>`;
+  let lv = 0, locked = true, cur = null, deadline = 0, used = { "5050": false, time: false, skip: false };
+  const lastSafe = () => { let g = -1; SAFE.forEach(s => { if (lv > s) g = s; }); return g < 0 ? 0 : PRIZE[g]; };
+  function ask() {
+    if (lv >= n) return finish(PRIZE[n - 1], true);
+    const q = qs[lv], order = gShuffle(q.options.map((t, idx) => ({ t, ok: idx === q.correct }))); cur = { order, q }; locked = false; $g("ldMsg").textContent = "";
+    $g("ldQ").innerHTML = `<small class="muted">প্রশ্ন ${lv + 1}/${n}</small><div>${esc(q.q)}</div>`;
+    $g("ldO").innerHTML = order.map((o, k) => `<div class="sp-opt" data-g="opt" data-k="${k}" role="button" tabindex="0"><span class="sp-l">${LET[k]}</span><span>${esc(o.t)}</span></div>`).join("");
+    $g("ldPrize").textContent = lv ? PRIZE[lv - 1] : 0; $g("ldLvl").textContent = "এই প্রশ্নের পুরস্কার: " + PRIZE[lv];
+    document.querySelectorAll("#ldSteps i").forEach((e, i) => { e.classList.toggle("cur", i === lv); e.classList.toggle("won", i < lv); });
+    deadline = Date.now() + QT * 1000;
+  }
+  run.intervals.push(setInterval(() => { if (locked || !gameRun || gameRun !== run) return; const left = (deadline - Date.now()) / 1000, bar = $g("ldBar"); if (!bar) return; bar.style.width = Math.max(0, Math.min(100, left / QT * 100)) + "%"; bar.classList.toggle("low", left < 8); if (left <= 0) answer(-1); }, 120));
+  function answer(k) {
+    if (locked) return; locked = true; const okIdx = cur.order.findIndex(o => o.ok), opts = [...document.querySelectorAll("#ldO .sp-opt")]; opts[okIdx].classList.add("ok");
+    if (k === okIdx) { if (window.sfx) sfx("success"); gmFloat("✓ " + PRIZE[lv]); lv++; $g("ldPrize").textContent = PRIZE[lv - 1]; gTimeout(ask, 1200); }
+    else { if (k >= 0) opts[k].classList.add("bad"); if (window.sfx) sfx("error"); $g("ldMsg").textContent = k < 0 ? "⏰ সময় শেষ!" : "❌ ভুল উত্তর!"; gTimeout(() => finish(lastSafe(), false), 1600); }
+  }
+  run.onTap = el => {
+    const g = el.dataset.g;
+    if (g === "opt") return answer(Number(el.dataset.k));
+    if (locked || used[g]) return; used[g] = true; el.disabled = true; if (window.sfx) sfx("tab");
+    if (g === "5050") { let hide = 0; cur.order.forEach((o, i) => { if (!o.ok && hide < 2) { hide++; const e = document.querySelectorAll("#ldO .sp-opt")[i]; e.classList.add("gone"); e.dataset.g = "x"; } }); }
+    else if (g === "time") deadline += 15000;
+    else if (g === "skip" && reserve.length) { qs[lv] = reserve.shift(); ask(); }
+  };
+  function finish(prize, won) { const stars = won ? 3 : prize >= 1000 ? 2 : prize > 0 ? 1 : 0; finishGame("ladder", prize, [["📈 পৌঁছেছেন", Math.min(lv + (won ? 0 : 1), n) + "/" + n + " প্রশ্নে"]], Math.round(prize / 120) + lv * 3, () => playLadder(set), stars); }
+  ask();
+}
+
+// ---- শব্দ খোঁজো ----
+function playWsearch(set) {
+  const run = newRun("wsearch", set), cand = gShuffle(set.items.filter(w => w.word.length >= 3 && w.word.length <= 11)).slice(0, 6), body = gmFrame("wsearch", set);
+  const N = Math.max(8, Math.min(11, Math.max(...cand.map(w => w.word.length)) + 2)), DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+  const grid = Array.from({ length: N }, () => Array(N).fill("")), placed = [];
+  cand.forEach(w => {
+    for (let t = 0; t < 150; t++) {
+      const d = DIRS[Math.floor(Math.random() * DIRS.length)], r0 = Math.floor(Math.random() * N), c0 = Math.floor(Math.random() * N), L = w.word.length;
+      const r1 = r0 + d[0] * (L - 1), c1 = c0 + d[1] * (L - 1); if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+      let okp = true; for (let i = 0; i < L; i++) { const ch = grid[r0 + d[0] * i][c0 + d[1] * i]; if (ch && ch !== w.word[i]) { okp = false; break; } }
+      if (!okp) continue; for (let i = 0; i < L; i++) grid[r0 + d[0] * i][c0 + d[1] * i] = w.word[i];
+      placed.push({ ...w, r0, c0, d, found: false }); return;
+    }
+  });
+  const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = ABC[Math.floor(Math.random() * 26)];
+  body.innerHTML = `<div class="mc-stats"><span class="cchip">⏱ <b id="wsT">0:00</b></span><span class="cchip ok">✅ <b id="wsF">0</b>/${placed.length}</span></div>
+    <div class="ws-grid" style="--n:${N}">${grid.map((row, r) => row.map((ch, c) => `<div class="ws-c" data-g="cell" data-r="${r}" data-c="${c}">${ch}</div>`).join("")).join("")}</div>
+    <div class="ws-list" id="wsList"></div><div class="row" style="justify-content:center"><button class="secondary sm" data-g="hint">💡 একটা অক্ষর দেখান (-৫)</button></div><p class="muted small" style="text-align:center">শব্দের প্রথম অক্ষরে, তারপর শেষ অক্ষরে ট্যাপ করুন</p>`;
+  let start = null, found = 0, penalty = 0; const t0 = Date.now(), fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  run.intervals.push(setInterval(() => { const e = $g("wsT"); if (e) e.textContent = fmt(Math.round((Date.now() - t0) / 1000)); }, 500));
+  const list = () => { $g("wsList").innerHTML = placed.map(w => `<div class="ws-w ${w.found ? "done" : ""}">${w.found ? "✅ " + w.word : "🔎 " + esc(w.hint || "শব্দ") + " <small>(" + w.word.length + " অক্ষর)</small>"}</div>`).join(""); $g("wsF").textContent = found; }; list();
+  const cellEl = (r, c) => document.querySelector(`.ws-c[data-r="${r}"][data-c="${c}"]`);
+  run.onTap = el => {
+    if (el.dataset.g === "hint") { const w = placed.find(x => !x.found); if (!w) return; penalty += 5; const e = cellEl(w.r0, w.c0); e.classList.add("hintc"); setTimeout(() => e.classList.remove("hintc"), 2500); return; }
+    const r = Number(el.dataset.r), c = Number(el.dataset.c);
+    if (!start) { start = { r, c }; el.classList.add("sel"); return; }
+    const dr = r - start.r, dc = c - start.c, L = Math.max(Math.abs(dr), Math.abs(dc)) + 1, sr = Math.sign(dr), sc = Math.sign(dc);
+    document.querySelectorAll(".ws-c.sel").forEach(e => e.classList.remove("sel"));
+    if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc)) || L < 2) { start = { r, c }; el.classList.add("sel"); if (window.sfx) sfx("error"); return; }
+    let s = ""; const cells = []; for (let i = 0; i < L; i++) { const rr = start.r + sr * i, cc = start.c + sc * i; s += grid[rr][cc]; cells.push(cellEl(rr, cc)); }
+    const w = placed.find(x => !x.found && (x.word === s || x.word === s.split("").reverse().join("")));
+    if (w) { w.found = true; found++; cells.forEach(e => e.classList.add("found", "wc" + (found % 4))); if (window.sfx) sfx("pop"); list(); start = null; if (found === placed.length) gTimeout(end, 800); }
+    else { cells.forEach(e => { e.classList.add("badc"); setTimeout(() => e.classList.remove("badc"), 400); }); if (window.sfx) sfx("error"); start = null; }
+  };
+  function end() { const sec = Math.round((Date.now() - t0) / 1000), n = placed.length, score = Math.max(10, n * 25 - sec - penalty), stars = sec <= n * 25 && penalty <= 5 ? 3 : sec <= n * 50 ? 2 : 1; finishGame("wsearch", score, [["⏱ সময়", fmt(sec)], ["✅ শব্দ", found + "/" + n]], n * 5 + stars * 8, () => playWsearch(set), stars); }
+}
+
+// ---- টাইপ করে উত্তর ----
+function playTyping(set) {
+  const run = newRun("typing", set), pool = gShuffle(set.items).slice(0, 8), QT = 25, body = gmFrame("typing", set);
+  body.innerHTML = `<div class="sp-top"><div class="sp-hearts" id="tyH"></div><div class="sp-score">⭐ <b id="tyS">0</b></div></div><div class="sp-prog"><i id="tyP"></i></div><div class="sp-bar"><i id="tyB"></i></div>
+    <div class="sp-q card" id="tyQ"></div><div class="ty-row"><input id="tyIn" class="ty-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="উত্তর লিখুন…"><button data-g="submit">✔ জমা</button></div>
+    <div class="row" style="justify-content:center"><button class="secondary sm" data-g="hint">💡 হিন্ট (-৫)</button></div><div id="tyMsg" class="hm-msg"></div>`;
+  let i = 0, lives = 3, score = 0, right = 0, locked = true, cur = null, t0 = 0, hinted = false;
+  const hud = () => { $g("tyH").textContent = heartsOf(lives); $g("tyS").textContent = score; $g("tyP").style.width = Math.round(i / pool.length * 100) + "%"; };
+  function ask() {
+    if (i >= pool.length || lives <= 0) return end();
+    cur = { q: pool[i] }; locked = false; hinted = false; $g("tyMsg").textContent = ""; $g("tyQ").innerHTML = `<small class="muted">${i + 1}/${pool.length}</small><div>${esc(cur.q.q)}</div>`;
+    const inp = $g("tyIn"); inp.value = ""; inp.disabled = false; setTimeout(() => { try { inp.focus(); } catch (_) {} }, 50);
+    const bar = $g("tyB"); bar.style.transition = "none"; bar.style.width = "100%"; bar.classList.remove("low"); void bar.offsetWidth; bar.style.transition = "width " + QT + "s linear"; bar.style.width = "0%";
+    t0 = Date.now(); hud(); cur.tid = gTimeout(() => submit(true), QT * 1000); cur.lid = gTimeout(() => bar.classList.add("low"), (QT - 6) * 1000);
+  }
+  function submit(timeout) {
+    if (locked) return; const v = normAns($g("tyIn").value);
+    if (!timeout && !v) return;
+    locked = true; clearTimeout(cur.tid); clearTimeout(cur.lid); const bar = $g("tyB"); bar.style.transition = "none"; bar.style.width = getComputedStyle(bar).width; $g("tyIn").disabled = true;
+    const good = !timeout && cur.q.answers.some(a => normAns(a) === v);
+    if (good) { right++; const pts = Math.max(5, 15 - (hinted ? 5 : 0)) + Math.round(Math.max(0, QT - (Date.now() - t0) / 1000) / 3); score += pts; gmFloat("+" + pts); $g("tyMsg").textContent = "✅ সঠিক!"; if (window.sfx) sfx("pop"); }
+    else { lives--; $g("tyMsg").textContent = (timeout ? "⏰ সময় শেষ। " : "❌ ভুল। ") + "সঠিক উত্তর: " + cur.q.answers[0]; if (window.sfx) sfx("error"); }
+    i++; hud(); gTimeout(ask, 1500);
+  }
+  run.onTap = el => {
+    if (locked) return;
+    if (el.dataset.g === "submit") submit(false);
+    else if (el.dataset.g === "hint" && !hinted) { hinted = true; const a = cur.q.answers[0]; $g("tyMsg").textContent = "💡 " + (cur.q.hint ? cur.q.hint + " · " : "") + "প্রথম অক্ষর: " + a.charAt(0) + " (" + a.length + " অক্ষর)"; }
+  };
+  $g("tyIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (gameRun === run && !run.done) submit(false); } });
+  function end() { const ratio = i ? right / i : 0, stars = right === 0 ? 0 : (ratio >= 0.85 && i >= 6) ? 3 : ratio >= 0.6 ? 2 : 1; finishGame("typing", score, [["✅ সঠিক", right + "/" + i]], right * 4 + Math.round(score / 10), () => playTyping(set), stars); }
+  ask();
+}
+const GAME_PLAY = { match: playMatch, speed: playSpeed, hangman: playHangman, scramble: playScramble, tf: playTF, fill: playFill, order: playOrder, sort: playSort, flash: playFlash, ladder: playLadder, wsearch: playWsearch, typing: playTyping };
+function fillGameTypeSelects() {
+  const opts = Object.keys(G_TYPES).map(t => `<option value="${t}">${G_TYPES[t].icon} ${G_TYPES[t].name}</option>`).join("");
+  ["gType", "aiGType"].forEach(id => { const e = document.getElementById(id); if (e && !e.options.length) e.innerHTML = opts; });
+}
+
+
 // ================= অ্যাডমিন: গেম সেট বানানো =================
 const G_HINTS = {
   match: { label: "প্রতি লাইনে একটা জোড়া: শব্দ | অর্থ (কমপক্ষে ৪টি লাইন)", sample: "CPU | কম্পিউটারের মস্তিষ্ক\nRAM | অস্থায়ী মেমোরি\nROM | স্থায়ী মেমোরি\nBit | তথ্যের ক্ষুদ্রতম একক\nByte | ৮ বিটের সমষ্টি\nURL | ওয়েবপেজের ঠিকানা" },
   speed: { label: "প্রতি লাইনে একটা প্রশ্ন: প্রশ্ন | অপশন ১ | অপশন ২ | অপশন ৩ | অপশন ৪ | সঠিক অপশনের নম্বর (কমপক্ষে ৫টি লাইন)", sample: "১ বাইট = কত বিট? | 4 | 8 | 16 | 32 | 2\nকম্পিউটারের মস্তিষ্ক কোনটি? | RAM | CPU | Mouse | Monitor | 2\nওয়েবপেজ তৈরির ভাষা কোনটি? | HTML | C | SQL | Java | 1\nবাইনারির ভিত্তি কত? | 2 | 8 | 10 | 16 | 1\nকোনটি ইনপুট ডিভাইস? | Keyboard | Monitor | Printer | Speaker | 1" },
-  hangman: { label: "প্রতি লাইনে একটা শব্দ: ENGLISHWORD | বাংলা হিন্ট (শব্দ শুধু A–Z, ৩–২০ অক্ষর, কমপক্ষে ৩টি লাইন)", sample: "INTERNET | বিশ্বজুড়ে কম্পিউটার নেটওয়ার্ক\nALGORITHM | সমস্যা সমাধানের ধাপ\nDATABASE | সাজানো তথ্যভান্ডার\nBROWSER | ওয়েব ঘুরে দেখার সফটওয়্যার" }
+  hangman: { label: "প্রতি লাইনে একটা শব্দ: ENGLISHWORD | বাংলা হিন্ট (শব্দ শুধু A–Z, ৩–২০ অক্ষর, কমপক্ষে ৩টি লাইন)", sample: "INTERNET | বিশ্বজুড়ে কম্পিউটার নেটওয়ার্ক\nALGORITHM | সমস্যা সমাধানের ধাপ\nDATABASE | সাজানো তথ্যভান্ডার\nBROWSER | ওয়েব ঘুরে দেখার সফটওয়্যার" },
+  scramble: { label: "প্রতি লাইনে একটা শব্দ: ENGLISHWORD | বাংলা হিন্ট (৩–১২ অক্ষর, কমপক্ষে ৪টি লাইন)", sample: "INTERNET | বিশ্বজুড়ে কম্পিউটার নেটওয়ার্ক\nALGORITHM | সমস্যা সমাধানের ধাপ\nDATABASE | সাজানো তথ্যভান্ডার\nBROWSER | ওয়েব ঘুরে দেখার সফটওয়্যার" },
+  tf: { label: "প্রতি লাইনে একটা বাক্য: বাক্য | ঠিক অথবা ভুল | ব্যাখ্যা (ঐচ্ছিক) (কমপক্ষে ৬টি লাইন)", sample: "১ বাইট = ৮ বিট। | ঠিক | ৮ বিটে ১ বাইট হয়\nRAM স্থায়ী মেমোরি। | ভুল | RAM অস্থায়ী মেমোরি\nকিবোর্ড ইনপুট ডিভাইস। | ঠিক\nHTML একটি প্রোগ্রামিং ভাষা। | ভুল | HTML মার্কআপ ভাষা\nআলোর বেগ প্রায় ৩×১০⁸ মি/সে। | ঠিক\nপানির সংকেত CO₂। | ভুল | পানির সংকেত H₂O" },
+  fill: { label: "প্রতি লাইনে একটা বাক্য, ফাঁকা জায়গায় ____ লিখুন: বাক্য | অপশন ১ | অপশন ২ | … | সঠিক নম্বর (কমপক্ষে ৫টি লাইন)", sample: "কম্পিউটারের মস্তিষ্ক হলো ____ | RAM | CPU | Mouse | Monitor | 2\n১ বাইট = ____ বিট | 4 | 8 | 16 | 32 | 2\nওয়েবপেজের ঠিকানাকে ____ বলে | URL | HTML | CPU | RAM | 1\nপানির সংকেত ____ | CO₂ | H₂O | NaCl | O₂ | 2\nবাইনারির ভিত্তি ____ | 2 | 8 | 10 | 16 | 1" },
+  order: { label: "প্রতি লাইনে একটা প্রশ্ন: প্রশ্ন/শিরোনাম | ধাপ ১ | ধাপ ২ | ধাপ ৩ … (সঠিক ক্রমে ৩–৬টি ধাপ, কমপক্ষে ২টি লাইন)", sample: "ওয়েবসাইট দেখার ধাপ | ব্রাউজার খুলুন | URL লিখুন | সার্ভারে অনুরোধ যায় | পেজ দেখা যায়\nঅ্যালগরিদমের ধাপ | সমস্যা বোঝা | ধাপ লেখা | পরীক্ষা করা" },
+  sort: { label: "প্রতি লাইনে একটা আইটেম: আইটেম | বিভাগের নাম (২–৩টি বিভাগ, প্রতিটিতে অন্তত ২টি, মোট কমপক্ষে ৬টি)", sample: "Keyboard | Input\nMouse | Input\nScanner | Input\nMonitor | Output\nPrinter | Output\nSpeaker | Output" },
+  flash: { label: "প্রতি লাইনে একটা কার্ড: সামনের পাশ | পেছনের পাশ (কমপক্ষে ৪টি লাইন)", sample: "বেগ | সরণ ÷ সময়\nবল | ভর × ত্বরণ\nকাজ | বল × সরণ\nচাপ | বল ÷ ক্ষেত্রফল" },
+  ladder: { label: "প্রতি লাইনে একটা প্রশ্ন (সহজ থেকে কঠিন ক্রমে): প্রশ্ন | অপশন ১ | অপশন ২ | … | সঠিক নম্বর (কমপক্ষে ৮টি লাইন)", sample: "১ বাইট = কত বিট? | 4 | 8 | 16 | 32 | 2\nকম্পিউটারের মস্তিষ্ক কোনটি? | RAM | CPU | Mouse | Monitor | 2\nওয়েবপেজ তৈরির ভাষা? | HTML | C | SQL | Java | 1\nবাইনারির ভিত্তি? | 2 | 8 | 10 | 16 | 1\nইনপুট ডিভাইস কোনটি? | Keyboard | Monitor | Printer | Speaker | 1\n১ KB = কত বাইট? | 100 | 1000 | 1024 | 1204 | 3\nপানির সংকেত? | CO₂ | H₂O | NaCl | O₂ | 2\nবাংলাদেশের রাজধানী? | ঢাকা | চট্টগ্রাম | রাজশাহী | খুলনা | 1" },
+  wsearch: { label: "প্রতি লাইনে একটা শব্দ: ENGLISHWORD | বাংলা হিন্ট (৩–১২ অক্ষর, কমপক্ষে ৪টি লাইন)", sample: "CURSOR | স্ক্রিনে মাউসের চিহ্ন\nMEMORY | তথ্য জমা রাখার অংশ\nNETWORK | কম্পিউটারগুলোর সংযোগ\nPIXEL | ছবির ক্ষুদ্রতম বিন্দু" },
+  typing: { label: "প্রতি লাইনে একটা প্রশ্ন: প্রশ্ন | উত্তর (একাধিক হলে / দিয়ে) | হিন্ট (ঐচ্ছিক) (কমপক্ষে ৫টি লাইন)", sample: "কম্পিউটারের মস্তিষ্ককে সংক্ষেপে কী বলে? | CPU | ৩ অক্ষর\nওয়েবপেজ তৈরির মার্কআপ ভাষা? | HTML\n১ বাইটে কয়টি বিট? | 8/৮/আট\nপানির রাসায়নিক সংকেত? | H2O/H₂O\nবল = ভর × কী? | ত্বরণ/acceleration" }
 };
+
 const toBn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
 function parseGameText(type, text) {
-  const items = [], errors = [];
+  const items = [], errors = [], TRUEW = /^(ঠিক|সত্য|সঠিক|হ্যাঁ|হ্যা|true|t|yes)$/i, FALSEW = /^(ভুল|মিথ্যা|না|false|f|no)$/i;
   text.split("\n").forEach((raw, n) => {
     const line = raw.trim(); if (!line) return;
-    const p = line.split("|").map(x => x.trim()), at = "লাইন " + toBn(n + 1) + ": ";
-    if (type === "match") {
-      if (p.length < 2 || !p[0] || !p[1]) return errors.push(at + "‘শব্দ | অর্থ’ এই ফরম্যাটে লিখুন");
+    const p = line.split("|").map(x => x.trim()), at = "লাইন " + toBn(n + 1) + ": ", bad = m => errors.push(at + m);
+    if (type === "match" || type === "flash") {
+      if (p.length < 2 || !p[0] || !p[1]) return bad("‘সামনের পাশ | পেছনের পাশ’ এই ফরম্যাটে লিখুন");
       items.push({ a: p[0].slice(0, 120), b: p.slice(1).join(" | ").slice(0, 200) });
-    } else if (type === "hangman") {
-      const word = (p[0] || "").toUpperCase().replace(/[^A-Z]/g, "");
-      if (word.length < 3 || word.length > 20) return errors.push(at + "শব্দ শুধু ইংরেজি অক্ষরে (৩–২০টি) দিন");
+    } else if (type === "hangman" || type === "scramble" || type === "wsearch") {
+      const word = (p[0] || "").toUpperCase().replace(/[^A-Z]/g, ""), max = type === "hangman" ? 20 : 12;
+      if (word.length < 3 || word.length > max) return bad("শব্দ শুধু ইংরেজি অক্ষরে (৩–" + toBn(max) + "টি) দিন");
       items.push({ word, hint: (p[1] || "").slice(0, 160) });
+    } else if (type === "tf") {
+      if (!p[0] || p[0].length < 5) return bad("বাক্য লিখুন"); const v = (p[1] || "").trim();
+      if (!TRUEW.test(v) && !FALSEW.test(v)) return bad("দ্বিতীয় অংশে ‘ঠিক’ অথবা ‘ভুল’ লিখুন");
+      items.push({ s: p[0].slice(0, 300), ok: TRUEW.test(v), why: (p.slice(2).join(" | ") || "").slice(0, 200) });
+    } else if (type === "order") {
+      const steps = p.slice(1).filter(Boolean);
+      if (!p[0] || steps.length < 3 || steps.length > 6 || new Set(steps).size !== steps.length) return bad("প্রশ্ন | ধাপ ১ | ধাপ ২ | ধাপ ৩ … (৩–৬টি আলাদা ধাপ)");
+      items.push({ q: p[0].slice(0, 200), steps: steps.map(x => x.slice(0, 120)) });
+    } else if (type === "sort") {
+      if (!p[0] || !p[1]) return bad("‘আইটেম | বিভাগ’ এই ফরম্যাটে লিখুন");
+      items.push({ t: p[0].slice(0, 80), cat: p[1].slice(0, 40) });
+    } else if (type === "typing") {
+      const answers = (p[1] || "").split("/").map(x => x.trim()).filter(Boolean).slice(0, 4);
+      if (!p[0] || !answers.length) return bad("প্রশ্ন | উত্তর (একাধিক হলে / দিয়ে) | হিন্ট");
+      items.push({ q: p[0].slice(0, 300), answers, hint: (p[2] || "").slice(0, 120) });
     } else {
-      if (p.length < 4) return errors.push(at + "প্রশ্ন | অপশন ১ | অপশন ২ | … | সঠিক নম্বর");
+      if (p.length < 4) return bad("প্রশ্ন | অপশন ১ | অপশন ২ | … | সঠিক নম্বর");
       const num = parseInt(bnDigits(p[p.length - 1]), 10), opts = p.slice(1, -1);
-      if (!p[0] || opts.length < 2 || opts.length > 4 || opts.some(o => !o)) return errors.push(at + "২ থেকে ৪টি অপশন দিন (ফাঁকা রাখা যাবে না)");
-      if (!(num >= 1 && num <= opts.length)) return errors.push(at + "সঠিক নম্বর ১ থেকে " + toBn(opts.length) + " এর মধ্যে হতে হবে");
+      if (!p[0] || opts.length < 2 || opts.length > 4 || opts.some(o => !o)) return bad("২ থেকে ৪টি অপশন দিন (ফাঁকা রাখা যাবে না)");
+      if (!(num >= 1 && num <= opts.length)) return bad("সঠিক নম্বর ১ থেকে " + toBn(opts.length) + " এর মধ্যে হতে হবে");
       items.push({ q: p[0].slice(0, 300), options: opts.map(o => o.slice(0, 150)), correct: num - 1 });
     }
   });
+  if (type === "sort" && !errors.length) {
+    const cnt = {}; items.forEach(i => { cnt[i.cat] = (cnt[i.cat] || 0) + 1; });
+    const ks = Object.keys(cnt); if (ks.length < 2 || ks.length > 3 || ks.some(k => cnt[k] < 2)) errors.push("২–৩টি বিভাগ থাকতে হবে এবং প্রতিটি বিভাগে অন্তত ২টি আইটেম থাকতে হবে (এখন " + toBn(ks.length) + "টি বিভাগ)।");
+  }
   return { items, errors };
 }
 function serializeGame(g) {
-  return g.items.map(x => g.type === "match" ? x.a + " | " + x.b : g.type === "hangman" ? x.word + " | " + (x.hint || "") : x.q + " | " + x.options.join(" | ") + " | " + (x.correct + 1)).join("\n");
+  return g.items.map(x => {
+    if (g.type === "match" || g.type === "flash") return x.a + " | " + x.b;
+    if (g.type === "hangman" || g.type === "scramble" || g.type === "wsearch") return x.word + " | " + (x.hint || "");
+    if (g.type === "tf") return x.s + " | " + (x.ok ? "ঠিক" : "ভুল") + (x.why ? " | " + x.why : "");
+    if (g.type === "order") return x.q + " | " + x.steps.join(" | ");
+    if (g.type === "sort") return x.t + " | " + x.cat;
+    if (g.type === "typing") return x.q + " | " + x.answers.join("/") + (x.hint ? " | " + x.hint : "");
+    return x.q + " | " + x.options.join(" | ") + " | " + (x.correct + 1);
+  }).join("\n");
 }
 window.gameFormHint = function() {
   const t = document.getElementById("gType").value;
@@ -3769,6 +4278,7 @@ window.deleteGame = function(id) {
 };
 function renderAdminGames() {
   const host = document.getElementById("adminGameList"); if (!host) return;
+  fillGameTypeSelects(); gameFormHint();
   fillAiGameSelects();
   gameFormHint();
   host.innerHTML = db.games.length ? db.games.map((g, i) => {
@@ -3932,11 +4442,12 @@ function mascotSay(key, ms) {
   const first = String((currentStudent && currentStudent.name) || "বন্ধু").trim().split(/\s+/)[0];
   const pool = robotPool(mascot.rb, key), msg = pool[Math.floor(Math.random() * pool.length)].replace(/\{n\}/g, first);
   const bub = mascot.el.querySelector(".rbt-bub");
-  bub.textContent = msg; bub.classList.add("show"); mascot.el.classList.add("talking", "waving");
+  bub.textContent = msg; if (key === "tap" || key === "done") rbSpeak(msg); bub.classList.add("show"); mascot.el.classList.add("talking", "waving");
   clearTimeout(mascot.hide); mascot.hide = setTimeout(() => { if (mascot) { bub.classList.remove("show"); mascot.el.classList.remove("talking", "waving"); } }, ms || 4800);
 }
 function mascotStop() {
   if (!mascot) return;
+  rbCleanup();
   mascot.timers.forEach(clearTimeout); clearTimeout(mascot.hide); mascot.el.remove(); mascot = null;
 }
 function mascotAttachVideo() {
@@ -3966,16 +4477,16 @@ function mascotStart(course, cl) {
     if (!drag) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-    drag.moved = true; el.classList.add("drag");
+    drag.moved = true; rbMenuClose(); el.classList.add("drag");
     el.style.left = Math.min(Math.max(0, drag.ox + dx), innerWidth - el.offsetWidth) + "px"; el.style.top = Math.min(Math.max(0, drag.oy + dy), innerHeight - el.offsetHeight) + "px"; el.style.right = "auto"; el.style.bottom = "auto";
   });
   const end = () => {
     if (!drag) return; const was = drag; drag = null; el.classList.remove("drag");
     if (was.moved) { const r = el.getBoundingClientRect(); lsSet("hsc_rbt_pos", JSON.stringify({ x: r.left, y: r.top })); }
-    else { if (window.sfx) sfx("pop"); mascotSay("tap"); }
+    else { if (window.sfx) sfx("pop"); rbMenuToggle(); }
   };
   body.addEventListener("pointerup", end); body.addEventListener("pointercancel", () => { drag = null; el.classList.remove("drag"); });
-  body.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); mascotSay("tap"); } });
+  body.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rbMenuToggle(); } });
   xbtn.addEventListener("click", () => { rbtMin = !rbtMin; lsSet("hsc_rbt_min", rbtMin ? "1" : ""); el.classList.toggle("min", rbtMin); xbtn.textContent = rbtMin ? "🤖" : "✕"; if (!rbtMin) mascotSay("hi", 3000); else el.querySelector(".rbt-bub").classList.remove("show"); });
   const idle = () => mascot && mascot.timers.push(setTimeout(() => { mascotSay("idle"); idle(); }, 240000 + Math.random() * 180000));
   idle();
@@ -3989,6 +4500,191 @@ function mascotStart(course, cl) {
     return r;
   };
 })();
+
+// ================= 🤖 রোবটের মেনু · ভয়েস · টাইমার · নোট =================
+RB_MSG.hi.push("আমাকে ট্যাপ করো, ক্লাস PDF নোট সব এক জায়গায় পাবে! 👆");
+const RB_VOICE = { "r-robi": [1.15, 1], "r-spark": [1.35, 1.1], "r-minty": [1, .95], "r-candy": [1.55, 1.05], "r-cosmo": [.8, .95] };
+let rbVoiceOn = true; try { rbVoiceOn = lsGet("hsc_rbt_voice") !== "0"; } catch {}
+let rbVoices = [], rbRec = null, rbView = "main", rbUrls = [], rbNoteT = 0;
+function rbLoadVoices() { try { rbVoices = window.speechSynthesis ? speechSynthesis.getVoices() || [] : []; } catch { rbVoices = []; } }
+if (window.speechSynthesis) { rbLoadVoices(); try { speechSynthesis.addEventListener("voiceschanged", rbLoadVoices); } catch {} }
+function rbSpeak(text) {
+  if (!rbVoiceOn || !window.speechSynthesis || !mascot) return;
+  const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/[<>]/g, "").trim(); if (!clean) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean), v = rbVoices.find(x => /^bn/i.test(x.lang)), [p, r] = RB_VOICE[mascot.rid] || [1.2, 1];
+    u.lang = v ? v.lang : "bn-BD"; if (v) u.voice = v; u.pitch = p; u.rate = r;
+    const el = mascot.el; u.onstart = () => el.classList.add("talking"); u.onend = u.onerror = () => el.classList.remove("talking");
+    speechSynthesis.speak(u);
+  } catch {}
+}
+function mascotSayText(text, ms, speak) {
+  if (!mascot) return;
+  const bub = mascot.el.querySelector(".rbt-bub"); bub.textContent = text; bub.classList.add("show"); mascot.el.classList.add("waving");
+  if (speak) rbSpeak(text); else mascot.el.classList.add("talking");
+  clearTimeout(mascot.hide); mascot.hide = setTimeout(() => { if (mascot) { bub.classList.remove("show"); mascot.el.classList.remove("talking", "waving"); } }, ms || 4500);
+}
+const rbCourse = () => mascot ? db.courses.find(c => c.id === mascot.cid) : null;
+const rbCur = () => activeVideoContext ? activeVideoContext.cl : null;
+function rbFlat() { const c = rbCourse(), out = []; ((c && c.chapters) || []).forEach(ch => (ch.classes || []).forEach(cl => out.push({ ch, cl }))); return out; }
+function rbPdfs() {
+  const c = rbCourse(), cur = rbCur(), out = [];
+  ((c && c.chapters) || []).forEach(ch => (ch.classes || []).forEach(cl => (cl.pdfs || []).forEach((u, i) => { if (matOk(u)) out.push({ url: u, title: cl.title + " — PDF " + (i + 1), here: !!cur && cur.id === cl.id }); })));
+  ((c && c.materials) || []).forEach(m => { if (m.type !== "note" && matOk(m.url) && (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(m.url))) out.push({ url: m.url, title: m.title, mat: true }); });
+  return out.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
+}
+const rbMats = () => ((rbCourse() || {}).materials || []).filter(m => m.type === "note" || matOk(m.url));
+const rbNoteKey = () => "hsc_note_" + (currentStudent ? currentStudent.id : "") + "_" + (rbCur() ? rbCur().id : mascot ? mascot.cid : "");
+const rbMmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+
+function rbBtn(act, icon, label, extra) { return `<button type="button" class="rbm-b" data-ra="${act}" ${extra || ""}><span class="rbm-i">${icon}</span><span>${label}</span></button>`; }
+function rbMenuHtml(view) {
+  const c = rbCourse(); if (!c) return "";
+  const flat = rbFlat(), cur = rbCur(), idx = cur ? flat.findIndex(x => x.cl.id === cur.id) : -1, mats = rbMats(), pdfs = rbPdfs(), quizzes = db.quizzes.filter(q => q.courseId === c.id);
+  const head = (title) => `<div class="rbm-head">${view === "main" ? "" : '<button type="button" class="rbm-back" data-ra="view" data-v="main">←</button>'}<b>${title}</b>${view === "main" ? "" : '<button type="button" class="rbm-back" data-ra="mic" title="ভয়েসে বলুন" aria-label="ভয়েসে বলুন">🎤</button>'}<button type="button" class="rbm-x" data-ra="close" aria-label="বন্ধ করুন">✕</button></div>`;
+  rbUrls = [];
+  const item = (cls, ic, t, sub, attrs) => `<button type="button" class="rbm-item ${cls || ""}" ${attrs}><span class="rbm-i">${ic}</span><span class="rbm-t"><b>${esc(t)}</b>${sub ? "<small>" + esc(sub) + "</small>" : ""}</span><span class="rbm-go">›</span></button>`;
+  const urlItem = (ic, t, sub, url, cls) => { rbUrls.push(url); return item(cls, ic, t, sub, `data-ra="url" data-i="${rbUrls.length - 1}"`); };
+  if (view === "main") {
+    const pr = courseProgress(c);
+    return head(`${esc(mascot.rb.name)} · ${esc(c.title)}`) + `<div class="rbm-grid">
+      ${rbBtn("view", "🎬", "ক্লাস", 'data-v="classes"')}${rbBtn("view", "📄", "PDF (" + pdfs.length + ")", 'data-v="pdfs"')}${rbBtn("view", "📁", "ফোল্ডার (" + mats.length + ")", 'data-v="mats"')}
+      ${rbBtn("view", "📂", "সব কিছু", 'data-v="all"')}${rbBtn("view", "📝", "আমার নোট", 'data-v="notes"')}${rbBtn("view", "⏱", "টাইমার", 'data-v="timer"')}
+      ${rbBtn("view", "📊", pr.pct + "% শেষ", 'data-v="progress"')}${rbBtn("quizzes", "🧠", "কুইজ (" + quizzes.length + ")")}${rbBtn("games", "🎮", "গেম")}
+      ${rbBtn("prev", "⏮", "আগের ক্লাস", idx <= 0 ? "disabled" : "")}${rbBtn("done", cur && isClassDone(cur.id) ? "↩️" : "✅", cur && isClassDone(cur.id) ? "আনডু" : "সম্পন্ন", cur ? "" : "disabled")}${rbBtn("next", "⏭", "পরের ক্লাস", idx < 0 || idx >= flat.length - 1 ? "disabled" : "")}
+    </div><div class="rbm-row">${rbBtn("mic", "🎤", "ভয়েসে বলুন")}${rbBtn("voice", rbVoiceOn ? "🔊" : "🔇", rbVoiceOn ? "ভয়েস চালু" : "ভয়েস বন্ধ")}${rbBtn("view", "❓", "সাহায্য", 'data-v="help"')}</div>`;
+  }
+  if (view === "classes") return head("🎬 ক্লাস") + `<div class="rbm-list">${((c.chapters) || []).map(ch => `<div class="rbm-folder">📁 ${esc(ch.title)}</div>` + (ch.classes || []).map(cl => item(cur && cur.id === cl.id ? "now" : "", isClassDone(cl.id) ? "✅" : "▶️", cl.title, cur && cur.id === cl.id ? "এখন চলছে" : "", `data-ra="class" data-ch="${ch.id}" data-cl="${cl.id}"`)).join("")).join("") || '<div class="empty">কোনো ক্লাস নেই।</div>'}</div>`;
+  if (view === "pdfs") return head("📄 PDF") + `<div class="rbm-list">${pdfs.map(p => urlItem("📄", p.title, p.here ? "এই ক্লাসের PDF" : p.mat ? "ম্যাটেরিয়াল" : "", p.url, p.here ? "now" : "")).join("") || '<div class="empty">এই কোর্সে কোনো PDF নেই।</div>'}</div>`;
+  if (view === "mats") return head("📁 ফোল্ডার (ম্যাটেরিয়াল)") + `<div class="rbm-list">${mats.map(m => { const meta = MAT_META[m.type] || MAT_META.other; return m.type === "note" ? item("", meta[0], m.title, "নোট · পড়ুন", `data-ra="note" data-id="${m.id}"`) : urlItem(meta[0], m.title, m.desc || meta[1], m.url); }).join("") || '<div class="empty">কোনো ম্যাটেরিয়াল নেই।</div>'}</div>`;
+  if (view === "all") return head("📂 সব কিছু") + `<div class="rbm-list">${(c.chapters || []).map(ch => `<div class="rbm-folder">📁 ${esc(ch.title)}</div>` + (ch.classes || []).map(cl => item(cur && cur.id === cl.id ? "now" : "", isClassDone(cl.id) ? "✅" : "🎬", cl.title, "", `data-ra="class" data-ch="${ch.id}" data-cl="${cl.id}"`) + (cl.pdfs || []).filter(matOk).map((u, i) => urlItem("📄", "↳ PDF " + (i + 1), cl.title, u, "sub")).join("")).join("")).join("")
+    + (mats.length ? `<div class="rbm-folder">📎 ম্যাটেরিয়াল</div>` + mats.map(m => { const meta = MAT_META[m.type] || MAT_META.other; return m.type === "note" ? item("", meta[0], m.title, "নোট", `data-ra="note" data-id="${m.id}"`) : urlItem(meta[0], m.title, meta[1], m.url); }).join("") : "")}</div>`;
+  if (view.startsWith("note:")) { const m = mats.find(x => x.id === view.slice(5)); return head("📝 " + esc(m ? m.title : "নোট")) + `<div class="note-body">${esc(m ? m.desc : "")}</div>`; }
+  if (view === "notes") { let v = ""; try { v = lsGet(rbNoteKey()) || ""; } catch {} return head("📝 আমার নোট") + `<div class="muted small">${cur ? "ক্লাস: " + esc(cur.title) : esc(c.title)} · শুধু আপনার ফোনে সেভ থাকে</div><textarea id="rbNote" class="rbm-note" rows="7" placeholder="এখানে নোট লিখুন, নিজে নিজেই সেভ হবে…">${esc(v)}</textarea><div class="row">${document.getElementById("studentLocalVideo") ? rbBtn("stamp", "⏱", "বর্তমান সময় যোগ") : ""}<span class="muted small" id="rbNoteSt"></span></div>`; }
+  if (view === "timer") {
+    const t = mascot.timer;
+    return head("⏱ পড়ার টাইমার") + (t ? `<div class="rbm-timer"><div class="rbm-time" id="rbTime">${rbMmss(t.end - Date.now())}</div><div class="muted">${t.mode === "break" ? "☕ বিরতি চলছে" : "📖 পড়ার সময় চলছে"}</div></div>${rbBtn("tstop", "⏹", "বন্ধ করুন")}`
+      : `<div class="muted small">পড়ার সময় ঠিক করুন। শেষ হলে আমি বলে দেব, তারপর ৫ মিনিটের বিরতি।</div><div class="rbm-grid">${[15, 25, 45].map(m => rbBtn("tstart", "📖", m + " মিনিট", `data-m="${m}"`)).join("")}</div>`);
+  }
+  if (view === "progress") {
+    const pr = courseProgress(c);
+    return head("📊 আমার অগ্রগতি") + `<div class="rbm-timer"><div class="rbm-time">${pr.pct}%</div><div class="muted">${pr.done}/${pr.total}টি ক্লাস শেষ</div></div><div class="prog-bar"><span style="width:${pr.pct}%"></span></div>`
+      + (c.chapters || []).map(ch => { const n = (ch.classes || []).length, d = (ch.classes || []).filter(x => isClassDone(x.id)).length; return `<div class="rbm-prow"><span>📁 ${esc(ch.title)}</span><b>${d}/${n}</b></div>`; }).join("") + rbBtn("say", "🔊", "বলে শোনাও", 'data-t="progress"');
+  }
+  if (view === "help") return head("❓ আমি কী কী পারি") + `<div class="rbm-help"><p>🎬 <b>ক্লাস, PDF, ফোল্ডার, সব কিছু</b>: ট্যাপ করলেই খুলে দেব।</p><p>⏮⏭ <b>আগের / পরের ক্লাস</b> আর ✅ <b>ক্লাস সম্পন্ন</b> চিহ্ন।</p><p>📝 <b>নোট</b>, ⏱ <b>পড়ার টাইমার</b>, 📊 <b>অগ্রগতি</b>।</p><p>🎤 <b>ভয়েসে বলুন</b> চেপে বলুন: “পরের ক্লাস”, “পিডিএফ”, “নোট”, “ক্লাস ৩”, “কুইজ”, “গেম”, “সম্পন্ন”, “টাইমার”, “অগ্রগতি”।</p><p>🔊 আমার কথা শুনতে চাইলে ভয়েস চালু রাখুন (বাংলা ভয়েস ফোনে থাকা লাগে)।</p></div>`;
+  return head("") + "";
+}
+function rbShow(view) {
+  if (!mascot) return; rbView = view; let m = document.getElementById("rbtMenu");
+  if (!m) {
+    m = document.createElement("div"); m.id = "rbtMenu"; m.className = "rbt-menu"; document.body.appendChild(m);
+    m.addEventListener("click", rbMenuClick);
+    m.addEventListener("input", e => { if (e.target.id === "rbNote") { clearTimeout(rbNoteT); const v = e.target.value; rbNoteT = setTimeout(() => { try { lsSet(rbNoteKey(), v); } catch {} const st = document.getElementById("rbNoteSt"); if (st) st.textContent = "✅ সেভ হয়েছে"; }, 400); } });
+  }
+  m.innerHTML = rbMenuHtml(view); m.classList.add("open"); rbPlaceMenu(); const sc = m.querySelector(".rbm-list"); if (sc) { const n = m.querySelector(".now"); if (n) n.scrollIntoView({ block: "center" }); }
+}
+function rbPlaceMenu() {
+  const m = document.getElementById("rbtMenu"); if (!m || !mascot) return;
+  const r = mascot.el.getBoundingClientRect(), w = Math.min(340, innerWidth - 20); m.style.width = w + "px";
+  const left = Math.min(Math.max(10, r.right - w), innerWidth - w - 10); m.style.left = left + "px";
+  const h = m.offsetHeight, above = r.top - 10, below = innerHeight - r.bottom - 10;
+  if (above >= Math.min(h, 300) || above >= below) { m.style.top = "auto"; m.style.bottom = Math.max(10, innerHeight - r.top + 8) + "px"; m.style.maxHeight = Math.max(200, above - 4) + "px"; }
+  else { m.style.bottom = "auto"; m.style.top = (r.bottom + 8) + "px"; m.style.maxHeight = Math.max(200, below - 4) + "px"; }
+}
+function rbMenuToggle() { const m = document.getElementById("rbtMenu"); if (m && m.classList.contains("open")) rbMenuClose(); else { rbShow("main"); mascotSayText("বলো, কী খুলব? 😊", 2500, true); } }
+function rbMenuClose() { const m = document.getElementById("rbtMenu"); if (m) m.remove(); }
+function rbOpenClass(chid, clid) { const c = rbCourse(); if (!c) return; rbMenuClose(); window.openClassPlayer(c.id, chid, clid); }
+function rbNeighbor(d) {
+  const flat = rbFlat(), cur = rbCur(), i = cur ? flat.findIndex(x => x.cl.id === cur.id) : -1, n = flat[i + d];
+  if (!n) { mascotSayText(d > 0 ? "এটাই শেষ ক্লাস! 🎉" : "এটাই প্রথম ক্লাস।", 3000, true); return; }
+  rbOpenClass(n.ch.id, n.cl.id);
+}
+function rbGoTab(tab) { rbMenuClose(); try { closeModal(); } catch {} window.studentTab(tab, document.querySelector('#studentTabs button[onclick*="' + tab + '"]')); }
+function rbProgressText() { const pr = courseProgress(rbCourse()); return pr.total ? `এই কোর্সের ${pr.total}টি ক্লাসের মধ্যে ${pr.done}টি শেষ। মোট ${pr.pct} শতাংশ।` : "এই কোর্সে এখনো কোনো ক্লাস নেই।"; }
+// ---- টাইমার ----
+function rbTimerStart(min, mode) {
+  if (!mascot) return; rbTimerStop(true);
+  mascot.timer = { end: Date.now() + min * 60000, mode: mode || "study" };
+  mascot.tint = setInterval(rbTimerTick, 1000);
+  let b = mascot.el.querySelector(".rbt-badge"); if (!b) { b = document.createElement("div"); b.className = "rbt-badge"; mascot.el.appendChild(b); }
+  rbTimerTick();
+  mascotSayText(mode === "break" ? "☕ ৫ মিনিট বিরতি নাও!" : `⏱ ${min} মিনিটের টাইমার শুরু! মনোযোগ দিয়ে পড়ো 💪`, 3500, true);
+  if (rbView === "timer") rbShow("timer");
+}
+function rbTimerTick() {
+  if (!mascot || !mascot.timer) return; const left = mascot.timer.end - Date.now(), b = mascot.el.querySelector(".rbt-badge"), t = document.getElementById("rbTime");
+  if (b) b.textContent = rbMmss(left); if (t) t.textContent = rbMmss(left);
+  if (left <= 0) {
+    const was = mascot.timer.mode; rbTimerStop(true); if (window.sfx) sfx("success"); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
+    if (was === "study") { mascotSayText("🎉 সময় শেষ! দারুণ পড়েছো। এবার ৫ মিনিট বিরতি নাও।", 6000, true); setTimeout(() => { if (mascot && !mascot.timer) rbTimerStart(5, "break"); }, 6500); }
+    else mascotSayText("☕ বিরতি শেষ! আবার শুরু করবে? ⏱ টাইমার থেকে শুরু করো।", 6000, true);
+    if (rbView === "timer") rbShow("timer");
+  }
+}
+function rbTimerStop(silent) {
+  if (!mascot) return; clearInterval(mascot.tint); mascot.timer = null; const b = mascot.el.querySelector(".rbt-badge"); if (b) b.remove();
+  if (!silent && rbView === "timer") rbShow("timer");
+}
+// ---- ভয়েস কমান্ড ----
+function rbListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { mascotSayText("এই ব্রাউজারে ভয়েস কমান্ড চলে না। Chrome (Android) এ চেষ্টা করুন।", 4500, false); return; }
+  try { if (rbRec) rbRec.abort(); if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
+  const r = new SR(); rbRec = r; r.lang = "bn-BD"; r.interimResults = false; r.maxAlternatives = 3;
+  mascotSayText("🎤 শুনছি… বলো", 8000, false); if (mascot) mascot.el.classList.add("listening");
+  r.onresult = e => { const text = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || ""; if (mascot) mascot.el.classList.remove("listening"); mascotSayText("🎤 “" + text + "”", 2500, false); rbCommand(text); };
+  r.onerror = e => { if (mascot) mascot.el.classList.remove("listening"); mascotSayText(e.error === "not-allowed" || e.error === "service-not-allowed" ? "মাইক্রোফোনের অনুমতি দিন (ব্রাউজারের সেটিংসে)।" : e.error === "no-speech" ? "কিছু শুনতে পাইনি, আবার বলো।" : "ভয়েস ধরতে পারিনি, আবার চেষ্টা করো।", 4000, false); };
+  r.onend = () => { if (mascot) mascot.el.classList.remove("listening"); rbRec = null; };
+  try { r.start(); } catch { mascotSayText("মাইক চালু করা যায়নি।", 3000, false); }
+}
+function rbCommand(raw) {
+  const t = String(raw || "").toLowerCase().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)), num = (/(\d+)/.exec(t) || [])[1];
+  if (/(পরের|পরবর্তী|next)/.test(t)) return rbNeighbor(1);
+  if (/(আগের|পূর্ববর্তী|previous|prev)/.test(t)) return rbNeighbor(-1);
+  if (num && /(ক্লাস|class|লেকচার|নম্বর|নং)/.test(t)) { const n = rbFlat()[Number(num) - 1]; return n ? rbOpenClass(n.ch.id, n.cl.id) : mascotSayText("ওই নম্বরের ক্লাস নেই।", 3000, true); }
+  if (/(পিডিএফ|pdf|বই)/.test(t)) return rbShow("pdfs");
+  if (/(ম্যাটেরিয়াল|মেটেরিয়াল|ফোল্ডার|material)/.test(t)) return rbShow("mats");
+  if (/(সব কিছু|সবকিছু)/.test(t)) return rbShow("all");
+  if (/(কুইজ|quiz|পরীক্ষা)/.test(t)) return rbGoTab("quizzes");
+  if (/(গেম|game|খেলা)/.test(t)) return rbGoTab("games");
+  if (/(নোট|note)/.test(t)) return rbShow("notes");
+  if (/(টাইমার|timer|পড়া শুরু)/.test(t)) return rbTimerStart(25);
+  if (/(সম্পন্ন|শেষ|done|complete)/.test(t)) { if (rbCur()) { window.toggleCurrentDone(); mascotSayText("ঠিক আছে! ✅", 2500, true); } return; }
+  if (/(অগ্রগতি|progress|কতটা)/.test(t)) { rbShow("progress"); return mascotSayText(rbProgressText(), 6000, true); }
+  if (/(চুপ|থামো|বন্ধ|stop)/.test(t)) { try { speechSynthesis.cancel(); } catch {} return; }
+  if (/(সাহায্য|help|কী পারো|কি পারো)/.test(t)) return rbShow("help");
+  if (/(ক্লাস|class|লেকচার)/.test(t)) return rbShow("classes");
+  mascotSayText("বুঝতে পারিনি 😅 “পরের ক্লাস”, “পিডিএফ”, “নোট” — এভাবে বলো।", 5000, true);
+}
+function rbMenuClick(e) {
+  const b = e.target.closest("[data-ra]"); if (!b || b.disabled) return; const a = b.dataset.ra;
+  if (window.sfx) sfx("tap");
+  if (a === "close") rbMenuClose();
+  else if (a === "view") rbShow(b.dataset.v);
+  else if (a === "class") rbOpenClass(b.dataset.ch, b.dataset.cl);
+  else if (a === "url") { const u = rbUrls[Number(b.dataset.i)]; if (u && matOk(u)) window.open(u, "_blank", "noopener,noreferrer"); }
+  else if (a === "note") rbShow("note:" + b.dataset.id);
+  else if (a === "next") rbNeighbor(1);
+  else if (a === "prev") rbNeighbor(-1);
+  else if (a === "done") { window.toggleCurrentDone(); setTimeout(() => rbShow(rbView), 300); }
+  else if (a === "quizzes") rbGoTab("quizzes");
+  else if (a === "games") rbGoTab("games");
+  else if (a === "voice") { rbVoiceOn = !rbVoiceOn; lsSet("hsc_rbt_voice", rbVoiceOn ? "" : "0"); if (!rbVoiceOn) { try { speechSynthesis.cancel(); } catch {} } else rbSpeak("ভয়েস চালু হয়েছে"); rbShow(rbView); }
+  else if (a === "mic") { rbMenuClose(); rbListen(); }
+  else if (a === "tstart") rbTimerStart(Number(b.dataset.m));
+  else if (a === "tstop") { rbTimerStop(); mascotSayText("টাইমার বন্ধ করলাম।", 2500, true); }
+  else if (a === "say") rbSpeak(rbProgressText());
+  else if (a === "stamp") { const v = document.getElementById("studentLocalVideo"), n = document.getElementById("rbNote"); if (v && n) { n.value += (n.value && !n.value.endsWith("\n") ? "\n" : "") + "[" + rbMmss(v.currentTime * 1000) + "] "; n.focus(); n.dispatchEvent(new Event("input", { bubbles: true })); } }
+}
+function rbCleanup() {
+  rbMenuClose(); clearTimeout(rbNoteT);
+  try { if (rbRec) rbRec.abort(); rbRec = null; if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
+  if (mascot) clearInterval(mascot.tint);
+}
+window.addEventListener("resize", () => { if (document.getElementById("rbtMenu")) rbPlaceMenu(); });
+document.addEventListener("pointerdown", e => { const m = document.getElementById("rbtMenu"); if (m && !e.target.closest("#rbtMenu") && !e.target.closest("#rbt")) rbMenuClose(); }, true);
+
 
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
@@ -4123,12 +4819,16 @@ const AI_ERR = {
   ai_bad_output: "AI ঠিকমতো বানাতে পারেনি। আবার চেষ্টা করুন, অথবা নোট যোগ করে দিন।",
   no_class: "ক্লাস বা কোর্সটি সার্ভারে পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
   no_material: "ম্যাটেরিয়ালটি সার্ভারে পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।",
-  no_permission: "এটি করার অনুমতি আপনার নেই।"
+  no_permission: "এটি করার অনুমতি আপনার নেই।",
+  ai_region: "Google এই সার্ভারের এলাকা থেকে ফ্রি Gemini ব্যবহার করতে দিচ্ছে না।",
+  ai_model: "Gemini-র মডেলগুলো এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+  ai_failed: "AI এখন কাজ করছে না। নিচের ‘কারণ খুঁজুন’ চেপে দেখুন কী সমস্যা।"
 };
 let aiCtx = null, aiSeq = 0;
 const AI_LET = ["ক", "খ", "গ", "ঘ"];
-const AI_TYPES = { quiz: ["📝", "MCQ কুইজ"], match: ["🃏", "কার্ড মেলানো গেম"], speed: ["⚡", "দ্রুত MCQ গেম"], hangman: ["🔤", "শব্দ অনুমান গেম"] };
-const AI_COUNTS = { quiz: [5, 10, 15, 20, 10], match: [6, 8, 10, 12, 8], speed: [5, 10, 15, 20, 10], hangman: [4, 6, 8, 10, 6] };
+const AI_TYPES = { quiz: ["📝", "MCQ কুইজ"], match: ["🃏", "কার্ড মেলানো গেম"], speed: ["⚡", "দ্রুত MCQ গেম"], hangman: ["🔤", "শব্দ অনুমান গেম"], scramble: ["🔀", "শব্দ জাম্বল গেম"], tf: ["✔️", "ঠিক/ভুল গেম"], fill: ["🧩", "শূন্যস্থান পূরণ গেম"], order: ["🔢", "ক্রম সাজানো গেম"], sort: ["🗂️", "শ্রেণিবিন্যাস গেম"], flash: ["📇", "ফ্ল্যাশকার্ড গেম"], ladder: ["🏆", "কুইজ ল্যাডার গেম"], wsearch: ["🔎", "শব্দ খোঁজো গেম"], typing: ["⌨️", "টাইপ করে উত্তর গেম"] };
+const AI_COUNTS = { quiz: [5, 10, 15, 20, 10], match: [6, 8, 10, 12, 8], speed: [5, 10, 15, 20, 10], hangman: [4, 6, 8, 10, 6], scramble: [4, 6, 8, 10, 6], tf: [6, 10, 15, 20, 12], fill: [5, 8, 10, 15, 8], order: [2, 3, 4, 5, 4], sort: [6, 9, 12, 16, 12], flash: [6, 8, 12, 16, 8], ladder: [8, 10, 12, 15, 10], wsearch: [4, 5, 6, 8, 6], typing: [5, 8, 10, 15, 8] };
+const AI_MCQ = ["quiz", "speed", "fill", "ladder"];
 const aiYt = u => /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{6,15}/.test(String(u || "").trim());
 const aiPdfCount = cl => (cl.pdfs || []).filter(p => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(p))).length;
 const matIsPdf = m => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(m.url || ""));
@@ -4271,13 +4971,39 @@ window.aiGenerate = async function() {
   const list = r && r.ok && r.data ? (r.data.questions || r.data.items) : null;
   if (!list) {
     const msg = !r ? "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।" : (AI_ERR[r.data && r.data.error] || "AI এখন কাজ করছে না। একটু পরে আবার চেষ্টা করুন।");
-    s2.innerHTML = `<div class="ai-fail"><div style="font-size:2.4rem">😕</div><div>${esc(msg)}</div><div class="row" style="justify-content:center"><button onclick="aiRetry()">↩ ফিরে যান</button></div></div>`;
+    const det = r && r.data && r.data.detail ? `<div class="ai-detail">Google বলছে: ${esc(r.data.detail)}</div>` : "";
+    s2.innerHTML = `<div class="ai-fail"><div style="font-size:2.4rem">😕</div><div>${esc(msg)}</div>${det}<div class="row" style="justify-content:center"><button onclick="aiRetry()">↩ ফিরে যান</button><button class="secondary" onclick="aiDiagnose()">🔍 কারণ খুঁজুন</button></div></div>`;
     if (window.sfx) sfx("error"); return;
   }
   ctx.qs = list.slice(); ctx.used = r.data.used || {}; ctx.model = r.data.model || "";
   ctx.asked = { video: common.useVideo, pdf: common.usePdf };
   ctx.label = r.data.label || ctx.classTitle;
   renderAiResult(); if (window.sfx) sfx("success");
+};
+function aiExplain(x) {
+  if (x.ok) return "✅ চলছে";
+  const m = String(x.msg || "") + " " + String(x.reason || "") + " " + String(x.status || "");
+  if (/leaked/i.test(m)) return "❌ গুগল এই কী বন্ধ করে দিয়েছে (কী ফাঁস হয়েছে বলে ধরেছে)। নতুন কী বানান।";
+  if (/API_KEY_INVALID|API key not valid/i.test(m)) return "❌ কী ভুল। আবার ঠিকমতো কপি করে বসান।";
+  if (/location|FAILED_PRECONDITION/i.test(m)) return "❌ এই সার্ভারের এলাকা থেকে সমর্থিত নয়।";
+  if (x.code === 403) return "❌ অনুমতি নেই (কী বন্ধ, অথবা এই এলাকা/প্রজেক্টে নিষিদ্ধ)।";
+  if (x.code === 404) return "⚪ এই মডেল এখন নেই (অন্য মডেল চেষ্টা হবে)।";
+  if (x.code === 429) return "⏳ ফ্রি সীমা এখন শেষ।";
+  return "❌ সমস্যা";
+}
+window.aiDiagnose = async function() {
+  const s2 = document.getElementById("aiStep2"); if (!s2) return;
+  s2.innerHTML = `<div class="ai-wait"><div class="ai-spin"></div><b>AI কানেকশন পরীক্ষা হচ্ছে…</b><span class="muted small">১০–৩০ সেকেন্ড লাগতে পারে</span></div>`;
+  let r = null; try { r = await api("/api/admin/ai-test", { token: adminToken }); } catch {}
+  if (!document.getElementById("aiStep2")) return;
+  const back = `<div class="row" style="justify-content:center"><button onclick="aiRetry()">↩ ফিরে যান</button></div>`;
+  if (!r || !r.ok || !r.data) { s2.innerHTML = `<div class="ai-fail"><div>পরীক্ষা করা যায়নি।${r && r.status === 429 ? " (ঘণ্টায় সীমা শেষ)" : ""}</div>${back}</div>`; return; }
+  const d = r.data;
+  if (!d.configured) { s2.innerHTML = `<div class="ai-fail"><div style="font-size:2rem">🔑</div><div>Render-এ <b>GEMINI_API_KEY</b> বসানো নেই। aistudio.google.com/apikey থেকে ফ্রি কী নিয়ে Environment-এ বসান।</div>${back}</div>`; return; }
+  s2.innerHTML = `<div class="stack"><b>🔍 AI কানেকশনের ফল</b>
+    <div class="ai-note">কী-এর দৈর্ঘ্য: ${d.keyLen}টি অক্ষর · “AIza” দিয়ে শুরু: ${d.keyPrefixOk ? "হ্যাঁ ✅" : "না ⚠️ (সাধারণত গুগলের কী এভাবেই শুরু হয়)"}${d.hadSpacesOrQuotes ? "<br>⚠️ কী-এর আগে/পরে ফাঁকা বা কোট ছিল। আমি কেটে নিয়েছি, তবু Render-এ ঠিক করে দিন।" : ""}</div>
+    ${d.results.map(x => `<div class="lh-row ${x.ok ? "lh-active" : ""}"><b>${esc(x.model)}</b><span>${esc(aiExplain(x))}</span>${x.ok ? "" : `<small class="muted">${esc([x.code, x.status || x.reason, x.msg].filter(Boolean).join(" · "))}</small>`}</div>`).join("")}
+    <div class="muted small">কোনোটাই না চললে: ১) aistudio.google.com/apikey থেকে নতুন কী বানান। ২) Render → Environment-এ GEMINI_API_KEY-তে শুধু কী-টুকু বসান (কোট বা ফাঁকা ছাড়া), Save করুন। ৩) “location” বা সব মডেলে ৪০৩ এলে Render সার্ভিসের রিজিয়ন বদলে দেখুন, কারণ কিছু এলাকায় গুগলের ফ্রি টিয়ার চলে না।</div>${back}</div>`;
 };
 window.aiRetry = function() {
   const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2"); if (!s1) return;
@@ -4291,7 +5017,7 @@ function renderAiResult() {
   const base = quiz ? ctx.classTitle : (ctx.scopeLabel === "course" ? ctx.courseTitle : ctx.classTitle);
   s2.innerHTML = `
     <div class="ai-head"><b id="aiCountLbl"></b>${chips.length ? '<span class="cchip ok">উৎস: ' + chips.join(" + ") + '</span>' : '<span class="cchip draft">শুধু নামের ভিত্তিতে</span>'}${lost}</div>
-    <div class="ai-note">⚠️ AI ভুল করতে পারে। যোগ করার আগে দেখে নিন। ভুল আইটেম ✕ দিয়ে বাদ দিন${ctx.type === "quiz" || ctx.type === "speed" ? "; ভুল উত্তর হলে সঠিক অপশনে চাপ দিয়ে বদলে দিন" : ""}।</div>
+    <div class="ai-note">⚠️ AI ভুল করতে পারে। যোগ করার আগে দেখে নিন। ভুল আইটেম ✕ দিয়ে বাদ দিন${AI_MCQ.includes(ctx.type) ? "; ভুল উত্তর হলে সঠিক অপশনে চাপ দিয়ে বদলে দিন" : ""}।</div>
     <div id="aiList" class="ai-list"></div>
     <div class="field"><label>${quiz ? "কুইজের নাম" : "গেম সেটের নাম"}</label><input id="aiTitle" value="${esc(base)} – AI ${quiz ? "কুইজ" : AI_TYPES[ctx.type][1].replace(" গেম", "")}"></div>
     ${quiz ? "" : '<label class="perm-chip draft-chip"><input type="checkbox" id="aiDraft"> 📝 ড্রাফট হিসেবে রাখুন (ছাত্ররা দেখবে না)</label>'}
@@ -4300,13 +5026,18 @@ function renderAiResult() {
 }
 function renderAiList() {
   const ctx = aiCtx, host = document.getElementById("aiList"); if (!ctx || !host) return;
-  const del = i => `<button type="button" class="secondary sm ai-del" onclick="aiDel(${i})" title="বাদ দিন" aria-label="বাদ দিন">✕</button>`;
+  const del = i => `<button type="button" class="secondary sm ai-del" onclick="aiDel(${i})" title="বাদ দিন" aria-label="বাদ দিন">✕</button>`, t = ctx.type;
   host.innerHTML = ctx.qs.map((q, i) => {
-    if (ctx.type === "match") return `<div class="ai-q" style="--i:${i}">${del(i)}<b>${i + 1}. ${esc(q.a)}</b><div class="ai-pair">➜ ${esc(q.b)}</div></div>`;
-    if (ctx.type === "hangman") return `<div class="ai-q" style="--i:${i}">${del(i)}<b class="ai-word">${esc(q.word)}</b><small class="muted">💡 ${esc(q.hint || "হিন্ট নেই")}</small></div>`;
-    return `<div class="ai-q" style="--i:${i}">${del(i)}<b>${i + 1}. ${esc(q.q)}</b>
+    const h = (inner) => `<div class="ai-q" style="--i:${i}">${del(i)}${inner}</div>`;
+    if (t === "match" || t === "flash") return h(`<b>${i + 1}. ${esc(q.a)}</b><div class="ai-pair">➜ ${esc(q.b)}</div>`);
+    if (t === "hangman" || t === "scramble" || t === "wsearch") return h(`<b class="ai-word">${esc(q.word)}</b><small class="muted">💡 ${esc(q.hint || "হিন্ট নেই")}</small>`);
+    if (t === "tf") return h(`<b>${i + 1}. ${esc(q.s)}</b><div class="ai-pair">${q.ok ? "✅ ঠিক" : "❌ ভুল"}${q.why ? " — " + esc(q.why) : ""}</div>`);
+    if (t === "order") return h(`<b>${i + 1}. ${esc(q.q)}</b><ol class="ai-steps">${q.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`);
+    if (t === "sort") return h(`<b>${i + 1}. ${esc(q.t)}</b><div class="ai-pair">🗂️ ${esc(q.cat)}</div>`);
+    if (t === "typing") return h(`<b>${i + 1}. ${esc(q.q)}</b><div class="ai-pair">⌨️ ${esc((q.answers || []).join(" / "))}${q.hint ? " · 💡 " + esc(q.hint) : ""}</div>`);
+    return h(`<b>${i + 1}. ${esc(q.q)}</b>
       <div class="ai-opts">${q.options.map((o, k) => `<div class="ai-o ${k === q.correct ? "ok" : ""}" onclick="aiSetCorrect(${i},${k})" title="এটাকে সঠিক উত্তর করুন"><span class="sp-l">${AI_LET[k]}</span><span>${esc(o)}</span>${k === q.correct ? "<em>✓ সঠিক</em>" : ""}</div>`).join("")}</div>
-      ${q.explanation ? `<small class="muted">💡 ${esc(q.explanation)}</small>` : ""}</div>`;
+      ${q.explanation ? `<small class="muted">💡 ${esc(q.explanation)}</small>` : ""}`);
   }).join("") || '<div class="empty">সব আইটেম বাদ দেওয়া হয়েছে। আবার বানান।</div>';
   const n = ctx.qs.length, lbl = document.getElementById("aiCountLbl"), btn = document.getElementById("aiSaveBtn");
   if (lbl) lbl.textContent = "✅ " + n + "টি আইটেম তৈরি হয়েছে";
@@ -4323,7 +5054,7 @@ window.aiSave = function() {
     saveDB(); aiCtx = null; closeModal(); toast("🎉 " + n + "টি প্রশ্নের কুইজ যোগ হয়েছে। ‘MCQ কুইজ’ ট্যাবে দেখুন", "ok");
     try { renderAdminQuizzes(); } catch (_) {}
   } else {
-    const items = ctx.qs.map(q => ctx.type === "match" ? { a: q.a, b: q.b } : ctx.type === "hangman" ? { word: q.word, hint: q.hint || "" } : { q: q.q, options: q.options.slice(), correct: q.correct });
+    const items = ctx.qs.map(q => { const c = JSON.parse(JSON.stringify(q)); delete c.explanation; return c; });
     const dEl = document.getElementById("aiDraft");
     db.games.push({ id: uid(), type: ctx.type, title, items, draft: !!(dEl && dEl.checked) });
     saveDB(); aiCtx = null; closeModal(); toast("🎮 " + n + "টি আইটেমের গেম সেট যোগ হয়েছে। ‘গেম’ ট্যাবে দেখুন", "ok");
