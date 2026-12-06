@@ -349,27 +349,63 @@ function mergeShared(serverList, clientList, baseRev, newRev, replace) {
   if (!replace) for (const s of serverList) if (!seen.has(s.id) && s._rev > baseRev) out.push(s);
   return out;
 }
-/* ---------- game set (card match / speed MCQ / hangman) ---------- */
-const GAME_MIN = { match: 4, speed: 5, hangman: 3 };
+/* ---------- game set (12 dhoroner game) ---------- */
+const GAME_MIN = { match: 4, speed: 5, hangman: 3, scramble: 4, tf: 6, fill: 5, order: 2, sort: 6, flash: 4, ladder: 8, wsearch: 4, typing: 5 };
+const MCQ_TYPES = ["speed", "fill", "ladder"];
+const TF_TRUE = /^(true|t|yes|y|ঠিক|সত্য|সঠিক|হ্যাঁ|হ্যা)$/i, TF_FALSE = /^(false|f|no|n|ভুল|মিথ্যা|না)$/i;
+function gameItem(type, x, strict) {
+  if (!isObj(x)) return null;
+  if (type === "match" || type === "flash") {
+    const a = str(x.a || x.term, 120).trim(), b = str(x.b || x.meaning, 200).trim();
+    return a && b ? { key: a.toLowerCase(), item: { a, b } } : null;
+  }
+  if (type === "hangman" || type === "scramble" || type === "wsearch") {
+    const word = str(x.word, 40).toUpperCase().replace(/[^A-Z]/g, ""), max = type === "hangman" ? 20 : 12;
+    return word.length >= 3 && word.length <= max ? { key: word, item: { word, hint: str(x.hint, 160).trim() } } : null;
+  }
+  if (MCQ_TYPES.includes(type)) {
+    const q = str(x.q || x.question, 300).trim(), options = arr(x.options).slice(0, 4).map((o) => str(o, 150).trim()), correct = Number(x.correct);
+    if (q.length < 5 || options.length < 2 || options.some((o) => !o) || !Number.isInteger(correct) || correct < 0 || correct >= options.length) return null;
+    if (strict) {
+      if (options.length !== 4 || new Set(options).size !== 4) return null;
+      const items = options.map((t, i) => ({ t, ok: i === correct })); shuffleInPlace(items);      // AI proay prothom option-ei uttor rakhe
+      return { key: q, item: { q, options: items.map((i) => i.t), correct: items.findIndex((i) => i.ok), explanation: str(x.explanation, 300).trim() } };
+    }
+    return { key: q, item: { q, options, correct } };
+  }
+  if (type === "tf") {
+    const s = str(x.s || x.statement || x.q, 300).trim(); let ok = x.ok !== undefined ? x.ok : x.answer;
+    if (typeof ok === "string") ok = TF_TRUE.test(ok.trim()) ? true : TF_FALSE.test(ok.trim()) ? false : null;
+    return s.length >= 5 && typeof ok === "boolean" ? { key: s, item: { s, ok, why: str(x.why || x.explanation, 200).trim() } } : null;
+  }
+  if (type === "order") {
+    const q = str(x.q || x.title, 200).trim(), steps = arr(x.steps).map((t) => str(t, 120).trim()).filter(Boolean);
+    return q && steps.length >= 3 && steps.length <= 6 && new Set(steps).size === steps.length ? { key: q, item: { q, steps } } : null;
+  }
+  if (type === "sort") {
+    const t = str(x.t || x.item, 80).trim(), cat = str(x.cat || x.category, 40).trim();
+    return t && cat ? { key: t.toLowerCase(), item: { t, cat } } : null;
+  }
+  if (type === "typing") {
+    const q = str(x.q || x.question, 300).trim();
+    const answers = arr(x.answers || (x.answer ? String(x.answer).split("/") : [])).map((a) => str(a, 80).trim()).filter(Boolean).slice(0, 4);
+    return q.length >= 3 && answers.length ? { key: q, item: { q, answers, hint: str(x.hint, 120).trim() } } : null;
+  }
+  return null;
+}
+function finalizeGameItems(type, items) {                 // sort: 2-3 bibhag, protitite kompokkhe 2ti
+  if (type !== "sort") return items;
+  const cnt = {}; items.forEach((i) => { cnt[i.cat] = (cnt[i.cat] || 0) + 1; });
+  const cats = Object.keys(cnt).filter((c) => cnt[c] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
+  return cats.length >= 2 ? items.filter((i) => cats.includes(i.cat)) : [];
+}
 function cleanGame(g) {
   if (!GAME_MIN[g.type]) return null;
   const out = { id: str(g.id, 64) || uid(), type: g.type, title: str(g.title, 120).trim(), draft: g.draft === true, items: [] };
   if (!out.title) return null;
-  for (const x of arr(g.items).slice(0, 300)) {
-    if (!isObj(x)) continue;
-    if (g.type === "match") {
-      const a = str(x.a, 120).trim(), b = str(x.b, 200).trim();
-      if (a && b) out.items.push({ a, b });
-    } else if (g.type === "hangman") {
-      const word = str(x.word, 40).toUpperCase().replace(/[^A-Z]/g, "");
-      if (word.length >= 3 && word.length <= 20) out.items.push({ word, hint: str(x.hint, 160).trim() });
-    } else {
-      const q = str(x.q, 300).trim();
-      const options = arr(x.options).slice(0, 4).map((o) => str(o, 150).trim());
-      const correct = Number(x.correct);
-      if (q && options.length >= 2 && options.every(Boolean) && Number.isInteger(correct) && correct >= 0 && correct < options.length) out.items.push({ q, options, correct });
-    }
-  }
+  const seen = new Set();
+  for (const x of arr(g.items).slice(0, 300)) { const r = gameItem(g.type, x, false); if (r && !seen.has(r.key)) { seen.add(r.key); out.items.push(r.item); } }
+  out.items = finalizeGameItems(g.type, out.items);
   return out.items.length >= GAME_MIN[g.type] ? out : null;
 }
 
@@ -582,7 +618,7 @@ const resetMailHtml = (name, code) => `<div style="font-family:Arial,sans-serif;
  *   GEMINI_API_KEY = aistudio.google.com/apikey theke free key
  *   GEMINI_MODEL   = (optional) model-er naam. Na dile ekta talika ekta ekta kore try kora hoy.
  */
-const GEMINI_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_KEY = String(process.env.GEMINI_API_KEY || "").trim().replace(/^["']+|["']+$/g, "").trim();
 const GEMINI_MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-flash-lite-latest"].filter(Boolean).filter((m, i, a) => a.indexOf(m) === i);
 const aiHits = new Map();   // admin -> [somoy] (ghonta-e sorboccho 12 bar, jate free quota shesh na hoy)
 function aiLimited(key, max) {
@@ -624,8 +660,14 @@ function parseAiQuestions(text, count) {
 }
 
 /* ---------- Gemini: ekta jaygay (quiz ar game duto-i eta use kore) ---------- */
+function geminiErrInfo(body) {
+  let msg = "", status = "", reason = "";
+  try { const e = (JSON.parse(body) || {}).error || {}; msg = str(e.message, 300); status = str(e.status, 40); reason = str(arr(e.details).map((d) => d && d.reason).find(Boolean), 60); } catch { msg = str(body, 200); }
+  return { msg, status, reason };
+}
 async function geminiGenerate({ yt, media, prompt }) {
-  let withVideo = !!yt, err = "ai_failed";
+  let withVideo = !!yt;
+  const fails = [];                       // protita model-er byartha: { model, code, msg, status, reason }
   const build = (v) => [...(v && yt ? [{ file_data: { file_uri: yt } }] : []), ...media, { text: prompt }];
   for (const model of GEMINI_MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -633,21 +675,27 @@ async function geminiGenerate({ yt, media, prompt }) {
       try {
         r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
           { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
-      } catch (e) { console.error("gemini request failed:", e.message); err = "ai_failed"; break; }
+      } catch (e) { console.error("gemini request failed:", e.message); fails.push({ model, code: 0, msg: str(e.message, 120), status: "", reason: "" }); break; }
       if (r.status === 400 && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
-      if (r.status === 401 || r.status === 403) return { err: "ai_key" };
-      if (r.status === 404) { err = "ai_model"; break; }                        // ei model nai -> porer model
-      if (r.status === 429) { err = "ai_quota"; break; }                        // ei model-er free limit shesh -> porer model
-      if (r.status >= 300) { console.error("gemini error", r.status, r.body.slice(0, 300)); err = "ai_failed"; break; }
+      if (r.status >= 300) { const info = geminiErrInfo(r.body); fails.push({ model, code: r.status, ...info }); console.error("gemini", model, r.status, r.body.slice(0, 400)); break; }
       let j = null; try { j = JSON.parse(r.body); } catch {}
       if (j && j.promptFeedback && j.promptFeedback.blockReason) return { err: "ai_blocked" };
       const cand = j && j.candidates && j.candidates[0];
       const text = cand && cand.content ? arr(cand.content.parts).map((x) => (x && x.text) || "").join("") : "";
       if (text) return { text, model, withVideo };
-      err = "ai_failed"; break;
+      fails.push({ model, code: 200, msg: "খালি উত্তর", status: "", reason: "" }); break;
     }
   }
-  return { err };
+  const keyBad = (f) => f.code === 401 || f.code === 403 || /API_KEY_INVALID|API key not valid/i.test(f.msg + f.reason);
+  const regionBad = (f) => /location is not supported|not available in your country|not supported for the API use/i.test(f.msg);
+  const pick = fails.find((f) => f.code !== 404) || fails[0];
+  const detail = pick ? [pick.code || "", pick.status || pick.reason, pick.msg].filter(Boolean).join(" · ").slice(0, 300) : "";
+  let err = "ai_failed";
+  if (fails.some((f) => f.code === 429)) err = "ai_quota";
+  else if (fails.length && fails.every(regionBad)) err = "ai_region";
+  else if (fails.length && fails.every(keyBad)) err = "ai_key";
+  else if (fails.length && fails.every((f) => f.code === 404)) err = "ai_model";
+  return { err, detail };
 }
 const aiStatus = (err) => (err === "ai_quota" ? 429 : err === "ai_blocked" ? 422 : 502);
 async function pdfPartsFrom(urls, maxFiles, budget) {
@@ -664,32 +712,18 @@ function aiJson(text) {
   const t = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
   try { return JSON.parse(t); } catch { const m = /\{[\s\S]*\}|\[[\s\S]*\]/.exec(t); if (!m) return null; try { return JSON.parse(m[0]); } catch { return null; } }
 }
-const AI_GAME_RANGE = { match: [4, 12, 8], speed: [5, 20, 10], hangman: [3, 10, 6] };
+const AI_GAME_RANGE = { match: [4, 12, 8], speed: [5, 20, 10], hangman: [3, 10, 6], scramble: [4, 10, 6], tf: [6, 20, 12], fill: [5, 15, 8], order: [2, 6, 4], sort: [6, 20, 12], flash: [4, 16, 8], ladder: [8, 15, 10], wsearch: [4, 8, 6], typing: [5, 15, 8] };
 function parseAiGameItems(type, text, count) {
   const data = aiJson(text); if (!data) return [];
   const list = Array.isArray(data) ? data : arr(data.items || data.pairs || data.words || data.questions);
   const out = [], seen = new Set();
   for (const x of list) {
-    if (!isObj(x)) continue;
-    let item = null, key = "";
-    if (type === "match") {
-      const a = str(x.a || x.term, 120).trim(), b = str(x.b || x.meaning, 200).trim();
-      if (a && b) { item = { a, b }; key = a.toLowerCase(); }
-    } else if (type === "hangman") {
-      const word = str(x.word, 40).toUpperCase().replace(/[^A-Z]/g, "");
-      if (word.length >= 3 && word.length <= 20) { item = { word, hint: str(x.hint, 160).trim() }; key = word; }
-    } else {
-      const q = str(x.q || x.question, 300).trim(), options = arr(x.options).map((o) => str(o, 150).trim()), correct = Number(x.correct);
-      if (q.length >= 5 && options.length === 4 && options.every(Boolean) && new Set(options).size === 4 && Number.isInteger(correct) && correct >= 0 && correct < 4) {
-        const items = options.map((t, i) => ({ t, ok: i === correct })); shuffleInPlace(items);
-        item = { q, options: items.map((i) => i.t), correct: items.findIndex((i) => i.ok) }; key = q;
-      }
-    }
-    if (!item || seen.has(key)) continue;
-    seen.add(key); out.push(item);
+    const r = gameItem(type, x, true);
+    if (!r || seen.has(r.key)) continue;
+    seen.add(r.key); out.push(r.item);
     if (out.length >= count) break;
   }
-  return out;
+  return finalizeGameItems(type, out).map((i) => { if (i.explanation !== undefined) delete i.explanation; return i; });
 }
 
 async function route(req, res) {
@@ -940,6 +974,26 @@ async function route(req, res) {
     return json(res, 200, { ok: true, url });
   }
 
+  /* ---------- notun: AI connection test (kon model/key-e ki problem) ---------- */
+  if (M === "GET" && p === "/api/admin/ai-test") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "admin") return json(res, 401, sessionBody(req));
+    if (adminPerms(sess) && !adminPerms(sess).quizzes) return json(res, 403, { error: "no_permission" });
+    if (!GEMINI_KEY) return json(res, 200, { ok: true, configured: false, results: [] });
+    const a = currentAdmin(sess);
+    if (aiLimited("aitest|" + (a ? a.id : "owner"), 8)) return json(res, 429, { error: "rate_limited" });
+    const raw = String(process.env.GEMINI_API_KEY || "");
+    const out = { ok: true, configured: true, keyLen: GEMINI_KEY.length, keyPrefixOk: /^AIza/.test(GEMINI_KEY), hadSpacesOrQuotes: raw !== GEMINI_KEY, results: [] };
+    for (const model of GEMINI_MODELS) {
+      try {
+        const r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
+          { contents: [{ role: "user", parts: [{ text: "Reply with the single word OK" }] }], generationConfig: { maxOutputTokens: 32 } }, 30000);
+        out.results.push({ model, code: r.status, ok: r.status < 300, ...(r.status >= 300 ? geminiErrInfo(r.body) : {}) });
+      } catch (e) { out.results.push({ model, code: 0, ok: false, msg: str(e.message, 120) }); }
+    }
+    return json(res, 200, out);
+  }
+
   /* ---------- notun: AI diye course / class / material theke GAME toiri (admin) ---------- */
   if (M === "POST" && p === "/api/admin/ai-game") {
     const sess = getSession(req);
@@ -975,10 +1029,20 @@ async function route(req, res) {
       if (b.usePdf !== false) pdfUrls = [...arr(course.materials).filter((m) => m.type === "pdf" || m.type === "book").map((m) => m.url), ...arr(course.chapters).flatMap((ch) => arr(ch.classes).flatMap((c) => arr(c.pdfs)))];
     }
     const media = await pdfPartsFrom(pdfUrls, b.scope === "course" ? 3 : 3, 12 * 1024 * 1024);
+    const MCQ = `প্রতিটিতে ঠিক ৪টি অপশন, ঠিক একটি সঠিক, বাকি তিনটি বিশ্বাসযোগ্য ভুল।`;
     const spec = {
       match: `ঠিক ${count}টি জোড়া বানাও: "a" = গুরুত্বপূর্ণ শব্দ/ধারণা/সূত্রের নাম (সর্বোচ্চ ৪ শব্দ), "b" = তার সংক্ষিপ্ত অর্থ বা সূত্র/বৈশিষ্ট্য (এক লাইনে, ১০০ অক্ষরের মধ্যে)। প্রতিটি "a" আলাদা হবে।\nফরম্যাট: {"items":[{"a":"...","b":"..."}]}`,
-      speed: `ঠিক ${count}টি MCQ প্রশ্ন বানাও। প্রতিটিতে ঠিক ৪টি অপশন, ঠিক একটি সঠিক, বাকি তিনটি বিশ্বাসযোগ্য ভুল। প্রশ্ন ছোট ও পরিষ্কার হবে, যেন দ্রুত উত্তর দেওয়া যায়।\nফরম্যাট: {"items":[{"q":"...","options":["...","...","...","..."],"correct":0}]} ("correct" হলো সঠিক অপশনের ইনডেক্স, ০ থেকে ৩)`,
-      hangman: `ঠিক ${count}টি গুরুত্বপূর্ণ ইংরেজি পরিভাষা/শব্দ বেছে নাও (শুধু A-Z অক্ষর, ৩ থেকে ১৫ অক্ষর, ফাঁকা বা চিহ্ন ছাড়া একটিমাত্র শব্দ) এবং প্রতিটির জন্য বাংলায় ছোট হিন্ট দাও (হিন্টে শব্দটি নিজে লিখবে না)।\nফরম্যাট: {"items":[{"word":"ALGORITHM","hint":"..."}]}`
+      flash: `ঠিক ${count}টি ফ্ল্যাশকার্ড বানাও: "a" = সামনের পাশ (শব্দ/ধারণা/প্রশ্ন, ছোট), "b" = পেছনের পাশ (সংক্ষিপ্ত উত্তর বা ব্যাখ্যা, ১২০ অক্ষরের মধ্যে)। প্রতিটি "a" আলাদা হবে।\nফরম্যাট: {"items":[{"a":"...","b":"..."}]}`,
+      speed: `ঠিক ${count}টি MCQ প্রশ্ন বানাও। ${MCQ} প্রশ্ন ছোট ও পরিষ্কার হবে, যেন দ্রুত উত্তর দেওয়া যায়।\nফরম্যাট: {"items":[{"q":"...","options":["...","...","...","..."],"correct":0}]} ("correct" হলো সঠিক অপশনের ইনডেক্স, ০ থেকে ৩)`,
+      ladder: `ঠিক ${count}টি MCQ প্রশ্ন বানাও, সহজ থেকে ক্রমে কঠিন (প্রথমটি সবচেয়ে সহজ, শেষটি সবচেয়ে কঠিন)। ${MCQ}\nফরম্যাট: {"items":[{"q":"...","options":["...","...","...","..."],"correct":0}]} ("correct" হলো সঠিক অপশনের ইনডেক্স, ০ থেকে ৩)`,
+      fill: `ঠিক ${count}টি শূন্যস্থান পূরণের প্রশ্ন বানাও। "q" বাক্যের মধ্যে ঠিক একটি জায়গায় চারটি আন্ডারস্কোর "____" রাখো (সেখানে সঠিক শব্দ বসবে)। ${MCQ}\nফরম্যাট: {"items":[{"q":"কম্পিউটারের মস্তিষ্ক হলো ____","options":["...","...","...","..."],"correct":0}]}`,
+      hangman: `ঠিক ${count}টি গুরুত্বপূর্ণ ইংরেজি পরিভাষা/শব্দ বেছে নাও (শুধু A-Z অক্ষর, ৩ থেকে ১৫ অক্ষর, ফাঁকা বা চিহ্ন ছাড়া একটিমাত্র শব্দ) এবং প্রতিটির জন্য বাংলায় ছোট হিন্ট দাও (হিন্টে শব্দটি নিজে লিখবে না)।\nফরম্যাট: {"items":[{"word":"ALGORITHM","hint":"..."}]}`,
+      scramble: `ঠিক ${count}টি গুরুত্বপূর্ণ ইংরেজি পরিভাষা/শব্দ বেছে নাও (শুধু A-Z অক্ষর, ৪ থেকে ১০ অক্ষর, একটিমাত্র শব্দ) এবং প্রতিটির জন্য বাংলায় ছোট হিন্ট দাও (হিন্টে শব্দটি নিজে লিখবে না)। শব্দের অক্ষর এলোমেলো করে শিক্ষার্থী সাজাবে।\nফরম্যাট: {"items":[{"word":"ALGORITHM","hint":"..."}]}`,
+      wsearch: `ঠিক ${count}টি গুরুত্বপূর্ণ ইংরেজি পরিভাষা/শব্দ বেছে নাও (শুধু A-Z অক্ষর, ৪ থেকে ১০ অক্ষর, একটিমাত্র শব্দ) এবং প্রতিটির জন্য বাংলায় ছোট হিন্ট দাও (হিন্টে শব্দটি নিজে লিখবে না)। শব্দগুলো গ্রিডে লুকানো থাকবে।\nফরম্যাট: {"items":[{"word":"ALGORITHM","hint":"..."}]}`,
+      tf: `ঠিক ${count}টি বাক্য বানাও যেগুলো ঠিক অথবা ভুল। প্রায় অর্ধেক ঠিক, অর্ধেক ভুল হবে। ভুল বাক্যগুলো বিশ্বাসযোগ্য কিন্তু সুনির্দিষ্টভাবে ভুল হবে। "ok" = বাক্যটি ঠিক হলে true, ভুল হলে false। "why" = এক লাইনের ব্যাখ্যা।\nফরম্যাট: {"items":[{"s":"...","ok":true,"why":"..."}]}`,
+      order: `ঠিক ${count}টি ক্রম সাজানোর প্রশ্ন বানাও। প্রতিটিতে "q" = কোন প্রক্রিয়া/ঘটনার ধাপ (শিরোনাম), "steps" = সঠিক ক্রমে ৩ থেকে ৬টি ছোট ধাপ (প্রতিটি ১০০ অক্ষরের মধ্যে)।\nফরম্যাট: {"items":[{"q":"...","steps":["ধাপ ১","ধাপ ২","ধাপ ৩"]}]}`,
+      sort: `ঠিক ${count}টি আইটেম বানাও যেগুলো ২ থেকে ৩টি বিভাগে ভাগ করা যায়। "t" = আইটেম (ছোট), "cat" = বিভাগের নাম (সংক্ষিপ্ত)। মোট ২–৩টি আলাদা বিভাগ থাকবে এবং প্রতিটি বিভাগে অন্তত ২টি আইটেম থাকবে।\nফরম্যাট: {"items":[{"t":"Keyboard","cat":"Input"}]}`,
+      typing: `ঠিক ${count}টি প্রশ্ন বানাও যার উত্তর একটিমাত্র ছোট শব্দ/পরিভাষা/সংখ্যা। "answers" = গ্রহণযোগ্য উত্তরের তালিকা (বানান বা ভাষার বিকল্পসহ, সর্বোচ্চ ৩টি), "hint" = ছোট হিন্ট।\nফরম্যাট: {"items":[{"q":"...","answers":["..."],"hint":"..."}]}`
     }[type];
     const prompt = `তুমি বাংলাদেশের HSC স্তরের একজন অভিজ্ঞ শিক্ষক এবং শিক্ষামূলক গেম ডিজাইনার। নিচের উপকরণ (ভিডিও / পিডিএফ / নোট / কোর্সের রূপরেখা) থেকে শিক্ষার্থীদের জন্য একটি গেম সেট বানাও।
 কোর্স: ${str(course.title, 200)}
@@ -992,7 +1056,7 @@ ${spec}
 - আইটেমগুলো আলাদা আলাদা বিষয়ের ওপর হবে, পুনরাবৃত্তি নয়।
 শুধু JSON ফেরত দাও।${notes ? "\n\nশিক্ষকের নোট / ট্রান্সক্রিপ্ট:\n" + notes : ""}`;
     const g = await geminiGenerate({ yt, media, prompt });
-    if (!g.text) return json(res, aiStatus(g.err), { error: g.err || "ai_failed" });
+    if (!g.text) return json(res, aiStatus(g.err), { error: g.err || "ai_failed", detail: g.detail || "" });
     const items = parseAiGameItems(type, g.text, count);
     if (items.length < lo) return json(res, 502, { error: "ai_bad_output" });
     return json(res, 200, { ok: true, type, items, used: { video: g.withVideo && !!yt, pdf: media.length > 0, notes: !!notes }, label, model: g.model });
@@ -1040,7 +1104,7 @@ ${spec}
 - "explanation" এ এক লাইনে সংক্ষিপ্ত ব্যাখ্যা দাও।
 শুধু JSON ফেরত দাও, এই ফরম্যাটে: {"questions":[{"q":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}]}${notes ? "\n\nশিক্ষকের নোট / ট্রান্সক্রিপ্ট:\n" + notes : ""}`;
     const g = await geminiGenerate({ yt, media: pdfParts, prompt });
-    if (!g.text) return json(res, aiStatus(g.err), { error: g.err || "ai_failed" });
+    if (!g.text) return json(res, aiStatus(g.err), { error: g.err || "ai_failed", detail: g.detail || "" });
     const questions = parseAiQuestions(g.text, count);
     if (questions.length < 3) return json(res, 502, { error: "ai_bad_output" });
     return json(res, 200, { ok: true, questions, used: { video: g.withVideo && !!yt, pdf: pdfParts.length > 0, notes: !!notes }, model: g.model });
