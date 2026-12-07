@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light" data-color="glass">
+<html lang="bn" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -682,11 +682,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 }
 html[data-color="glass"] body{
   background:
-    radial-gradient(46% 40% at 10% 6%,rgba(255,166,214,.55),transparent 68%),
-    radial-gradient(44% 40% at 92% 10%,rgba(122,204,255,.55),transparent 68%),
-    radial-gradient(50% 46% at 86% 92%,rgba(184,160,255,.5),transparent 68%),
-    radial-gradient(44% 42% at 8% 88%,rgba(255,224,150,.45),transparent 68%),
-    linear-gradient(160deg,#eef2ff,#fbe9f4 50%,#e6f6ff);
+    radial-gradient(48% 42% at 10% 6%,rgba(255,138,205,.95),transparent 65%),
+    radial-gradient(46% 42% at 92% 10%,rgba(94,196,255,.95),transparent 65%),
+    radial-gradient(52% 48% at 86% 92%,rgba(176,140,255,.95),transparent 65%),
+    radial-gradient(46% 44% at 8% 88%,rgba(255,214,120,.95),transparent 65%),
+    linear-gradient(160deg,#c7d2fe,#fbcfe8 50%,#bae6fd);
   background-attachment:fixed;background-repeat:no-repeat;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,"Noto Sans Bengali",sans-serif}
 html[data-theme="dark"][data-color="glass"] body{
@@ -1086,23 +1086,21 @@ html[data-color="glass"] .water-fx::before{content:"";position:absolute;inset:-1
   --gsoft:rgba(140,210,255,.12); --gsh:rgba(0,10,25,.6); --gact:rgba(190,235,255,.28); --gactc:#fff;
 }
 html[data-color="glass"] body{background:
-  radial-gradient(55% 40% at 12% 6%,rgba(255,255,255,.9),transparent 62%),
-  radial-gradient(48% 42% at 90% 12%,rgba(165,243,252,.7),transparent 66%),
-  radial-gradient(56% 50% at 78% 88%,rgba(186,230,253,.75),transparent 66%),
-  radial-gradient(50% 46% at 8% 84%,rgba(199,210,254,.8),transparent 66%),
-  linear-gradient(172deg,#eaf6ff 0%,#e4f1ff 38%,#eaf7ff 70%,#f2f8ff 100%);
+  radial-gradient(55% 40% at 12% 6%,rgba(255,255,255,.85),transparent 62%),
+  radial-gradient(48% 42% at 90% 12%,rgba(103,232,249,.95),transparent 66%),
+  radial-gradient(56% 50% at 78% 88%,rgba(45,212,191,.85),transparent 66%),
+  radial-gradient(50% 46% at 8% 84%,rgba(96,165,250,.95),transparent 66%),
+  linear-gradient(172deg,#7dd3fc 0%,#38bdf8 38%,#22d3ee 70%,#a5f3fc 100%);
   background-attachment:fixed;background-repeat:no-repeat}
 html[data-theme="dark"][data-color="glass"] body{background:
-  radial-gradient(50% 38% at 14% 6%,rgba(56,189,248,.22),transparent 64%),
-  radial-gradient(46% 40% at 90% 14%,rgba(20,184,166,.26),transparent 66%),
-  radial-gradient(54% 48% at 76% 90%,rgba(14,116,144,.42),transparent 66%),
-  radial-gradient(48% 44% at 6% 86%,rgba(30,64,175,.4),transparent 66%),
-  linear-gradient(172deg,#04101f 0%,#062033 45%,#07293a 75%,#04192a 100%);
+  radial-gradient(50% 38% at 14% 6%,rgba(56,189,248,.35),transparent 64%),
+  radial-gradient(46% 40% at 90% 14%,rgba(20,184,166,.45),transparent 66%),
+  radial-gradient(54% 48% at 76% 90%,rgba(14,116,144,.7),transparent 66%),
+  radial-gradient(48% 44% at 6% 86%,rgba(30,64,175,.65),transparent 66%),
+  linear-gradient(172deg,#031525 0%,#052e4b 45%,#06384d 75%,#04243a 100%);
   background-attachment:fixed;background-repeat:no-repeat}
 html[data-theme="dark"][data-color="glass"] .water-fx .wv{opacity:.4}
-html[data-theme="dark"][data-color="glass"] .water-fx::before{opacity:.22}
 html[data-color="glass"] .bg-blobs i{opacity:.28}
-html[data-theme="dark"][data-color="glass"] .bg-blobs i{opacity:.16}
 html[data-color="glass"] :is(.card,.modal,.toast){
   background:linear-gradient(115deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.14) 16%,rgba(255,255,255,0) 38%),linear-gradient(135deg,color-mix(in srgb,var(--cs,transparent) 40%,var(--gf1)),var(--gf2))!important;
   border:1px solid var(--gb)!important;
@@ -1119,281 +1117,6 @@ html[data-color="glass"] :is(.cm-ch,.cm-cl,.stu-chapter,.stu-class,.item,.notice
 html[data-color="glass"] .rbt-menu{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.28))!important;backdrop-filter:blur(18px) saturate(220%);-webkit-backdrop-filter:blur(18px) saturate(220%)}
 html[data-theme="dark"][data-color="glass"] .rbt-menu{background:linear-gradient(135deg,rgba(8,40,66,.82),rgba(6,50,72,.7))!important}
 html[data-color="glass"] :is(.sc-slot,.or-step,.ws-c,.ws-w,.ty-in,.rbm-note,.fc-back){background:var(--gsoft)}
-
-/* ===================== ROUND 11: LIQUID GLASS (iOS 26) + UI polish ===================== */
-:root{--r-xl:28px;--r-lg:20px;--r-sm:14px;--ease:cubic-bezier(.22,1,.36,1)}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{font-family:"Inter","SF Pro Display",system-ui,-apple-system,"Noto Sans Bengali",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-::selection{background:color-mix(in srgb,var(--primary) 32%,transparent)}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--primary) 38%,transparent);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--primary) 60%,transparent);background-clip:padding-box}
-::-webkit-scrollbar-track{background:transparent}
-.card{transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)}
-.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(2,40,70,.45)}
-button{border-radius:12px;letter-spacing:.01em}
-.modal{overscroll-behavior:contain}
-/* ---- liquid glass: soft blurred room behind the app ---- */
-html[data-color="glass"] .water-fx::after{content:"";position:absolute;inset:-20%;pointer-events:none;
-  background:radial-gradient(38% 32% at 18% 20%,rgba(186,230,253,.5),transparent 70%),radial-gradient(34% 30% at 84% 16%,rgba(204,251,241,.45),transparent 72%),radial-gradient(42% 38% at 74% 88%,rgba(191,219,254,.5),transparent 70%),radial-gradient(30% 28% at 20% 80%,rgba(233,213,255,.4),transparent 72%);
-  filter:blur(70px);opacity:.5}
-html[data-color="glass"] :is(.card,.modal,.toast){
-  border-radius:var(--r-xl)!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.74) 0%,rgba(255,255,255,.36) 24%,rgba(255,255,255,.16) 54%,rgba(255,255,255,.38) 100%),rgba(255,255,255,.24)!important;
-  border:1px solid rgba(255,255,255,.6)!important;
-  box-shadow:0 26px 60px -30px rgba(30,60,110,.42),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 36px rgba(255,255,255,.16)!important;
-  backdrop-filter:blur(24px) saturate(165%) brightness(1.03);-webkit-backdrop-filter:blur(24px) saturate(165%) brightness(1.03)}
-html[data-theme="dark"][data-color="glass"] :is(.card,.modal,.toast){
-  background:linear-gradient(135deg,rgba(190,235,255,.16) 0%,rgba(190,235,255,.04) 26%,rgba(190,235,255,.02) 60%,rgba(190,235,255,.07) 100%),linear-gradient(135deg,rgba(7,28,48,.8),rgba(4,20,36,.72))!important;
-  border-color:rgba(170,225,255,.32)!important;
-  box-shadow:0 26px 60px -26px rgba(0,8,20,.7),inset 0 1px 0 rgba(210,240,255,.32),inset 0 0 36px rgba(120,200,255,.08)!important}
-html[data-color="glass"] .card:hover{box-shadow:0 32px 70px -30px rgba(3,45,80,.72),inset 0 1px 0 rgba(255,255,255,.95)!important}
-/* dark glass: panels and footer text stay readable */
-html[data-theme="dark"][data-color="glass"] :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]){background:rgba(120,200,255,.08)!important;border-color:rgba(150,210,255,.22)!important}
-html[data-theme="dark"][data-color="glass"] .footer{color:#9fc3d8!important}
-/* admin stat cards: dark ink on glass instead of the old white-on-gradient */
-html[data-color="glass"] #adminArea>.grid>.card{color:var(--ink)!important}
-html[data-color="glass"] #adminArea>.grid>.card .muted{color:var(--muted)!important}
-html[data-color="glass"] #adminArea>.grid>.card .stat{color:color-mix(in srgb,var(--primary) 70%,var(--ink))!important}
-html[data-color="glass"] header{max-width:1200px;margin:12px auto 0;padding:12px 18px;border-radius:22px!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.16))!important;
-  border:1px solid rgba(255,255,255,.66)!important;
-  box-shadow:0 18px 40px -24px rgba(3,45,80,.6),inset 0 1px 0 rgba(255,255,255,.95)!important;
-  backdrop-filter:blur(24px) saturate(190%)!important;-webkit-backdrop-filter:blur(24px) saturate(190%)!important;color:var(--ink)!important}
-html[data-theme="dark"][data-color="glass"] header{background:linear-gradient(135deg,rgba(190,235,255,.22),rgba(190,235,255,.06))!important;border-color:rgba(170,225,255,.3)!important}
-html[data-color="glass"] :is(.hero,.stu-banner){
-  border-radius:var(--r-xl)!important;border:1px solid rgba(255,255,255,.55)!important;
-  background:
-    linear-gradient(125deg,rgba(255,255,255,.32) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,.2) 100%),
-    linear-gradient(125deg,rgba(14,116,233,.9),rgba(45,170,238,.84) 46%,rgba(126,90,230,.82))!important;
-  box-shadow:0 30px 60px -30px rgba(20,60,140,.5),inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 40px rgba(255,255,255,.12)!important;
-  backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%)}
-html[data-color="glass"] :is(.tabs,#studentTabs){border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 10px 24px -18px rgba(3,45,80,.6)!important}
-html[data-color="glass"] button:not(.vp-btn):not(.pw-eye){border-radius:999px!important}
-html[data-color="glass"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){
-  border-radius:16px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.72)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 3px rgba(3,45,80,.06)!important}
-html[data-theme="dark"][data-color="glass"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){background:rgba(150,220,255,.14)!important;border-color:rgba(170,225,255,.3)!important}
-html[data-color="glass"] .cchip,html[data-color="glass"] .pill{border-radius:999px!important}
-/* file inputs: match the glass controls instead of the raw browser widget */
-html[data-color="glass"] input[type="file"]{padding:8px 10px!important;border-radius:16px!important;background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.75)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;max-width:100%}
-html[data-color="glass"] input[type="file"]::file-selector-button{appearance:none;-webkit-appearance:none;border:0;margin-right:10px;padding:8px 14px;border-radius:11px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px -4px rgba(10,132,255,.6)}
-/* ---- robot menu: clean glass sheet ---- */
-.rbm-head{gap:6px!important;min-height:34px}
-.rbm-head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
-.rbm-sec{font-size:.68rem;font-weight:800;letter-spacing:.02em;color:var(--muted);text-transform:none;margin:12px 2px 0}
-html[data-color="glass"] #rbtMenu :is(.rbm-b,.rbm-item,.rbm-back,.rbm-x){
-  background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.7))!important;
-  border:1px solid rgba(255,255,255,.95)!important;color:var(--ink)!important;
-  box-shadow:0 8px 18px -12px rgba(20,40,80,.5),inset 0 1px 0 rgba(255,255,255,1)!important}
-html[data-color="glass"] #rbtMenu :is(.rbm-b,.rbm-item):hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 22px -14px rgba(20,40,80,.6),inset 0 1px 0 #fff!important}
-html[data-color="glass"] #rbtMenu .rbm-item.now{border-color:#ef4444!important;background:linear-gradient(160deg,rgba(255,240,240,.95),rgba(255,225,225,.85))!important}
-.rbm-b{padding:11px 4px!important;border-radius:18px!important;font-size:.78rem;line-height:1.5;font-weight:700;min-height:68px;align-content:center;overflow:visible!important}
-.rbm-b:disabled{opacity:.45}
-.rbm-b .rbm-i{font-size:1.35rem;line-height:1.1}
-.rbm-item{border-radius:16px!important}
-html[data-color="glass"] .rbt-menu{border-radius:26px!important;border:1px solid rgba(255,255,255,.9)!important;background:linear-gradient(150deg,rgba(255,255,255,.9),rgba(255,255,255,.72))!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;box-shadow:0 30px 70px -24px rgba(10,30,70,.55),inset 0 1px 0 rgba(255,255,255,.95)!important}
-html[data-theme="dark"][data-color="glass"] .rbt-menu{background:linear-gradient(150deg,rgba(10,26,44,.9),rgba(8,34,52,.82))!important;border-color:rgba(150,210,255,.35)!important}
-/* dark glass: robot menu pills go dark so the light ink stays readable */
-html[data-theme="dark"][data-color="glass"] #rbtMenu :is(.rbm-b,.rbm-item,.rbm-back,.rbm-x){
-  background:linear-gradient(160deg,rgba(150,215,255,.2),rgba(150,215,255,.1))!important;
-  border-color:rgba(170,225,255,.3)!important;color:#eaf8ff!important;
-  box-shadow:0 8px 18px -12px rgba(0,8,20,.8),inset 0 1px 0 rgba(210,240,255,.28)!important}
-html[data-theme="dark"][data-color="glass"] #rbtMenu .rbm-item.now{border-color:#f87171!important;background:linear-gradient(160deg,rgba(248,113,113,.26),rgba(248,113,113,.14))!important}
-@media(max-width:640px){
-  .rbm-grid{grid-template-columns:repeat(3,1fr);gap:7px}
-  .rbm-b{font-size:.72rem;padding:9px 3px!important}
-  .rbt-menu{position:fixed!important;left:10px!important;right:10px!important;width:auto!important;top:auto!important;bottom:10px!important;max-height:72vh!important;border-radius:26px!important;z-index:170}
-  /* মোবাইলে রোবট ছোট থাকবে, যাতে কার্ড ঢাকা না পড়ে */
-  .rbt{width:70px;right:8px;bottom:88px}
-  .rbt-body{width:62px;height:74px}
-  .rbt-bub{max-width:150px;font-size:.74rem;padding:7px 10px;bottom:80px;right:2px}
-  .rbt-x{width:20px;height:20px;font-size:.62rem;top:-4px;right:-2px}
-  .rbt.min .rbt-x{width:40px;height:40px;font-size:1.2rem}
-}
-/* robot stays out of the way of the player controls and modals */
-body:has(#vp) #rbt{transform:scale(.86);transform-origin:100% 100%}
-body:has(#modalBackdrop:not(.hidden)) #rbt{display:none!important}
-/* ---- material lock ---- */
-.mat-item.is-locked{opacity:.82;cursor:not-allowed;border-style:dashed;filter:grayscale(.25)}
-.mat-item.is-locked .mat-go{color:var(--muted)}
-.mat-lock-ic{background:linear-gradient(135deg,#94a3b8,#64748b)}
-.mat-locked-row{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
-/* ---- AI source picker (YouTube / PDF / embed) ---- */
-.ai-src-list{display:grid;gap:8px;max-height:250px;overflow:auto;padding:2px}
-.ai-src-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
-.ai-src-item:hover{transform:translateY(-1px)}
-.ai-src-item.on{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
-.ai-src-item input{margin-top:3px;width:18px;height:18px;accent-color:var(--primary);flex:none}
-.ai-src-body{display:grid;gap:2px;min-width:0;flex:1}
-.ai-src-body small{font-size:.72rem;color:var(--muted);word-break:break-all}
-.ai-src-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
-.ai-src-links a,.ai-src-links button{font-size:.72rem!important;padding:3px 10px!important;border-radius:99px!important;background:rgba(255,255,255,.42)!important;border:1px solid var(--line)!important;color:var(--ink)!important;text-decoration:none;font-weight:700}
-.ai-src-links a:hover,.ai-src-links button:hover{filter:none!important;border-color:var(--primary)!important}
-
-/* ============================================================
-   LIQUID GLASS 2.0 — Apple reference: blurred scene behind,
-   monochrome frost on top, hairline edges, one soft blue accent
-   ============================================================ */
-:root[data-color="glass"]{
-  --bg:#5d7b8c; --card:rgba(255,255,255,.12); --ink:#f8fcff; --muted:rgba(238,247,255,.72);
-  --primary:#d9edff; --primary2:#bcdcf3; --primary-hover:#ffffff; --line:rgba(255,255,255,.22);
-  --green:#c6f7d8; --green-bg:rgba(190,255,215,.18); --red:#ffd4d0; --red-bg:rgba(255,140,135,.2);
-  --amber:#ffe6bd; --amber-bg:rgba(255,205,130,.2);
-  --shadow:0 26px 60px -34px rgba(4,20,34,.8);
-  --gf1:rgba(255,255,255,.16); --gf2:rgba(255,255,255,.05);
-  --gb:rgba(255,255,255,.28); --gh:rgba(255,255,255,.55);
-  --gsoft:rgba(255,255,255,.07); --gsh:rgba(4,20,34,.4); --gact:rgba(255,255,255,.22); --gactc:#fff;
-}
-[data-theme="dark"][data-color="glass"]{
-  --bg:#0c1824; --ink:#f4f9ff; --muted:rgba(226,240,255,.66); --line:rgba(255,255,255,.16);
-  --gf1:rgba(255,255,255,.12); --gf2:rgba(255,255,255,.04);
-  --gb:rgba(255,255,255,.16); --gh:rgba(255,255,255,.3);
-  --gsoft:rgba(255,255,255,.05); --gsh:rgba(0,6,14,.6); --gact:rgba(255,255,255,.16);
-}
-/* blurred room, not a rainbow: window light left, cool sky right, shadow below */
-html[data-color="glass"] body{
-  color:var(--ink);
-  background:
-    radial-gradient(58% 46% at 6% 0%,rgba(255,255,255,.55),transparent 60%),
-    radial-gradient(44% 38% at 78% 6%,rgba(178,220,244,.42),transparent 64%),
-    radial-gradient(46% 44% at 96% 74%,rgba(132,178,150,.26),transparent 66%),
-    radial-gradient(70% 60% at 8% 96%,rgba(12,38,64,.62),transparent 72%),
-    linear-gradient(168deg,#94aab8 0%,#7b93a3 30%,#61798a 58%,#476072 100%);
-  background-attachment:fixed;background-repeat:no-repeat}
-[data-theme="dark"][data-color="glass"] body{
-  background:
-    radial-gradient(55% 44% at 8% 2%,rgba(120,180,220,.2),transparent 62%),
-    radial-gradient(42% 36% at 84% 8%,rgba(60,120,160,.24),transparent 66%),
-    radial-gradient(48% 44% at 92% 82%,rgba(30,90,80,.3),transparent 68%),
-    linear-gradient(168deg,#0d1c29 0%,#0a1620 42%,#08121b 70%,#050d14 100%);
-  background-attachment:fixed;background-repeat:no-repeat}
-html[data-color="glass"] :is(.bg-blobs,.water-fx){display:none!important}
-
-/* one frost recipe for every surface */
-html[data-color="glass"] header,
-html[data-color="glass"] :is(.card,.modal,.toast){
-  background:linear-gradient(150deg,var(--gf1),var(--gf2))!important;
-  border:1px solid var(--gb)!important;
-  box-shadow:0 24px 60px -36px var(--gsh),inset 0 1px 0 var(--gh)!important;
-  backdrop-filter:blur(30px) saturate(160%)!important;-webkit-backdrop-filter:blur(30px) saturate(160%)!important;
-  color:var(--ink)!important}
-html[data-color="glass"] :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]){
-  background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important;
-  border-radius:32px!important;box-shadow:0 30px 80px -50px rgba(0,10,20,.9)!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-color="glass"] :is(.hero,.stu-banner){
-  background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,.06))!important;
-  border:1px solid rgba(255,255,255,.34)!important;border-radius:32px!important;
-  box-shadow:0 30px 70px -40px rgba(0,10,20,.9),inset 0 1px 0 rgba(255,255,255,.6)!important;
-  backdrop-filter:blur(26px) saturate(150%)!important;-webkit-backdrop-filter:blur(26px) saturate(150%)!important}
-html[data-color="glass"] :is(#adminArea>.grid>.card,#adminView .card .stat){color:var(--ink)!important}
-
-/* segmented tabs */
-html[data-color="glass"] :is(.tabs,#studentTabs){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:6px!important;gap:4px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
-html[data-color="glass"] .tabs button{background:transparent!important;color:rgba(255,255,255,.8)!important;border:1px solid transparent!important;border-radius:999px!important;box-shadow:none!important}
-html[data-color="glass"] .tabs button.active{background:rgba(255,255,255,.26)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important;box-shadow:0 8px 20px -14px rgba(0,10,20,.9),inset 0 1px 0 rgba(255,255,255,.6)!important}
-
-/* buttons: tinted glass, no solid gradients */
-html[data-color="glass"] button:not(.vp-btn):not(.pw-eye):not(.linklike){
-  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.26)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 26px -22px rgba(0,8,16,.9)!important;
-  backdrop-filter:blur(12px) saturate(140%)!important;-webkit-backdrop-filter:blur(12px) saturate(140%)!important}
-html[data-color="glass"] button:not(.vp-btn):hover:not(:disabled){background:rgba(255,255,255,.22)!important}
-html[data-color="glass"] button:disabled{opacity:.5!important}
-html[data-color="glass"] :is(button.secondary,button.ghost):not(.vp-btn):not(.pw-eye):not(.linklike){background:rgba(8,22,34,.26)!important;color:#fff!important;border-color:rgba(255,255,255,.22)!important}
-html[data-color="glass"] :is(button.secondary,button.ghost):hover:not(:disabled){background:rgba(8,22,34,.38)!important}
-/* primary CTA: same glass, lit edge — the old cyan-to-blue gradient is gone */
-html[data-color="glass"] button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not([disabled]){
-  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.13))!important;
-  color:#fff!important;border:1px solid rgba(255,255,255,.5)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 16px 34px -22px rgba(4,20,34,.95)!important;
-  backdrop-filter:blur(14px) saturate(150%)!important;-webkit-backdrop-filter:blur(14px) saturate(150%)!important}
-/* no rainbow conic rings on cards */
-html[data-color="glass"] :is(.cv-card,.ce-card,.cm-card)::before,
-html[data-color="glass"] :is(.cv-card,.ce-card,.cm-card)::after{display:none!important}
-/* headings keep one colour; accent headings were purple on glass */
-html[data-color="glass"] :is(#adminView,#studentView) h3{color:#fff!important}
-html[data-color="glass"] button[disabled]{background:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.5)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:none!important}
-/* file pickers: glass, not the raw browser widget */
-html[data-color="glass"] input[type="file"]{
-  background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;
-  border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
-html[data-color="glass"] input[type="file"]::file-selector-button{
-  appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.3);margin-right:10px;
-  padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-family:inherit;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer}
-
-/* fields */
-html[data-color="glass"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){
-  background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;
-  border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.32)!important}
-html[data-color="glass"] ::placeholder{color:rgba(255,255,255,.55)!important}
-html[data-color="glass"] :is(input,select,textarea):focus{border-color:rgba(255,255,255,.55)!important;box-shadow:0 0 0 4px rgba(255,255,255,.14)!important;outline:none}
-html[data-color="glass"] select option{background:#1d2e3b;color:#fff}
-
-/* chips and badges go monochrome; success stays a pale mint */
-html[data-color="glass"] .cchip{background:rgba(255,255,255,.12)!important;color:#f4faff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important}
-html[data-color="glass"] :is(.cchip.ok,.pill.approved,.pill.unlocked,.cpn-ok,.tf-t,.fl-blank.okk,.auth-msg.ok){color:#c8f9dc!important;background:rgba(120,240,170,.16)!important;border-color:rgba(140,245,190,.32)!important}
-html[data-color="glass"] .or-done::before{color:#bff5d1!important}
-html[data-color="glass"] :is(.auth-msg.err,.cpn-err){color:#ffc9c4!important}
-
-/* course cards lose their rainbow accent stripes */
-html[data-color="glass"] :is(.cm-card,.cv-card,.ce-card){
-  border-color:rgba(255,255,255,.22)!important;border-top-color:rgba(255,255,255,.22)!important}
-/* avatar: a frosted orb, not a spinning rainbow */
-html[data-color="glass"] .stu-avatar::before{
-  background:conic-gradient(rgba(255,255,255,.75),rgba(255,255,255,.15),rgba(180,220,245,.6),rgba(255,255,255,.75))!important;
-  animation:none!important;inset:-3px!important;opacity:.9}
-html[data-color="glass"] .stu-avatar span{
-  background:rgba(255,255,255,.16)!important;color:#fff!important;
-  border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  text-shadow:0 1px 10px rgba(0,10,20,.4)}
-
-/* robot sheet */
-html[data-color="glass"] .rbt-menu{
-  background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.08))!important;
-  border-color:rgba(255,255,255,.3)!important;
-  box-shadow:0 40px 90px -40px rgba(0,8,16,.9),inset 0 1px 0 rgba(255,255,255,.5)!important;
-  backdrop-filter:blur(30px) saturate(160%)!important;-webkit-backdrop-filter:blur(30px) saturate(160%)!important}
-html[data-color="glass"] #rbtMenu :is(.rbm-b,.rbm-item,.rbm-back,.rbm-x){
-  background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
-html[data-color="glass"] #rbtMenu .rbm-item.now{background:rgba(255,140,130,.22)!important;border-color:rgba(255,150,140,.5)!important}
-
-html[data-color="glass"] .footer{color:rgba(255,255,255,.66)!important}
-html[data-color="glass"] a{color:#dbeeff}
-/* plain white headings — the old rainbow shimmer breaks the glass look */
-html[data-color="glass"] :is(.hero h1,.ai-card h3){
-  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
-  -webkit-text-fill-color:currentColor!important;color:#fff!important;animation:none!important;
-  text-shadow:0 2px 18px rgba(6,22,36,.35)}
-/* deeper scene + soft scrim so white type keeps its contrast */
-html[data-color="glass"] body{
-  background:
-    radial-gradient(46% 38% at 6% 2%,rgba(255,255,255,.78),transparent 60%),
-    radial-gradient(32% 28% at 64% -4%,rgba(196,224,242,.6),transparent 68%),
-    radial-gradient(58% 52% at 102% 38%,rgba(16,54,74,.6),transparent 70%),
-    radial-gradient(54% 46% at 80% 104%,rgba(96,146,116,.36),transparent 72%),
-    linear-gradient(162deg,rgba(6,22,36,.3),rgba(4,14,24,.58) 62%,rgba(2,9,16,.66)),
-    linear-gradient(162deg,#93aab8 0%,#68808f 30%,#43596a 64%,#25394a 100%);
-  background-attachment:fixed;background-repeat:no-repeat}
-[data-theme="dark"][data-color="glass"] body{
-  background:
-    radial-gradient(44% 36% at 8% 0%,rgba(140,196,230,.24),transparent 60%),
-    radial-gradient(36% 30% at 76% 4%,rgba(60,120,160,.22),transparent 64%),
-    radial-gradient(58% 52% at 100% 50%,rgba(10,40,56,.6),transparent 70%),
-    linear-gradient(162deg,rgba(3,10,18,.4),rgba(2,8,14,.62) 62%,rgba(1,5,9,.72)),
-    linear-gradient(162deg,#162934 0%,#0d1c28 40%,#071119 76%,#03080d 100%);
-  background-attachment:fixed;background-repeat:no-repeat}
-/* photographic grain: what actually sells a blurred scene */
-html[data-color="glass"] body::before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-html[data-color="glass"] .toast{
-  background:rgba(14,28,40,.72)!important;border-color:rgba(255,255,255,.22)!important;color:#fff!important;
-  backdrop-filter:blur(22px) saturate(150%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;
-  box-shadow:0 22px 50px -26px rgba(0,8,16,.9),inset 0 1px 0 rgba(255,255,255,.3)!important}
 </style>
 </head>
 <body>
@@ -1786,7 +1509,7 @@ const THEME_LIST = [
   { id: "rose", label: "গোলাপি", c1: "#e11d48", c2: "#db2777" },
   { id: "sunset", label: "সূর্যাস্ত", c1: "#ea580c", c2: "#dc2626" },
   { id: "slate", label: "স্লেট (গাঢ় ধূসর)", c1: "#475569", c2: "#334155" },
-  { id: "glass", label: "🫧 লিকুইড গ্লাস (iOS স্টাইল)", c1: "#7dd3fc", c2: "#0a84ff" },
+  { id: "glass", label: "💧 পানি / গ্লাস (iOS স্টাইল)", c1: "#06b6d4", c2: "#0a84ff" },
 ];
 function permChipsHtml(idPrefix, checkedObj) {
   return Object.keys(PERM_LABELS).map(k => `<label class="perm-chip"><input type="checkbox" id="${idPrefix}_${k}" ${checkedObj && checkedObj[k] ? "checked" : ""}> ${PERM_LABELS[k]}</label>`).join("");
@@ -1935,7 +1658,7 @@ async function api(path, opt = {}) {
 function modalOpen() { return !document.getElementById("modalBackdrop").classList.contains("hidden"); }
 
 function applySiteTheme(theme) {
-  const t = THEME_LIST.some(x => x.id === theme) ? theme : "glass";
+  const t = THEME_LIST.some(x => x.id === theme) ? theme : "violet";
   if (t === "violet") document.documentElement.removeAttribute("data-color");
   else document.documentElement.setAttribute("data-color", t);
 }
@@ -2124,14 +1847,13 @@ window.closeModal = function() {
   saveVideoPosition();
   clearTimeout(vpIdleTimer); clearTimeout(vpClickTimer);
   stopPlayback();
-  if (activeVideoContext) mascotStop();   // শুধু প্লেয়ার বন্ধ হলে রোবট সরাও; অন্য মডালে রোবট থেকে যায়
+  mascotStop();
   activeVideoContext = null; vpDragging = false;
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
   try { screen.orientation?.unlock?.(); } catch {}
   document.getElementById("modalBox").classList.remove("player-theater-active");
   document.getElementById("modalBackdrop").classList.add("hidden");
   document.getElementById("modalBox").innerHTML = "";
-  setTimeout(() => { try { if (currentStudent) mascotStartHome(); } catch {} }, 250);
   try {
     if (currentStudent && !document.getElementById("studentView").classList.contains("hidden")) {
       if (curStudentTab === "myCourses") renderMyEnrolledCourses();
@@ -2256,18 +1978,6 @@ function renderStudent() {
   if (!currentStudent) return;
   document.getElementById("welcome").textContent = "স্বাগতম, " + currentStudent.name;
   window.studentTab('courses', document.querySelector("#studentTabs button"));
-  setTimeout(() => { try { mascotStartHome(); } catch {} }, 300);
-}
-// ড্যাশবোর্ড-এ রোবট বসান (ভিডিও প্লেয়ারের বাইরে, যাতে প্লেয়ার পরিষ্কার থাকে)
-function mascotStartHome() {
-  if (!currentStudent) return;
-  if (mascot && document.body.contains(mascot.el)) return;
-  const bd = document.getElementById("modalBackdrop");
-  if (bd && !bd.classList.contains("hidden")) return;
-  const list = (db.courses || []).filter(c => c.draft !== true);
-  const c = list.find(x => isCourseUnlocked(currentStudent, x)) || list[0];
-  if (!c) { mascotStop(); return; }
-  mascotStart(c, null);
 }
 
 let lastStudentTabShown = null, lastAdminTabShown = null;
@@ -2897,7 +2607,9 @@ function vpShellMarkup(wm) {
       <button class="vp-close" onclick="closeModal()">✕ বন্ধ করুন · ক্লাস তালিকায় ফিরুন</button>
       <button class="secondary sm" id="vpDoneBtn" onclick="toggleCurrentDone()">✅ ক্লাস সম্পন্ন চিহ্নিত করুন</button>
     </div>
+    <div id="vpPdfs"></div>
     <div class="vp-status"><span id="playerStatus">ভিডিও প্রস্তুত</span><span>Space/K = Play·Pause · F = Fullscreen · ←/→ = ৫s · J/L = ১০s · M = Mute</span></div>
+    <div id="vpClassList" class="vp-list"></div>
   </div>`;
 }
 
@@ -2978,10 +2690,13 @@ window.openClassPlayer = function(cid, chid, clid) {
   $('vpTitle').textContent = cl.title;
   $('vpSub').textContent = `${c.title} · ${ch.title}`;
   $('vpTopTitle').textContent = cl.title;
+  $('vpPdfs').innerHTML = cl.pdfs?.length
+    ? `<div class="row" style="gap:8px">${cl.pdfs.map((p, idx) => `<a href="${esc(p)}" target="_blank" rel="noopener" class="pill" style="text-decoration:none;background:var(--primary);color:#fff">📄 PDF নোট ${idx + 1}</a>`).join('')}</div>`
+    : '';
   setPlayerStatus('ভিডিও লোড হচ্ছে…');
   playerOpenCh = ch.id; stuOpen.course = c.id; stuOpen.chapter[c.id] = ch.id;   // ফিরে এলে এই কোর্স ও চ্যাপ্টারই খোলা থাকবে
   updateDoneBtn();
-  mascotStop();   // প্লেয়ারের ভেতরে রোবটের বাড়তি কিছু নয় — মেনু ড্যাশবোর্ড থেকেই
+  mascotStart(c, cl);
   try {
     const mp = myProgress();
     if (currentStudent && !(mp?.last && mp.last.classId === cl.id)) {
@@ -4597,7 +4312,6 @@ window.openMaterialModal = function(cid, mid) {
     <div class="field" id="matUrlBox"><label>লিংক (URL)</label><input id="matUrl" value="${esc(m ? m.url : "")}" placeholder="https://… (Google Drive, ওয়েবসাইট, ই-বুক ইত্যাদি)"></div>
     <div class="field" id="matFileBox"><label>অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ২৫ MB)</label><input type="file" id="matFile" accept="application/pdf" onchange="matPick(this)"><div class="muted small" id="matFileInfo"></div></div>
     <div class="field"><label id="matDescLbl">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</label><textarea id="matDesc" rows="3">${esc(m ? m.desc || "" : "")}</textarea></div>
-    <label class="perm-chip" style="justify-self:start"><input type="checkbox" id="matLocked" ${m && m.locked ? "checked" : ""}> 🔒 লক করুন — শিক্ষার্থীরা দেখবে কিন্তু খুলতে পারবে না</label>
     <div id="matMsg" class="auth-msg"></div>
     <button onclick="saveMaterial('${cid}','${mid || ""}')">✅ সেভ করুন</button>
   </div>`);
@@ -4636,8 +4350,7 @@ window.saveMaterial = function(cid, mid) {
     if (!matFile && !matOk(url)) return authMsg("matMsg", "লিংক http:// বা https:// দিয়ে শুরু হতে হবে।", "err");
   }
   c.materials = c.materials || [];
-  const lockEl = document.getElementById("matLocked");
-  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url, locked: !!(lockEl && lockEl.checked) };
+  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url };
   const i = mid ? c.materials.findIndex(x => x.id === mid) : -1;
   if (i >= 0) c.materials[i] = item; else c.materials.push(item);
   saveDB(); closeModal(); adminOpen.course = c.id; renderAdminCourses();
@@ -4648,35 +4361,26 @@ window.deleteMaterial = function(cid, mid) {
   const m = (c.materials || []).find(x => x.id === mid); if (!m || !confirm("“" + m.title + "” মুছে ফেলবেন?")) return;
   c.materials = c.materials.filter(x => x.id !== mid); saveDB(); renderAdminCourses(); toast("🗑 ম্যাটেরিয়াল মুছে ফেলা হয়েছে", "ok");
 };
-window.toggleMaterialLock = function(cid, mid) {
-  const c = db.courses.find(x => x.id === cid); if (!c) return;
-  const m = (c.materials || []).find(x => x.id === mid); if (!m) return;
-  m.locked = !m.locked; saveDB(); adminOpen.course = c.id; renderAdminCourses();
-  toast(m.locked ? "🔒 ম্যাটেরিয়াল লক করা হয়েছে" : "🔓 ম্যাটেরিয়াল আনলক করা হয়েছে", "ok");
-};
 function adminMatsHtml(c) {
   const list = c.materials || [];
   if (!list.length) return "";
   return `<div class="cm-mats"><b>📎 কোর্সের ম্যাটেরিয়াল (${list.length}টি)</b>${list.map(m => `
-    <div class="cm-mat ${m.locked ? "mat-locked-row" : ""}"><span class="mat-ic">${(MAT_META[m.type] || MAT_META.other)[0]}</span>
-      <span class="mat-t"><b>${esc(m.title)} ${m.locked ? "🔒" : ""}</b><small>${m.type === "note" ? "টেক্সট নোট" : esc(matShort(m.url))}</small></span>
-      <span class="row"><button class="secondary sm" onclick="toggleMaterialLock('${c.id}','${m.id}')" title="${m.locked ? "আনলক করুন" : "লক করুন"}">${m.locked ? "🔒" : "🔓"}</button><button class="secondary sm" onclick="openMaterialModal('${c.id}','${m.id}')">✏️</button><button class="danger sm" onclick="deleteMaterial('${c.id}','${m.id}')">🗑</button></span></div>`).join("")}</div>`;
+    <div class="cm-mat"><span class="mat-ic">${(MAT_META[m.type] || MAT_META.other)[0]}</span>
+      <span class="mat-t"><b>${esc(m.title)}</b><small>${m.type === "note" ? "টেক্সট নোট" : esc(matShort(m.url))}</small></span>
+      <span class="row"><button class="secondary sm" onclick="openMaterialModal('${c.id}','${m.id}')">✏️</button><button class="danger sm" onclick="deleteMaterial('${c.id}','${m.id}')">🗑</button></span></div>`).join("")}</div>`;
 }
 function studentMatsHtml(c) {
-  const list = (c.materials || []).filter(m => m.type === "note" || matOk(m.url) || m.locked);
+  const list = (c.materials || []).filter(m => m.type === "note" || matOk(m.url));
   if (!list.length) return "";
   return `<div class="mat-box"><b>📎 কোর্সের ম্যাটেরিয়াল</b><div class="mat-grid">${list.map(m => {
-    const meta = MAT_META[m.type] || MAT_META.other;
-    if (m.locked) return `<div class="mat-item is-locked" role="button" tabindex="0" onclick="toast('🔒 এই ম্যাটেরিয়াল এখনো খোলা হয়নি। পরে আবার দেখুন।','err')"><span class="mat-ic mat-lock-ic">🔒</span><span class="mat-t"><b>${esc(m.title)}</b><small>লক করা আছে</small></span><span class="mat-go">🔒 লকড</span></div>`;
-    const inner = `<span class="mat-ic">${meta[0]}</span><span class="mat-t"><b>${esc(m.title)}</b>${m.desc && m.type !== "note" ? `<small>${esc(m.desc)}</small>` : `<small>${meta[1]}</small>`}</span><span class="mat-go">${m.type === "note" ? "পড়ুন" : "খুলুন ↗"}</span>`;
+    const meta = MAT_META[m.type] || MAT_META.other, inner = `<span class="mat-ic">${meta[0]}</span><span class="mat-t"><b>${esc(m.title)}</b>${m.desc && m.type !== "note" ? `<small>${esc(m.desc)}</small>` : `<small>${meta[1]}</small>`}</span><span class="mat-go">${m.type === "note" ? "পড়ুন" : "খুলুন ↗"}</span>`;
     return m.type === "note" ? `<div class="mat-item" role="button" tabindex="0" onclick="openNote('${c.id}','${m.id}')">${inner}</div>`
       : `<a class="mat-item" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
   }).join("")}</div></div>`;
 }
 window.openNote = function(cid, mid) {
   const c = db.courses.find(x => x.id === cid), m = c && (c.materials || []).find(x => x.id === mid); if (!m) return;
-  if (m.locked) return toast("🔒 এই নোটটি অ্যাডমিন লক রেখেছেন।", "err");
-  openModal(`<div class="stack" style="min-width:min(560px,92vw)"><div class="fp-head"><h3 style="margin:0">📝 ${esc(m.title)}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div><div class="note-body">${esc(m.desc)}</div></div>`);
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">📝 ${esc(m.title)}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div><div class="note-body">${esc(m.desc)}</div></div>`);
 };
 
 // ================= 🤖 মিনি রোবট =================
@@ -4772,7 +4476,7 @@ function mascotStart(course, cl) {
   body.addEventListener("pointermove", e => {
     if (!drag) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    if (!drag.moved && Math.hypot(dx, dy) < 10) return;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     drag.moved = true; rbMenuClose(); el.classList.add("drag");
     el.style.left = Math.min(Math.max(0, drag.ox + dx), innerWidth - el.offsetWidth) + "px"; el.style.top = Math.min(Math.max(0, drag.oy + dy), innerHeight - el.offsetHeight) + "px"; el.style.right = "auto"; el.style.bottom = "auto";
   });
@@ -4783,10 +4487,7 @@ function mascotStart(course, cl) {
   };
   body.addEventListener("pointerup", end); body.addEventListener("pointercancel", () => { drag = null; el.classList.remove("drag"); });
   body.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rbMenuToggle(); } });
-  xbtn.addEventListener("click", () => {
-    if (rbtMin) { rbtMin = false; lsSet("hsc_rbt_min", ""); el.classList.remove("min"); xbtn.textContent = "✕"; mascotSay("hi", 3000); rbShow("main"); return; }
-    rbtMin = true; lsSet("hsc_rbt_min", "1"); el.classList.add("min"); xbtn.textContent = "🤖"; rbMenuClose(); el.querySelector(".rbt-bub").classList.remove("show");
-  });
+  xbtn.addEventListener("click", () => { rbtMin = !rbtMin; lsSet("hsc_rbt_min", rbtMin ? "1" : ""); el.classList.toggle("min", rbtMin); xbtn.textContent = rbtMin ? "🤖" : "✕"; if (!rbtMin) mascotSay("hi", 3000); else el.querySelector(".rbt-bub").classList.remove("show"); });
   const idle = () => mascot && mascot.timers.push(setTimeout(() => { mascotSay("idle"); idle(); }, 240000 + Math.random() * 180000));
   idle();
   setTimeout(() => mascotSay("hi"), 700); setTimeout(mascotAttachVideo, 1200);
@@ -4802,36 +4503,18 @@ function mascotStart(course, cl) {
 
 // ================= 🤖 রোবটের মেনু · ভয়েস · টাইমার · নোট =================
 RB_MSG.hi.push("আমাকে ট্যাপ করো, ক্লাস PDF নোট সব এক জায়গায় পাবে! 👆");
-const RB_VOICE_TUNE = { "r-robi": [1.02, 1], "r-spark": [1.08, 1.02], "r-minty": [.98, .98], "r-candy": [1.1, 1], "r-cosmo": [.94, .97] };
+const RB_VOICE = { "r-robi": [1.15, 1], "r-spark": [1.35, 1.1], "r-minty": [1, .95], "r-candy": [1.55, 1.05], "r-cosmo": [.8, .95] };
 let rbVoiceOn = true; try { rbVoiceOn = lsGet("hsc_rbt_voice") !== "0"; } catch {}
-let rbVoiceURI = ""; try { rbVoiceURI = lsGet("hsc_rbt_voice_uri") || ""; } catch {}
 let rbVoices = [], rbRec = null, rbView = "main", rbUrls = [], rbNoteT = 0;
-// রোবোটিক ইফেক্ট (অতিরিক্ত চিকন পিচ) বাদ — এখন ফোনের সবচেয়ে প্রাকৃতিক ভয়েস বেছে নেওয়া হয়।
-const RB_VOICE_BAD = /(espeak|festival|flite|pico|compact|robot|zarvox|trinoids|albert|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|whisper|novelty)/i;
-const RB_VOICE_GOOD = /(natural|neural|online|enhanced|premium|google|siri|aria|jenny|samantha|ava|allison|swara|kalpana|heera|madhur)/i;
 function rbLoadVoices() { try { rbVoices = window.speechSynthesis ? speechSynthesis.getVoices() || [] : []; } catch { rbVoices = []; } }
 if (window.speechSynthesis) { rbLoadVoices(); try { speechSynthesis.addEventListener("voiceschanged", rbLoadVoices); } catch {} }
-function rbPickVoice() {
-  const saved = rbVoiceURI ? rbVoices.find(v => v.voiceURI === rbVoiceURI) : null;
-  if (saved) return saved;
-  const clean = rbVoices.filter(v => !RB_VOICE_BAD.test(v.name || ""));
-  const bn = clean.filter(v => /^bn/i.test(v.lang || ""));
-  const bnBest = bn.find(v => RB_VOICE_GOOD.test(v.name)) || bn[0];
-  if (bnBest) return bnBest;
-  const hi = clean.filter(v => /^hi/i.test(v.lang || ""));
-  if (hi.length) return hi.find(v => RB_VOICE_GOOD.test(v.name)) || hi[0];
-  const en = clean.filter(v => /^en/i.test(v.lang || ""));
-  return en.find(v => RB_VOICE_GOOD.test(v.name)) || en[0] || clean[0] || rbVoices[0] || null;
-}
-function rbVoiceLabel() { const v = rbPickVoice(); return v ? v.name.replace(/\s*\(.*?\)\s*/g, " ").trim() : "ফোনের ডিফল্ট ভয়েস"; }
 function rbSpeak(text) {
   if (!rbVoiceOn || !window.speechSynthesis || !mascot) return;
   const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/[<>]/g, "").trim(); if (!clean) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(clean), v = rbPickVoice(), [p, r] = RB_VOICE_TUNE[mascot.rid] || [1, 1];
-    if (v) { u.voice = v; u.lang = v.lang || "bn-BD"; } else u.lang = "bn-BD";
-    u.pitch = Math.min(1.25, Math.max(.85, p)); u.rate = Math.min(1.15, Math.max(.88, r)); u.volume = 1;
+    const u = new SpeechSynthesisUtterance(clean), v = rbVoices.find(x => /^bn/i.test(x.lang)), [p, r] = RB_VOICE[mascot.rid] || [1.2, 1];
+    u.lang = v ? v.lang : "bn-BD"; if (v) u.voice = v; u.pitch = p; u.rate = r;
     const el = mascot.el; u.onstart = () => el.classList.add("talking"); u.onend = u.onerror = () => el.classList.remove("talking");
     speechSynthesis.speak(u);
   } catch {}
@@ -4848,10 +4531,10 @@ function rbFlat() { const c = rbCourse(), out = []; ((c && c.chapters) || []).fo
 function rbPdfs() {
   const c = rbCourse(), cur = rbCur(), out = [];
   ((c && c.chapters) || []).forEach(ch => (ch.classes || []).forEach(cl => (cl.pdfs || []).forEach((u, i) => { if (matOk(u)) out.push({ url: u, title: cl.title + " — PDF " + (i + 1), here: !!cur && cur.id === cl.id }); })));
-  ((c && c.materials) || []).forEach(m => { if (m.type !== "note" && !m.locked && matOk(m.url) && (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(m.url))) out.push({ url: m.url, title: m.title, mat: true }); });
+  ((c && c.materials) || []).forEach(m => { if (m.type !== "note" && matOk(m.url) && (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(m.url))) out.push({ url: m.url, title: m.title, mat: true }); });
   return out.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
 }
-const rbMats = () => ((rbCourse() || {}).materials || []).filter(m => !m.locked && (m.type === "note" || matOk(m.url)));
+const rbMats = () => ((rbCourse() || {}).materials || []).filter(m => m.type === "note" || matOk(m.url));
 const rbNoteKey = () => "hsc_note_" + (currentStudent ? currentStudent.id : "") + "_" + (rbCur() ? rbCur().id : mascot ? mascot.cid : "");
 const rbMmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -4859,31 +4542,18 @@ function rbBtn(act, icon, label, extra) { return `<button type="button" class="r
 function rbMenuHtml(view) {
   const c = rbCourse(); if (!c) return "";
   const flat = rbFlat(), cur = rbCur(), idx = cur ? flat.findIndex(x => x.cl.id === cur.id) : -1, mats = rbMats(), pdfs = rbPdfs(), quizzes = db.quizzes.filter(q => q.courseId === c.id);
-  const head = (title) => `<div class="rbm-head">${view === "main" ? "" : '<button type="button" class="rbm-back" data-ra="view" data-v="main">←</button>'}<b>${title}</b>${view === "main" ? "" : '<button type="button" class="rbm-back" data-ra="mic" title="ভয়েসে বলুন" aria-label="ভয়েসে বলুন">🎤</button>'}<button type="button" class="rbm-back" data-ra="voice" title="${rbVoiceOn ? "ভয়েস বন্ধ করুন" : "ভয়েস চালু করুন"}" aria-label="ভয়েস চালু/বন্ধ">${rbVoiceOn ? "🔊" : "🔇"}</button><button type="button" class="rbm-x" data-ra="close" aria-label="বন্ধ করুন">✕</button></div>`;
+  const head = (title) => `<div class="rbm-head">${view === "main" ? "" : '<button type="button" class="rbm-back" data-ra="view" data-v="main">←</button>'}<b>${title}</b>${view === "main" ? "" : '<button type="button" class="rbm-back" data-ra="mic" title="ভয়েসে বলুন" aria-label="ভয়েসে বলুন">🎤</button>'}<button type="button" class="rbm-x" data-ra="close" aria-label="বন্ধ করুন">✕</button></div>`;
   rbUrls = [];
   const item = (cls, ic, t, sub, attrs) => `<button type="button" class="rbm-item ${cls || ""}" ${attrs}><span class="rbm-i">${ic}</span><span class="rbm-t"><b>${esc(t)}</b>${sub ? "<small>" + esc(sub) + "</small>" : ""}</span><span class="rbm-go">›</span></button>`;
   const urlItem = (ic, t, sub, url, cls) => { rbUrls.push(url); return item(cls, ic, t, sub, `data-ra="url" data-i="${rbUrls.length - 1}"`); };
   if (view === "main") {
-    const pr = courseProgress(c), sec = (t) => `<div class="rbm-sec">${t}</div>`;
-    return head(`${esc(mascot.rb.name)}`) + `<div class="muted small" style="margin:-2px 2px 4px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.title)}</div>` + sec("এই ক্লাস") + `<div class="rbm-grid">
-      ${rbBtn("prev", "⏮", "আগের ক্লাস", idx <= 0 ? "disabled" : "")}${rbBtn("done", cur && isClassDone(cur.id) ? "↩️" : "✅", cur && isClassDone(cur.id) ? "আনডু" : "সম্পন্ন", cur ? "" : "disabled")}${rbBtn("next", "⏭", "পরের ক্লাস", idx < 0 || idx >= flat.length - 1 ? "disabled" : "")}
-      </div>` + sec("কোর্স") + `<div class="rbm-grid">
+    const pr = courseProgress(c);
+    return head(`${esc(mascot.rb.name)} · ${esc(c.title)}`) + `<div class="rbm-grid">
       ${rbBtn("view", "🎬", "ক্লাস", 'data-v="classes"')}${rbBtn("view", "📄", "PDF (" + pdfs.length + ")", 'data-v="pdfs"')}${rbBtn("view", "📁", "ফোল্ডার (" + mats.length + ")", 'data-v="mats"')}
-      </div>` + sec("আমার") + `<div class="rbm-grid">
-      ${rbBtn("view", "📝", "আমার নোট", 'data-v="notes"')}${rbBtn("view", "⏱", "পড়ার টাইমার", 'data-v="timer"')}${rbBtn("view", "📊", pr.pct + "% শেষ", 'data-v="progress"')}
-      </div>` + sec("আরও") + `<div class="rbm-grid">
-      ${rbBtn("view", "📂", "সব কিছু", 'data-v="all"')}${rbBtn("quizzes", "🧠", "কুইজ (" + quizzes.length + ")")}${rbBtn("games", "🎮", "গেম")}
-      ${rbBtn("view", "🔊", "ভয়েস", 'data-v="voicepick"')}${rbBtn("view", "❓", "সাহায্য", 'data-v="help"')}${rbBtn("mic", "🎤", "বলুন")}
-      </div>`;
-  }
-  if (view === "voicepick") {
-    const cur = rbPickVoice(), list = rbVoices.slice(0, 18);
-    return head("🔊 ভয়েস বাছাই") + `<div class="muted small" style="margin-bottom:8px">যে ভয়েসটা কানে সবচেয়ে ভালো লাগে সেটা বেছে নিন। ফোনে বাংলা ভয়েস না থাকলে Settings → Language → Text-to-speech থেকে বাংলা ভয়েস ইনস্টল করুন। এখন: <b>${esc(rbVoiceLabel())}</b></div>`
-      + `<div class="rbm-list">${list.map(v => {
-        const on = cur && cur.voiceURI === v.voiceURI, i = rbVoices.indexOf(v);
-        return `<button type="button" class="rbm-item ${on ? "now" : ""}" data-ra="pickvoice" data-vi="${i}"><span class="rbm-i">${on ? "🔊" : "🔈"}</span><span class="rbm-t"><b>${esc(v.name || "ভয়েস")}</b><small>${esc(v.lang || "")}${RB_VOICE_BAD.test(v.name || "") ? " · রোবোটিক" : ""}</small></span><span class="rbm-go">${on ? "✓" : "›"}</span></button>`;
-      }).join("") || '<div class="empty">এই ব্রাউজারে কোনো ভয়েস পাওয়া যাচ্ছে না।</div>'}</div>`
-      + `<button type="button" class="rbm-b" data-ra="say" data-t="voice">🔊 এই ভয়েসে শুনুন</button>`;
+      ${rbBtn("view", "📂", "সব কিছু", 'data-v="all"')}${rbBtn("view", "📝", "আমার নোট", 'data-v="notes"')}${rbBtn("view", "⏱", "টাইমার", 'data-v="timer"')}
+      ${rbBtn("view", "📊", pr.pct + "% শেষ", 'data-v="progress"')}${rbBtn("quizzes", "🧠", "কুইজ (" + quizzes.length + ")")}${rbBtn("games", "🎮", "গেম")}
+      ${rbBtn("prev", "⏮", "আগের ক্লাস", idx <= 0 ? "disabled" : "")}${rbBtn("done", cur && isClassDone(cur.id) ? "↩️" : "✅", cur && isClassDone(cur.id) ? "আনডু" : "সম্পন্ন", cur ? "" : "disabled")}${rbBtn("next", "⏭", "পরের ক্লাস", idx < 0 || idx >= flat.length - 1 ? "disabled" : "")}
+    </div><div class="rbm-row">${rbBtn("mic", "🎤", "ভয়েসে বলুন")}${rbBtn("voice", rbVoiceOn ? "🔊" : "🔇", rbVoiceOn ? "ভয়েস চালু" : "ভয়েস বন্ধ")}${rbBtn("view", "❓", "সাহায্য", 'data-v="help"')}</div>`;
   }
   if (view === "classes") return head("🎬 ক্লাস") + `<div class="rbm-list">${((c.chapters) || []).map(ch => `<div class="rbm-folder">📁 ${esc(ch.title)}</div>` + (ch.classes || []).map(cl => item(cur && cur.id === cl.id ? "now" : "", isClassDone(cl.id) ? "✅" : "▶️", cl.title, cur && cur.id === cl.id ? "এখন চলছে" : "", `data-ra="class" data-ch="${ch.id}" data-cl="${cl.id}"`)).join("")).join("") || '<div class="empty">কোনো ক্লাস নেই।</div>'}</div>`;
   if (view === "pdfs") return head("📄 PDF") + `<div class="rbm-list">${pdfs.map(p => urlItem("📄", p.title, p.here ? "এই ক্লাসের PDF" : p.mat ? "ম্যাটেরিয়াল" : "", p.url, p.here ? "now" : "")).join("") || '<div class="empty">এই কোর্সে কোনো PDF নেই।</div>'}</div>`;
@@ -4902,7 +4572,7 @@ function rbMenuHtml(view) {
     return head("📊 আমার অগ্রগতি") + `<div class="rbm-timer"><div class="rbm-time">${pr.pct}%</div><div class="muted">${pr.done}/${pr.total}টি ক্লাস শেষ</div></div><div class="prog-bar"><span style="width:${pr.pct}%"></span></div>`
       + (c.chapters || []).map(ch => { const n = (ch.classes || []).length, d = (ch.classes || []).filter(x => isClassDone(x.id)).length; return `<div class="rbm-prow"><span>📁 ${esc(ch.title)}</span><b>${d}/${n}</b></div>`; }).join("") + rbBtn("say", "🔊", "বলে শোনাও", 'data-t="progress"');
   }
-  if (view === "help") return head("❓ আমি কী কী পারি") + `<div class="rbm-help"><p>🎬 <b>ক্লাস, PDF, ফোল্ডার</b>: ট্যাপ করলেই খুলে দেব।</p><p>⏮⏭ <b>আগের / পরের ক্লাস</b> আর ✅ <b>ক্লাস সম্পন্ন</b> চিহ্ন।</p><p>📝 <b>নোট</b>, ⏱ <b>পড়ার টাইমার</b>, 📊 <b>অগ্রগতি</b>।</p><p>🔊 <b>ভয়েস</b>: এখান থেকে পছন্দের ভয়েস বেছে নিন — রোবোটিক নয়, স্বাভাবিক শোনাবে।</p><p>🎤 <b>বলুন</b>: “পরের ক্লাস”, “পিডিএফ”, “নোট”, “ক্লাস ৩”, “কুইজ”, “গেম”, “সম্পন্ন”, “টাইমার”, “অগ্রগতি”।</p><p>🔒 অ্যাডমিন লক করা ম্যাটেরিয়াল এখানে দেখা যাবে না।</p></div>`;
+  if (view === "help") return head("❓ আমি কী কী পারি") + `<div class="rbm-help"><p>🎬 <b>ক্লাস, PDF, ফোল্ডার, সব কিছু</b>: ট্যাপ করলেই খুলে দেব।</p><p>⏮⏭ <b>আগের / পরের ক্লাস</b> আর ✅ <b>ক্লাস সম্পন্ন</b> চিহ্ন।</p><p>📝 <b>নোট</b>, ⏱ <b>পড়ার টাইমার</b>, 📊 <b>অগ্রগতি</b>।</p><p>🎤 <b>ভয়েসে বলুন</b> চেপে বলুন: “পরের ক্লাস”, “পিডিএফ”, “নোট”, “ক্লাস ৩”, “কুইজ”, “গেম”, “সম্পন্ন”, “টাইমার”, “অগ্রগতি”।</p><p>🔊 আমার কথা শুনতে চাইলে ভয়েস চালু রাখুন (বাংলা ভয়েস ফোনে থাকা লাগে)।</p></div>`;
   return head("") + "";
 }
 function rbShow(view) {
@@ -5001,11 +4671,10 @@ function rbMenuClick(e) {
   else if (a === "quizzes") rbGoTab("quizzes");
   else if (a === "games") rbGoTab("games");
   else if (a === "voice") { rbVoiceOn = !rbVoiceOn; lsSet("hsc_rbt_voice", rbVoiceOn ? "" : "0"); if (!rbVoiceOn) { try { speechSynthesis.cancel(); } catch {} } else rbSpeak("ভয়েস চালু হয়েছে"); rbShow(rbView); }
-  else if (a === "pickvoice") { const v = rbVoices[Number(b.dataset.vi)]; if (v) { rbVoiceURI = v.voiceURI; lsSet("hsc_rbt_voice_uri", rbVoiceURI); rbVoiceOn = true; lsSet("hsc_rbt_voice", ""); rbShow("voicepick"); setTimeout(() => rbSpeak("হ্যালো! আমি এখন এই ভয়েসে কথা বলব।"), 120); } }
   else if (a === "mic") { rbMenuClose(); rbListen(); }
   else if (a === "tstart") rbTimerStart(Number(b.dataset.m));
   else if (a === "tstop") { rbTimerStop(); mascotSayText("টাইমার বন্ধ করলাম।", 2500, true); }
-  else if (a === "say") rbSpeak(b.dataset.t === "voice" ? "আমি তোমার পড়ার সঙ্গী। চলো আজ কিছু নতুন শিখি!" : rbProgressText());
+  else if (a === "say") rbSpeak(rbProgressText());
   else if (a === "stamp") { const v = document.getElementById("studentLocalVideo"), n = document.getElementById("rbNote"); if (v && n) { n.value += (n.value && !n.value.endsWith("\n") ? "\n" : "") + "[" + rbMmss(v.currentTime * 1000) + "] "; n.focus(); n.dispatchEvent(new Event("input", { bubbles: true })); } }
 }
 function rbCleanup() {
@@ -5234,8 +4903,11 @@ window.openAiGen = function(o) {
         <div class="field"><label>কী বানাবেন?</label><select id="aiType" onchange="aiTypeChange()">${Object.keys(AI_TYPES).filter(t => t !== "quiz" || cl).map(t => `<option value="${t}" ${t === o.type ? "selected" : ""}>${AI_TYPES[t][0]} ${AI_TYPES[t][1]}</option>`).join("")}</select></div>
         <div class="field" id="aiScopeBox"><label>কোথা থেকে?</label><select id="aiScope" onchange="aiTypeChange()">${scopeOpts}</select></div>
       </div>
-      <div class="muted small">AI কী থেকে বানাবে — যেগুলো দিতে চান টিক দিন (ভিডিও/PDF/embed লিংক দেখতে পাবেন):</div>
-      <div id="aiSources" class="ai-src-list"></div>
+      <div class="muted small">AI কী থেকে বানাবে সেটা বেছে নিন:</div>
+      <div class="ai-src">
+        <label class="perm-chip" id="aiVidLbl"><input type="checkbox" id="aiVid" onchange="aiWarnUpdate()"> ▶️ YouTube ভিডিও</label>
+        <label class="perm-chip" id="aiPdfLbl"><input type="checkbox" id="aiPdf" onchange="aiWarnUpdate()"> <span id="aiPdfTxt">📄 PDF</span></label>
+      </div>
       <div class="field"><label>📝 নিজের নোট বা ট্রান্সক্রিপ্ট (ঐচ্ছিক, যত বেশি দেবেন তত নির্ভুল হবে)</label>
         <textarea id="aiNotes" rows="5" placeholder="মূল পয়েন্ট বা ভিডিওর লেখা এখানে পেস্ট করুন…" oninput="aiWarnUpdate()"></textarea></div>
       <div class="grid">
@@ -5252,69 +4924,14 @@ window.openAiGen = function(o) {
   aiTypeChange(true);
 };
 function aiScopeInfo() {
-  const ctx = aiCtx, course = db.courses.find(x => x.id === ctx.cid), type = (document.getElementById("aiType") || {}).value;
+  const ctx = aiCtx, course = db.courses.find(x => x.id === ctx.cid), type = document.getElementById("aiType").value;
   const v = type === "quiz" ? "class" : document.getElementById("aiScope").value;
   const ch = (course.chapters || []).find(x => x.id === ctx.chid), cl = ch && (ch.classes || []).find(x => x.id === ctx.clid);
-  const pdfSrc = (u, label) => {
-    const url = String(u || "");
-    let embed = "";
-    if (/^\/media\//.test(url)) embed = location.origin + url;
-    else if (/^https?:/i.test(url)) embed = "https://docs.google.com/viewer?url=" + encodeURIComponent(url) + "&embedded=true";
-    return { kind: "pdf", label, url, embed };
-  };
-  const videoSrc = (c0) => {
-    if (!c0 || c0.videoType === "local" || !c0.videoSource) return [];
-    const embed = parseYouTubeEmbed(c0.videoSource);
-    return embed ? [{ kind: "video", label: "YouTube ভিডিও", url: c0.videoSource, embed }] : [];
-  };
-  if (v === "class" && cl) return { scope: "class", label: "ক্লাসের উপকরণ", sources: [...videoSrc(cl), ...(cl.pdfs || []).map((u, i) => pdfSrc(u, "PDF নোট " + (i + 1)))] };
-  if (v.startsWith("mat:")) {
-    const m = (course.materials || []).find(x => x.id === v.slice(4));
-    if (!m) return { scope: "material", matId: v.slice(4), label: "ম্যাটেরিয়াল", sources: [] };
-    if (m.type === "note") return { scope: "material", matId: m.id, label: "ম্যাটেরিয়াল", sources: [{ kind: "note", label: "টেক্সট নোট", url: "", embed: "" }] };
-    const mv = videoSrc({ videoType: "yt", videoSource: m.url })[0];
-    return { scope: "material", matId: m.id, label: "ম্যাটেরিয়াল", sources: mv ? [{ ...mv, label: "YouTube ভিডিও · " + m.title }] : [pdfSrc(m.url, m.title)] };
-  }
-  const src = [];
-  (course.materials || []).forEach(m => { if (m.type !== "note" && matOk(m.url)) src.push(pdfSrc(m.url, "ম্যাটেরিয়াল: " + m.title)); });
-  (course.chapters || []).forEach(chx => (chx.classes || []).forEach(clx => {
-    const vs = videoSrc(clx)[0]; if (vs) src.push({ ...vs, label: vs.label + " · " + clx.title });
-    (clx.pdfs || []).forEach(u => src.push(pdfSrc(u, "PDF · " + clx.title)));
-  }));
-  return { scope: "course", label: "কোর্সের ভিডিও ও PDF", sources: src };
+  if (v === "class" && cl) return { scope: "class", video: cl.videoType !== "local" && cl.videoType !== "embed" && aiYt(cl.videoSource), pdfN: aiPdfCount(cl), label: "ক্লাসের PDF" };
+  if (v.startsWith("mat:")) { const m = (course.materials || []).find(x => x.id === v.slice(4)); return { scope: "material", matId: v.slice(4), video: false, pdfN: m && matIsPdf(m) ? 1 : 0, label: "ম্যাটেরিয়ালের PDF" }; }
+  const n = (course.materials || []).filter(matIsPdf).length + (course.chapters || []).reduce((a, c) => a + (c.classes || []).reduce((b, k) => b + aiPdfCount(k), 0), 0);
+  return { scope: "course", video: false, pdfN: n, label: "কোর্সের PDF (ম্যাটেরিয়াল + ক্লাস)" };
 }
-function aiRenderSources(first) {
-  const host = document.getElementById("aiSources"); if (!host || !aiCtx) return;
-  const prev = new Set([...host.querySelectorAll("input[data-key]:checked")].map(el => el.dataset.key)), seen = new Set();
-  const src = (aiCtx.sources || []).filter(s => { const k = s.kind + "|" + s.url; if (seen.has(k)) return false; seen.add(k); return true; });
-  if (!src.length) { host.innerHTML = '<div class="empty small">এই অংশে ভিডিও বা PDF নেই। নিচে নিজের নোট দিলে সেটা দিয়েই বানাবে।</div>'; aiWarnUpdate(); return; }
-  let videoTaken = false;
-  host.innerHTML = src.map(s => {
-    const key = s.kind + "|" + s.url;
-    const isVid = s.kind === "video" || s.kind === "embed";
-    let on = first === true ? true : (prev.size ? prev.has(key) : true);
-    if (isVid) { if (videoTaken) on = false; else if (on) videoTaken = true; }
-    const icon = s.kind === "video" ? "▶️" : s.kind === "embed" ? "🌐" : s.kind === "note" ? "📝" : "📄";
-    const link = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">লিংক ↗</a>` : "";
-    const embed = s.embed ? `<a href="${esc(s.embed)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">embed ↗</a><button type="button" class="secondary sm" data-u="${esc(s.embed)}" onclick="event.preventDefault();event.stopPropagation();aiCopyLink(this.dataset.u)">লিংক কপি</button>` : "";
-    return `<label class="ai-src-item ${on ? "on" : ""}"><input type="checkbox" data-key="${esc(key)}" data-kind="${s.kind}" data-url="${esc(s.url || "")}" ${on ? "checked" : ""} onchange="aiSrcToggle(this)"><span class="ai-src-body"><b>${icon} ${esc(s.label)}</b><small>${esc(s.url || "নোট · কোনো লিংক নেই")}</small><span class="ai-src-links">${link}${embed}</span></span></label>`;
-  }).join("");
-  aiWarnUpdate();
-}
-window.aiSrcToggle = function(el) {
-  const row = el && el.closest(".ai-src-item"); if (row) row.classList.toggle("on", el.checked);
-  // একসাথে একটাই ভিডিও AI-তে পাঠানো যায়, তাই নতুন ভিডিও বাছলে আগেরটি বাদ যায়
-  if (el && el.checked && el.dataset.kind !== "pdf" && el.dataset.kind !== "note") {
-    document.querySelectorAll('#aiSources input[data-kind]:checked').forEach(x => {
-      if (x !== el && x.dataset.kind !== "pdf" && x.dataset.kind !== "note") { x.checked = false; x.closest(".ai-src-item")?.classList.remove("on"); }
-    });
-  }
-  aiWarnUpdate();
-};
-window.aiCopyLink = function(u) {
-  const done = () => toast("🔗 লিংক কপি হয়েছে", "ok");
-  try { navigator.clipboard.writeText(u).then(done, () => toast("কপি করা যায়নি, লিংকটি নিজে কপি করুন", "err")); } catch { toast("কপি করা যায়নি, লিংকটি নিজে কপি করুন", "err"); }
-};
 window.aiTypeChange = function(first) {
   if (!aiCtx || !document.getElementById("aiType")) return;
   const type = document.getElementById("aiType").value, quiz = type === "quiz";
@@ -5325,14 +4942,14 @@ window.aiTypeChange = function(first) {
   if (!sel.value || ![...sel.options].some(o => o.selected)) sel.value = String(cnt[4]);
   document.getElementById("aiCountLbl2").textContent = quiz ? "কয়টি প্রশ্ন" : type === "match" ? "কয়টি জোড়া" : type === "speed" ? "কয়টি প্রশ্ন" : "কয়টি শব্দ";
   document.getElementById("aiGo").textContent = "✨ " + AI_TYPES[type][1] + " বানান";
-  const info = aiScopeInfo();
-  aiCtx.scopeInfo = info; aiCtx.sources = info.sources;
-  aiRenderSources(!!first);
+  const info = aiScopeInfo(), v = document.getElementById("aiVid"), p = document.getElementById("aiPdf");
+  v.disabled = !info.video; v.checked = !!info.video; document.getElementById("aiVidLbl").classList.toggle("hidden", info.scope !== "class");
+  p.disabled = !info.pdfN; p.checked = !!info.pdfN; document.getElementById("aiPdfTxt").textContent = "📄 " + info.label + (info.pdfN ? " (" + info.pdfN + "টি)" : " (নেই)");
+  aiWarnUpdate();
 };
 window.aiWarnUpdate = function() {
-  const n = document.getElementById("aiNotes"); if (!n) return;
-  const any = document.querySelector("#aiSources input[data-key]:checked") || n.value.trim(), w = document.getElementById("aiWarn");
-  if (!w) return;
+  const v = document.getElementById("aiVid"), p = document.getElementById("aiPdf"), n = document.getElementById("aiNotes"); if (!n) return;
+  const any = (v && v.checked) || (p && p.checked) || n.value.trim(), w = document.getElementById("aiWarn");
   w.className = "auth-msg" + (any ? "" : " err");
   w.textContent = any ? "" : "⚠️ কিছুই বাছা নেই, তাই শুধু নামের ভিত্তিতে বানানো হবে। নোট বা PDF দিলে অনেক বেশি নির্ভুল হবে।";
 };
@@ -5340,11 +4957,7 @@ window.aiGenerate = async function() {
   const ctx = aiCtx; if (!ctx) return;
   const type = document.getElementById("aiType").value, info = aiScopeInfo();
   const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2");
-  const picked = [...document.querySelectorAll("#aiSources input[data-key]:checked")];
-  const pdfUrls = picked.filter(x => x.dataset.kind === "pdf").map(x => x.dataset.url);
-  const vEl = picked.find(x => x.dataset.kind === "video");
-  const videoUrl = vEl ? vEl.dataset.url : "";
-  const common = { courseId: ctx.cid, count: Number(document.getElementById("aiCount").value), notes: document.getElementById("aiNotes").value.trim(), useVideo: !!videoUrl, usePdf: pdfUrls.length > 0, videoUrl, pdfUrls };
+  const common = { courseId: ctx.cid, count: Number(document.getElementById("aiCount").value), notes: document.getElementById("aiNotes").value.trim(), useVideo: !!document.getElementById("aiVid").checked, usePdf: !!document.getElementById("aiPdf").checked };
   let path, body;
   if (type === "quiz") { path = "/api/admin/ai-quiz"; body = { ...common, chapterId: ctx.chid, classId: ctx.clid, difficulty: document.getElementById("aiDiff").value }; }
   else { path = "/api/admin/ai-game"; body = { ...common, type, scope: info.scope, chapterId: ctx.chid, classId: ctx.clid, materialId: info.matId || "" }; }
