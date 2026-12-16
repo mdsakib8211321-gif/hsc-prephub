@@ -1117,6 +1117,40 @@ html[data-color="glass"] :is(.cm-ch,.cm-cl,.stu-chapter,.stu-class,.item,.notice
 html[data-color="glass"] .rbt-menu{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.28))!important;backdrop-filter:blur(18px) saturate(220%);-webkit-backdrop-filter:blur(18px) saturate(220%)}
 html[data-theme="dark"][data-color="glass"] .rbt-menu{background:linear-gradient(135deg,rgba(8,40,66,.82),rgba(6,50,72,.7))!important}
 html[data-color="glass"] :is(.sc-slot,.or-step,.ws-c,.ws-w,.ty-in,.rbm-note,.fc-back){background:var(--gsoft)}
+/* ===== LIQUID GLASS v2 (iOS-style, স্বচ্ছ ফ্রস্টেড কাঁচ) ===== */
+button{transition:transform .15s,box-shadow .2s,background .2s}button:active:not(:disabled){transform:scale(.97)}
+html[data-color="glass"] .water-fx{display:none!important}
+html[data-color="glass"] body{background:
+  radial-gradient(60% 46% at 14% 4%,rgba(255,255,255,.95),transparent 62%),
+  radial-gradient(48% 40% at 94% 10%,rgba(176,206,255,.85),transparent 66%),
+  radial-gradient(56% 46% at 82% 94%,rgba(190,228,232,.8),transparent 66%),
+  radial-gradient(40% 36% at 6% 88%,rgba(214,222,255,.8),transparent 66%),
+  linear-gradient(180deg,#eaf1f8 0%,#d3e2ef 100%);background-attachment:fixed;background-repeat:no-repeat}
+html[data-color="glass"]{--ink:#13283a;--muted:#4d6579;--line:rgba(255,255,255,.7);--primary:#0a84ff;--gsoft:rgba(255,255,255,.3)}
+html[data-color="glass"] :is(.card,.modal,.toast,.rbt-menu){
+  background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.16) 55%,rgba(255,255,255,.3))!important;
+  border:1px solid rgba(255,255,255,.75)!important;border-radius:26px!important;
+  box-shadow:0 10px 34px rgba(30,60,90,.13),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 0 0 22px rgba(255,255,255,.22)!important;
+  backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%)}
+html[data-color="glass"] :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]){background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.65)!important;border-radius:30px;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
+html[data-color="glass"] :is(input,select,textarea){background:rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:16px!important;box-shadow:inset 0 1px 3px rgba(30,60,90,.08)!important;color:var(--ink)!important}
+html[data-color="glass"] button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not(.rbm-b):not(.rbm-item){
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%),rgba(10,132,255,.82)!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:999px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 20px rgba(10,132,255,.3)!important;color:#fff!important}
+html[data-color="glass"] :is(.hero,.stu-banner){background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.15))!important;color:var(--ink)!important}
+html[data-theme="dark"][data-color="glass"]{--ink:#eef6ff;--muted:#a9bfd2;--line:rgba(255,255,255,.22)}
+html[data-theme="dark"][data-color="glass"] body{background:radial-gradient(50% 40% at 14% 6%,rgba(120,160,220,.35),transparent 64%),radial-gradient(46% 40% at 90% 14%,rgba(90,150,170,.35),transparent 66%),linear-gradient(180deg,#0e1a28,#16283a)}
+html[data-theme="dark"][data-color="glass"] :is(.card,.modal,.toast,.rbt-menu){background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 12px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)!important}
+html[data-theme="dark"][data-color="glass"] :is(input,select,textarea){background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important}
+/* ===== রোবট: সবসময় সবার উপরে + সাজানো মেনু ===== */
+.rbt{z-index:2147483000!important}.rbt-menu{z-index:2147483001!important;border-radius:26px;padding:14px;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+.rbm-grid{gap:10px}.rbm-row{gap:10px}
+.rbm-b{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 3px 10px rgba(0,0,0,.07)!important;min-height:66px;font-weight:700}
+.rbm-b:hover:not(:disabled){transform:translateY(-2px)}.rbm-b:disabled{opacity:.4}
+.rbm-i{font-size:1.55rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.rbm-row .rbm-b{min-height:54px}
+.rbm-item{border-radius:16px!important}
+.mat-locked{opacity:.6;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -2690,9 +2724,7 @@ window.openClassPlayer = function(cid, chid, clid) {
   $('vpTitle').textContent = cl.title;
   $('vpSub').textContent = `${c.title} · ${ch.title}`;
   $('vpTopTitle').textContent = cl.title;
-  $('vpPdfs').innerHTML = cl.pdfs?.length
-    ? `<div class="row" style="gap:8px">${cl.pdfs.map((p, idx) => `<a href="${esc(p)}" target="_blank" rel="noopener" class="pill" style="text-decoration:none;background:var(--primary);color:#fff">📄 PDF নোট ${idx + 1}</a>`).join('')}</div>`
-    : '';
+  $('vpPdfs').innerHTML = '';
   setPlayerStatus('ভিডিও লোড হচ্ছে…');
   playerOpenCh = ch.id; stuOpen.course = c.id; stuOpen.chapter[c.id] = ch.id;   // ফিরে এলে এই কোর্স ও চ্যাপ্টারই খোলা থাকবে
   updateDoneBtn();
@@ -4312,6 +4344,7 @@ window.openMaterialModal = function(cid, mid) {
     <div class="field" id="matUrlBox"><label>লিংক (URL)</label><input id="matUrl" value="${esc(m ? m.url : "")}" placeholder="https://… (Google Drive, ওয়েবসাইট, ই-বুক ইত্যাদি)"></div>
     <div class="field" id="matFileBox"><label>অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ২৫ MB)</label><input type="file" id="matFile" accept="application/pdf" onchange="matPick(this)"><div class="muted small" id="matFileInfo"></div></div>
     <div class="field"><label id="matDescLbl">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</label><textarea id="matDesc" rows="3">${esc(m ? m.desc || "" : "")}</textarea></div>
+    <label class="row" style="gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="matLocked" ${m && m.locked ? "checked" : ""} style="width:auto"> 🔒 লক করুন (স্টুডেন্ট নামটা দেখবে, কিন্তু খুলতে পারবে না)</label>
     <div id="matMsg" class="auth-msg"></div>
     <button onclick="saveMaterial('${cid}','${mid || ""}')">✅ সেভ করুন</button>
   </div>`);
@@ -4350,11 +4383,15 @@ window.saveMaterial = function(cid, mid) {
     if (!matFile && !matOk(url)) return authMsg("matMsg", "লিংক http:// বা https:// দিয়ে শুরু হতে হবে।", "err");
   }
   c.materials = c.materials || [];
-  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url };
+  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url, locked: !!(document.getElementById("matLocked") || {}).checked };
   const i = mid ? c.materials.findIndex(x => x.id === mid) : -1;
   if (i >= 0) c.materials[i] = item; else c.materials.push(item);
   saveDB(); closeModal(); adminOpen.course = c.id; renderAdminCourses();
   toast(i >= 0 ? "✅ ম্যাটেরিয়াল আপডেট হয়েছে" : "✅ ম্যাটেরিয়াল যোগ হয়েছে", "ok");
+};
+window.toggleMatLock = function(cid, mid) {
+  const c = db.courses.find(x => x.id === cid), m = c && (c.materials || []).find(x => x.id === mid); if (!m) return;
+  m.locked = !m.locked; saveDB(); renderAdminCourses(); toast(m.locked ? "🔒 ম্যাটেরিয়াল লক হয়েছে" : "🔓 ম্যাটেরিয়াল খুলে দেওয়া হয়েছে", "ok");
 };
 window.deleteMaterial = function(cid, mid) {
   const c = db.courses.find(x => x.id === cid); if (!c) return;
@@ -4367,12 +4404,13 @@ function adminMatsHtml(c) {
   return `<div class="cm-mats"><b>📎 কোর্সের ম্যাটেরিয়াল (${list.length}টি)</b>${list.map(m => `
     <div class="cm-mat"><span class="mat-ic">${(MAT_META[m.type] || MAT_META.other)[0]}</span>
       <span class="mat-t"><b>${esc(m.title)}</b><small>${m.type === "note" ? "টেক্সট নোট" : esc(matShort(m.url))}</small></span>
-      <span class="row"><button class="secondary sm" onclick="openMaterialModal('${c.id}','${m.id}')">✏️</button><button class="danger sm" onclick="deleteMaterial('${c.id}','${m.id}')">🗑</button></span></div>`).join("")}</div>`;
+      <span class="row"><button class="secondary sm" title="লক / আনলক" onclick="toggleMatLock('${c.id}','${m.id}')">${m.locked ? "🔒" : "🔓"}</button><button class="secondary sm" onclick="openMaterialModal('${c.id}','${m.id}')">✏️</button><button class="danger sm" onclick="deleteMaterial('${c.id}','${m.id}')">🗑</button></span></div>`).join("")}</div>`;
 }
 function studentMatsHtml(c) {
-  const list = (c.materials || []).filter(m => m.type === "note" || matOk(m.url));
+  const list = (c.materials || []).filter(m => m.locked || m.type === "note" || matOk(m.url));
   if (!list.length) return "";
   return `<div class="mat-box"><b>📎 কোর্সের ম্যাটেরিয়াল</b><div class="mat-grid">${list.map(m => {
+    if (m.locked) return `<div class="mat-item mat-locked"><span class="mat-ic">🔒</span><span class="mat-t"><b>${esc(m.title)}</b><small>অ্যাডমিন লক করে রেখেছেন</small></span></div>`;
     const meta = MAT_META[m.type] || MAT_META.other, inner = `<span class="mat-ic">${meta[0]}</span><span class="mat-t"><b>${esc(m.title)}</b>${m.desc && m.type !== "note" ? `<small>${esc(m.desc)}</small>` : `<small>${meta[1]}</small>`}</span><span class="mat-go">${m.type === "note" ? "পড়ুন" : "খুলুন ↗"}</span>`;
     return m.type === "note" ? `<div class="mat-item" role="button" tabindex="0" onclick="openNote('${c.id}','${m.id}')">${inner}</div>`
       : `<a class="mat-item" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
@@ -4508,16 +4546,60 @@ let rbVoiceOn = true; try { rbVoiceOn = lsGet("hsc_rbt_voice") !== "0"; } catch 
 let rbVoices = [], rbRec = null, rbView = "main", rbUrls = [], rbNoteT = 0;
 function rbLoadVoices() { try { rbVoices = window.speechSynthesis ? speechSynthesis.getVoices() || [] : []; } catch { rbVoices = []; } }
 if (window.speechSynthesis) { rbLoadVoices(); try { speechSynthesis.addEventListener("voiceschanged", rbLoadVoices); } catch {} }
-function rbSpeak(text) {
-  if (!rbVoiceOn || !window.speechSynthesis || !mascot) return;
-  const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/[<>]/g, "").trim(); if (!clean) return;
+let rbAC = null, rbSrc = null, rbTtsOff = 0, rbSpkId = 0; const rbTtsCache = new Map();
+const RB_GV = { "r-robi": "Puck", "r-spark": "Fenrir", "r-minty": "Leda", "r-candy": "Zephyr", "r-cosmo": "Charon" };
+function rbStopAudio() { rbSpkId++; try { if (rbSrc) { rbSrc.onended = null; rbSrc.stop(); } } catch {} rbSrc = null; if (mascot) mascot.el.classList.remove("talking"); }
+function rbPickVoice() {
+  const bn = rbVoices.filter(x => /^bn/i.test(x.lang)); if (!bn.length) return null;
+  const sc = v => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/female|nabanita|tanishaa|ananya|bangla|বাংলা/i.test(v.name) ? 1 : 0);
+  return bn.slice().sort((a, b) => sc(b) - sc(a))[0];
+}
+function rbBeep(ctx, out, t, f0, f1, d) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02);
+}
+// সার্ভারের সুন্দর AI ভয়েস + হালকা রোবটিক ইফেক্ট (রিং-মড + মেটালিক ডিলে)
+async function rbSpeakRobot(text, my) {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
+  rbAC = rbAC || new AC(); const ctx = rbAC; if (ctx.state === "suspended") await ctx.resume();
+  const voice = RB_GV[mascot.rid] || "Kore", key = voice + "|" + text; let buf = rbTtsCache.get(key);
+  if (!buf) {
+    const r = await fetch("/api/robot/tts", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + studentToken }, body: JSON.stringify({ text, voice }) });
+    if (!r.ok) throw 0;
+    const ab = await r.arrayBuffer(), i16 = new Int16Array(ab, 0, ab.byteLength >> 1), f = new Float32Array(i16.length);
+    for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
+    buf = ctx.createBuffer(1, f.length, 24000); buf.copyToChannel(f, 0);
+    rbTtsCache.set(key, buf); if (rbTtsCache.size > 40) rbTtsCache.delete(rbTtsCache.keys().next().value);
+  }
+  if (!mascot || my !== rbSpkId) return;
+  const out = ctx.createGain(); out.gain.value = 0.95; out.connect(ctx.destination);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const dry = ctx.createGain(); dry.gain.value = 0.85;
+  const ring = ctx.createGain(); ring.gain.value = 0; const osc = ctx.createOscillator(); osc.frequency.value = 62; const og = ctx.createGain(); og.gain.value = 0.5; osc.connect(og); og.connect(ring.gain);
+  const wet = ctx.createGain(); wet.gain.value = 0.3; const dl = ctx.createDelay(0.05); dl.delayTime.value = 0.012; const fb = ctx.createGain(); fb.gain.value = 0.3; dl.connect(fb); fb.connect(dl);
+  src.connect(dry); dry.connect(out); src.connect(ring); ring.connect(dl); ring.connect(wet); dl.connect(wet); wet.connect(out);
+  const t = ctx.currentTime + 0.02; rbBeep(ctx, out, t, 600, 1000, 0.09); rbBeep(ctx, out, t + 0.1, 1000, 760, 0.08);
+  osc.start(t + 0.2); src.start(t + 0.2); rbSrc = src; const el = mascot.el; el.classList.add("talking");
+  src.onended = () => { el.classList.remove("talking"); try { osc.stop(); } catch {} };
+}
+function rbSpeakBrowser(clean) {
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(clean), v = rbVoices.find(x => /^bn/i.test(x.lang)), [p, r] = RB_VOICE[mascot.rid] || [1.2, 1];
-    u.lang = v ? v.lang : "bn-BD"; if (v) u.voice = v; u.pitch = p; u.rate = r;
+    const u = new SpeechSynthesisUtterance(clean), v = rbPickVoice(), [p, r] = RB_VOICE[mascot.rid] || [1.1, 1];
+    u.lang = v ? v.lang : "bn-BD"; if (v) u.voice = v; u.pitch = Math.min(1.3, Math.max(.85, p)); u.rate = Math.min(1, r) * .92;
     const el = mascot.el; u.onstart = () => el.classList.add("talking"); u.onend = u.onerror = () => el.classList.remove("talking");
     speechSynthesis.speak(u);
   } catch {}
+}
+function rbSpeak(text) {
+  if (!rbVoiceOn || !mascot) return;
+  const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/[<>]/g, "").trim(); if (!clean) return;
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
+  rbStopAudio(); const my = rbSpkId;
+  if (typeof studentToken === "string" && studentToken && Date.now() > rbTtsOff) {
+    rbSpeakRobot(clean, my).catch(() => { rbTtsOff = Date.now() + 300000; if (my === rbSpkId && window.speechSynthesis) rbSpeakBrowser(clean); }); return;
+  }
+  if (window.speechSynthesis) rbSpeakBrowser(clean);
 }
 function mascotSayText(text, ms, speak) {
   if (!mascot) return;
@@ -4534,7 +4616,7 @@ function rbPdfs() {
   ((c && c.materials) || []).forEach(m => { if (m.type !== "note" && matOk(m.url) && (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(m.url))) out.push({ url: m.url, title: m.title, mat: true }); });
   return out.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
 }
-const rbMats = () => ((rbCourse() || {}).materials || []).filter(m => m.type === "note" || matOk(m.url));
+const rbMats = () => ((rbCourse() || {}).materials || []).filter(m => !m.locked && (m.type === "note" || matOk(m.url)));
 const rbNoteKey = () => "hsc_note_" + (currentStudent ? currentStudent.id : "") + "_" + (rbCur() ? rbCur().id : mascot ? mascot.cid : "");
 const rbMmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
 
@@ -4578,7 +4660,7 @@ function rbMenuHtml(view) {
 function rbShow(view) {
   if (!mascot) return; rbView = view; let m = document.getElementById("rbtMenu");
   if (!m) {
-    m = document.createElement("div"); m.id = "rbtMenu"; m.className = "rbt-menu"; document.body.appendChild(m);
+    m = document.createElement("div"); m.id = "rbtMenu"; m.className = "rbt-menu"; (document.fullscreenElement || document.body).appendChild(m);
     m.addEventListener("click", rbMenuClick);
     m.addEventListener("input", e => { if (e.target.id === "rbNote") { clearTimeout(rbNoteT); const v = e.target.value; rbNoteT = setTimeout(() => { try { lsSet(rbNoteKey(), v); } catch {} const st = document.getElementById("rbNoteSt"); if (st) st.textContent = "✅ সেভ হয়েছে"; }, 400); } });
   }
@@ -4652,7 +4734,7 @@ function rbCommand(raw) {
   if (/(টাইমার|timer|পড়া শুরু)/.test(t)) return rbTimerStart(25);
   if (/(সম্পন্ন|শেষ|done|complete)/.test(t)) { if (rbCur()) { window.toggleCurrentDone(); mascotSayText("ঠিক আছে! ✅", 2500, true); } return; }
   if (/(অগ্রগতি|progress|কতটা)/.test(t)) { rbShow("progress"); return mascotSayText(rbProgressText(), 6000, true); }
-  if (/(চুপ|থামো|বন্ধ|stop)/.test(t)) { try { speechSynthesis.cancel(); } catch {} return; }
+  if (/(চুপ|থামো|বন্ধ|stop)/.test(t)) { try { rbStopAudio(); speechSynthesis.cancel(); } catch {} return; }
   if (/(সাহায্য|help|কী পারো|কি পারো)/.test(t)) return rbShow("help");
   if (/(ক্লাস|class|লেকচার)/.test(t)) return rbShow("classes");
   mascotSayText("বুঝতে পারিনি 😅 “পরের ক্লাস”, “পিডিএফ”, “নোট” — এভাবে বলো।", 5000, true);
@@ -4678,6 +4760,7 @@ function rbMenuClick(e) {
   else if (a === "stamp") { const v = document.getElementById("studentLocalVideo"), n = document.getElementById("rbNote"); if (v && n) { n.value += (n.value && !n.value.endsWith("\n") ? "\n" : "") + "[" + rbMmss(v.currentTime * 1000) + "] "; n.focus(); n.dispatchEvent(new Event("input", { bubbles: true })); } }
 }
 function rbCleanup() {
+  try { rbStopAudio(); } catch {}
   rbMenuClose(); clearTimeout(rbNoteT);
   try { if (rbRec) rbRec.abort(); rbRec = null; if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
   if (mascot) clearInterval(mascot.tint);
