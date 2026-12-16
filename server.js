@@ -319,8 +319,10 @@ function viewFor(role, me) {
   }
   const approved = new Set(me ? state.payments.filter((p) => p.studentId === me.id && p.status === "Approved").map((p) => p.courseId) : []);
   const draftIds = new Set(state.courses.filter((c) => c.draft === true).map((c) => c.id));   // draft course student-ke pathano hoy na
+  const mask = (c) => arr(c.materials).some((m) => m.locked)      // lock kora material-er link/likha student-ke pathano hoy na
+    ? { ...c, materials: c.materials.map((m) => (m.locked ? { id: m.id, type: m.type, title: m.title, desc: "", url: "", locked: true } : m)) } : c;
   const courses = state.courses.filter((c) => c.draft !== true).map((c) => {
-    if (Number(c.price) <= 0 || approved.has(c.id)) return c;
+    if (Number(c.price) <= 0 || approved.has(c.id)) return mask(c);
     const copy = JSON.parse(JSON.stringify(c)); // lock kora course-er paid class-er source pathano hoy na
     arr(copy.chapters).forEach((ch) => arr(ch.classes).forEach((cl) => { if (!cl.isFree) { cl.videoSource = ""; cl.pdfs = []; } }));
     copy.materials = [];                       // course kena na thakle material dekha jay na
@@ -417,7 +419,7 @@ function cleanMaterials(list) {
     if (!isObj(m)) continue;
     const type = MAT_TYPES.includes(m.type) ? m.type : "other";
     const url = str(m.url, 2000).trim();
-    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "" };
+    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "", locked: m.locked === true };
     if (!item.title || (type !== "note" && !item.url) || seen.has(item.id)) continue;
     seen.add(item.id); out.push(item);
   }
@@ -726,6 +728,18 @@ function parseAiGameItems(type, text, count) {
   return finalizeGameItems(type, out).map((i) => { if (i.explanation !== undefined) delete i.explanation; return i; });
 }
 
+const TTS_VOICES = ["Kore", "Puck", "Leda", "Zephyr", "Charon", "Fenrir", "Aoede"];
+const ttsCache = new Map();
+async function geminiTts(text, voice) {
+  try {
+    const r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", { "x-goog-api-key": GEMINI_KEY },
+      { contents: [{ parts: [{ text: "Say in clear, warm, cheerful Bengali, like a friendly little robot helper: " + text }] }],
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }, 30000);
+    if (r.status >= 300) { console.error("tts", r.status, r.body.slice(0, 200)); return null; }
+    const part = arr(JSON.parse(r.body)?.candidates?.[0]?.content?.parts).find((x) => x?.inlineData?.data);
+    return part ? Buffer.from(part.inlineData.data, "base64") : null;
+  } catch (e) { console.error("tts failed:", e.message); return null; }
+}
 async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname, M = req.method;
@@ -972,6 +986,22 @@ async function route(req, res) {
     const url = await externalize(data);
     if (typeof url !== "string" || !url.startsWith("/media/")) return json(res, 400, { error: "bad_image" });
     return json(res, 200, { ok: true, url });
+  }
+
+  /* ---------- notun: robot-er sundor voice (Gemini TTS, 24kHz PCM) ---------- */
+  if (M === "POST" && p === "/api/robot/tts") {
+    const sess = getSession(req);
+    if (!sess) return json(res, 401, sessionBody(req));
+    if (!GEMINI_KEY) return json(res, 503, { error: "ai_not_configured" });
+    if (aiLimited("tts|" + (sess.studentId || sess.adminId || "x"), 150)) return json(res, 429, { error: "rate_limited" });
+    const b = await readJson(req);
+    const text = str(b.text, 240).replace(/[<>]/g, "").trim();
+    const voice = TTS_VOICES.includes(b.voice) ? b.voice : "Kore";
+    if (!text) return json(res, 400, { error: "bad_request" });
+    const ck = voice + "|" + text; let pcm = ttsCache.get(ck);
+    if (!pcm) { pcm = await geminiTts(text, voice); if (!pcm) return json(res, 503, { error: "tts_failed" }); ttsCache.set(ck, pcm); if (ttsCache.size > 150) ttsCache.delete(ttsCache.keys().next().value); }
+    res.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=86400", "Content-Length": pcm.length });
+    return res.end(pcm);
   }
 
   /* ---------- notun: AI connection test (kon model/key-e ki problem) ---------- */
