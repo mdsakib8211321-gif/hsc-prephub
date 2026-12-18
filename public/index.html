@@ -1244,6 +1244,24 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
  #rbtMenu{left:auto!important;right:8px!important;width:min(420px,60vw)!important;bottom:8px!important;max-height:90vh!important}
  #pwaBar{left:auto;right:10px;bottom:8px;max-width:60vw}
 }
+/* ===== r14: বড় প্লেয়ার, ম্যাটেরিয়াল বক্স, এমবেড বাটন ===== */
+.vp{min-height:0!important}
+@media(max-width:700px){
+ .modal{width:calc(100vw - 8px)!important;max-width:none!important;padding:12px 10px!important}
+ .stack:has(>#vp)>#vp{margin-left:-10px;margin-right:-10px;width:calc(100% + 20px);border-radius:10px}
+}
+@media(max-width:700px){.modal-backdrop{padding:6px!important}}
+.mat-box{padding:10px 12px}
+.mat-sum{cursor:pointer;font-weight:800;list-style:none;display:flex;align-items:center;gap:6px}
+.mat-sum::-webkit-details-marker,.vpx summary::-webkit-details-marker{display:none}
+.mat-sum::after{content:"▾";margin-left:auto;transition:transform .2s}
+.mat-box:not([open])>.mat-sum::after{transform:rotate(-90deg)}
+.mat-box[open]>.mat-sum{margin-bottom:8px}
+.mat-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.mat-item{padding:8px 10px;gap:8px}.mat-ic{width:34px;height:34px;font-size:1.15rem}
+.mat-t b{font-size:.92rem}.mat-go{font-size:.74rem}
+.vpx summary{list-style:none}
+.emb-pick .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.emb-pick .row button{flex:1 1 auto;min-height:0;padding:7px 10px;font-size:.82rem}
 
 #pwaBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:#fff;color:#1b2540;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);font-weight:600;font-size:.9rem}
 [data-theme="dark"] #pwaBar{background:#16203a;color:#e6edf7}
@@ -1414,8 +1432,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
           <div class="grid">
             <div class="field"><label>কোর্স নির্বাচন</label><select id="quizCourseSelect"></select></div>
             <div class="field"><label>কুইজের শিরোনাম</label><input id="quizTitle" placeholder="অধ্যায় ১ ফাইনাল টেস্ট"></div>
-            <div class="field"><label>📄 PDF লিংক (ঐচ্ছিক)</label><input id="quizPdf" placeholder="https://…pdf বা Google Drive লিংক"></div>
-            <div class="field"><label>📺 YouTube / PDF / এমবেড লিংক (ঐচ্ছিক)</label><input id="quizEmbed" placeholder="https://youtube.com/watch?v=… বা PDF লিংক"></div>
+            <div class="field emb-pick"><label>📺 ভিডিও / PDF যোগ করুন (ঐচ্ছিক)</label><div class="row"><button type="button" class="secondary sm" onclick="embPick('quiz','yt')">▶️ YouTube</button><button type="button" class="secondary sm" onclick="embPick('quiz','pdf')">📄 PDF বাছুন</button><button type="button" class="secondary sm" onclick="embPick('quiz','link')">🔗 এমবেড লিংক</button><button type="button" class="ghost sm" onclick="embPick('quiz','clear')">✕ মুছুন</button></div><input id="quizEmbed" class="hidden" placeholder="https://…"><input type="file" id="quizEmbFile" accept="application/pdf" class="hidden" onchange="embFile('quiz',this)"><div class="muted small" id="quizEmbInfo"></div></div>
           </div>
           <div class="card" style="background:var(--bg)">
             <h4>প্রশ্ন যোগ করুন</h4>
@@ -1452,8 +1469,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
             <div class="field"><label>গেমের ধরন</label>
               <select id="gType" onchange="gameFormHint()"></select></div>
             <div class="field"><label>সেটের নাম</label><input id="gTitle" placeholder="যেমন: ICT পরিভাষা"></div>
-            <div class="field"><label>📄 PDF লিংক (ঐচ্ছিক)</label><input id="gPdf" placeholder="https://…pdf বা Google Drive লিংক"></div>
-            <div class="field"><label>📺 YouTube / PDF / এমবেড লিংক (ঐচ্ছিক, খেলার আগে দেখাবে)</label><input id="gEmbed" placeholder="https://…"></div>
+            <div class="field emb-pick"><label>📺 ভিডিও / PDF যোগ করুন (ঐচ্ছিক)</label><div class="row"><button type="button" class="secondary sm" onclick="embPick('g','yt')">▶️ YouTube</button><button type="button" class="secondary sm" onclick="embPick('g','pdf')">📄 PDF বাছুন</button><button type="button" class="secondary sm" onclick="embPick('g','link')">🔗 এমবেড লিংক</button><button type="button" class="ghost sm" onclick="embPick('g','clear')">✕ মুছুন</button></div><input id="gEmbed" class="hidden" placeholder="https://…"><input type="file" id="gEmbFile" accept="application/pdf" class="hidden" onchange="embFile('g',this)"><div class="muted small" id="gEmbInfo"></div></div>
           </div>
           <div class="field"><label id="gTextLabel"></label><textarea id="gText" rows="9" placeholder="এখানে লাইন ধরে ধরে লিখুন…"></textarea></div>
           <label class="perm-chip draft-chip"><input type="checkbox" id="gDraft"> 📝 ড্রাফট (ছাত্ররা দেখবে না)</label>
@@ -4373,7 +4389,7 @@ window.fillGameSample = function() {
   if (!document.getElementById("gTitle").value.trim()) document.getElementById("gTitle").value = t === "match" ? "ICT পরিভাষা" : t === "speed" ? "ICT দ্রুত কুইজ" : "ICT শব্দ";
 };
 function resetGameForm() {
-  gameEditId = null;  document.getElementById("gTitle").value = ""; document.getElementById("gText").value = ""; if (document.getElementById("gEmbed")) document.getElementById("gEmbed").value = ""; document.getElementById("gDraft").checked = false;
+  gameEditId = null;  document.getElementById("gTitle").value = ""; document.getElementById("gText").value = ""; embPick("g", "clear"); document.getElementById("gDraft").checked = false;
   document.getElementById("gSaveBtn").textContent = "✅ সেভ করুন"; document.getElementById("gCancelBtn").classList.add("hidden");
   document.getElementById("gameFormTitle").textContent = "🎮 নতুন গেম সেট বানান"; authMsg("gParseMsg", "");
   gameFormHint();
@@ -4385,7 +4401,7 @@ window.saveGame = function() {
   if (!title) return authMsg("gParseMsg", "সেটের একটা নাম দিন।", "err");
   if (errors.length) return authMsg("gParseMsg", errors.slice(0, 3).join("  •  ") + (errors.length > 3 ? "  … আরও " + toBn(errors.length - 3) + "টি ভুল" : ""), "err");
   if (items.length < G_TYPES[type].min) return authMsg("gParseMsg", "কমপক্ষে " + toBn(G_TYPES[type].min) + "টি লাইন দিন (এখন আছে " + toBn(items.length) + "টি)।", "err");
-  const draft = document.getElementById("gDraft").checked, ge = ((document.getElementById("gEmbed") || {}).value || "").trim(), embed = /^https?:\/\//i.test(ge) ? ge.slice(0, 500) : "";
+  const draft = document.getElementById("gDraft").checked, ge = embValue("g"), embed = embOk(ge);
   if (gameEditId) { const g = db.games.find(x => x.id === gameEditId); if (g) { g.type = type; g.title = title; g.items = items; g.draft = draft; g.embed = embed; } }
   else db.games.push({ id: uid(), type, title, items, draft, embed });
   saveDB(); toast(gameEditId ? "✅ গেম সেট আপডেট হয়েছে" : "✅ গেম সেট যোগ হয়েছে", "ok");
@@ -4395,7 +4411,7 @@ window.editGame = function(id) {
   const g = db.games.find(x => x.id === id); if (!g) return;
   gameEditId = id;
   document.getElementById("gType").value = g.type; gameFormHint();
-  document.getElementById("gTitle").value = g.title; document.getElementById("gText").value = serializeGame(g); document.getElementById("gDraft").checked = !!g.draft; document.getElementById("gPdf").value = (g.media && g.media.pdf) || ""; if (document.getElementById("gEmbed")) document.getElementById("gEmbed").value = g.embed || "";
+  document.getElementById("gTitle").value = g.title; document.getElementById("gText").value = serializeGame(g); document.getElementById("gDraft").checked = !!g.draft; { const gi = document.getElementById("gEmbed"); if (gi) { gi.value = g.embed || ""; gi.classList.toggle("hidden", !g.embed); const gn = document.getElementById("gEmbInfo"); if (gn) gn.textContent = g.embed ? "🔗 " + String(g.embed).slice(0, 60) : ""; } }
   document.getElementById("gSaveBtn").textContent = "💾 আপডেট করুন"; document.getElementById("gCancelBtn").classList.remove("hidden");
   document.getElementById("gameFormTitle").textContent = "✏️ গেম সেট এডিট"; authMsg("gParseMsg", "");
   document.getElementById("admin-gameAdmin").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4512,12 +4528,12 @@ function adminMatsHtml(c) {
 function studentMatsHtml(c) {
   const list = (c.materials || []).filter(m => m.locked || m.type === "note" || matOk(m.url));
   if (!list.length) return "";
-  return `<div class="mat-box"><b>📎 কোর্সের ম্যাটেরিয়াল</b><div class="mat-grid">${list.map(m => {
+  return `<details class="mat-box" open><summary class="mat-sum">📦 ম্যাটেরিয়াল বক্স (${list.length}টি)</summary><div class="mat-grid">${list.map(m => {
     if (m.locked) return `<div class="mat-item mat-locked"><span class="mat-ic">🔒</span><span class="mat-t"><b>${esc(m.title)}</b><small>অ্যাডমিন লক করে রেখেছেন</small></span></div>`;
     const meta = MAT_META[m.type] || MAT_META.other, inner = `<span class="mat-ic">${meta[0]}</span><span class="mat-t"><b>${esc(m.title)}</b>${m.desc && m.type !== "note" ? `<small>${esc(m.desc)}</small>` : `<small>${meta[1]}</small>`}</span><span class="mat-go">${m.type === "note" ? "পড়ুন" : "খুলুন ↗"}</span>`;
     return m.type === "note" ? `<div class="mat-item" role="button" tabindex="0" onclick="openNote('${c.id}','${m.id}')">${inner}</div>`
       : `<a class="mat-item" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
-  }).join("")}</div></div>`;
+  }).join("")}</div></details>`;
 }
 window.openNote = function(cid, mid) {
   const c = db.courses.find(x => x.id === cid), m = c && (c.materials || []).find(x => x.id === mid); if (!m) return;
@@ -4879,7 +4895,8 @@ function embedHtml(u) {
   if (yt) return `<div class="emb"><iframe src="https://www.youtube.com/embed/${yt[1]}?rel=0" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
   const dr = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u); if (dr) u = "https://drive.google.com/file/d/" + dr[1] + "/preview";
   const pdf = /\.pdf($|\?)/i.test(u) || /^\/media\//i.test(u) || !!dr;
-  return `<div class="emb ${pdf ? "pdf" : ""}"><iframe src="${esc(u)}" allowfullscreen></iframe></div><a class="small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ নতুন ট্যাবে খুলুন</a>`;
+  const src = (pdf && !dr) ? "https://docs.google.com/viewer?embedded=true&url=" + encodeURIComponent(/^\//.test(u) ? location.origin + u : u) : u;
+  return `<div class="emb ${pdf ? "pdf" : ""}"><iframe src="${esc(src)}" allowfullscreen></iframe></div><a class="small" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ নতুন ট্যাবে খুলুন</a>`;
 }
 window.gmEmbedFirst = function(type, set) {
   openModal(`<div class="stack"><h3 style="margin:0">📺 আগে দেখে নিন: ${esc(set.title)}</h3>${embedHtml(set.embed)}<div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">বাতিল</button><button onclick="window.__gmGo=true;closeModal();gmPlay('${type}')">▶ খেলা শুরু করুন</button></div></div>`);
@@ -5610,7 +5627,7 @@ window.saveQuiz = function() {
   const courseId = document.getElementById("quizCourseSelect").value;
   const title = document.getElementById("quizTitle").value.trim();
   if (!title || !tempQuizQuestions.length) { toast("শিরোনাম ও প্রশ্ন দিন।", "err"); return; }
-  const qe = (document.getElementById("quizEmbed") || {}).value || ""; db.quizzes.push({ id: uid(), courseId, title, questions: tempQuizQuestions, embed: /^https?:\/\//i.test(qe.trim()) ? qe.trim().slice(0, 500) : "" }); if (document.getElementById("quizEmbed")) document.getElementById("quizEmbed").value = "";
+  const qe = embValue("quiz"); db.quizzes.push({ id: uid(), courseId, title, questions: tempQuizQuestions, embed: embOk(qe) }); embPick("quiz", "clear");
   tempQuizQuestions = [];
   document.getElementById("quizTitle").value = "";
   document.getElementById("tempQPreview").textContent = "০টি প্রশ্ন যোগ হয়েছে।";
@@ -5992,6 +6009,19 @@ async function init() {
  let rbOpenT=0;const _rbShow=rbShow;rbShow=function(){if(!document.getElementById("rbtMenu"))rbOpenT=Date.now();return _rbShow.apply(this,arguments);};
  ["click","pointerup","mouseup","touchend"].forEach(t=>document.addEventListener(t,e=>{if(Date.now()-rbOpenT<700&&e.target&&e.target.closest&&e.target.closest("#rbtMenu")){e.stopPropagation();e.preventDefault();}},true));
  const fs=()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle("vp-fs",!!((fe&&fe!==document.documentElement&&fe!==document.body)||document.querySelector(".vp-pseudo")));};
+
+ // ---- MCQ / গেমে YouTube · PDF · লিংক বাটন ----
+ window._embData={};
+ window.embOk=v=>/^data:application\/pdf;base64,/i.test(v)?v:(/^(https?:\/\/|\/media\/)/i.test(v)?v.slice(0,500):"");
+ window.embValue=p=>_embData[p]||(((document.getElementById(p+"Embed")||{}).value)||"").trim();
+ window.embPick=function(p,mode){const inp=document.getElementById(p+"Embed"),info=document.getElementById(p+"EmbInfo");if(!inp)return;
+  if(mode==="clear"){inp.value="";inp.classList.add("hidden");delete _embData[p];if(info)info.textContent="";return;}
+  if(mode==="pdf"){const f=document.getElementById(p+"EmbFile");if(f)f.click();return;}
+  delete _embData[p];inp.classList.remove("hidden");inp.placeholder=mode==="yt"?"https://youtube.com/watch?v=… বা youtu.be/…":"https://… (PDF / Drive / যেকোনো এমবেড লিংক)";inp.focus();if(info)info.textContent=mode==="yt"?"▶️ YouTube লিংক দিন":"🔗 লিংক দিন";};
+ window.embFile=function(p,f){const file=f.files&&f.files[0];if(!file)return;
+  if(file.type!=="application/pdf"){toast("শুধু PDF ফাইল দিন","err");f.value="";return;}
+  if(file.size>25*1048576){toast("ফাইল ২৫ MB এর বেশি","err");f.value="";return;}
+  const r=new FileReader();r.onload=()=>{_embData[p]=r.result;const inp=document.getElementById(p+"Embed");inp.value="";inp.classList.add("hidden");document.getElementById(p+"EmbInfo").textContent="✅ "+file.name+" ("+(file.size/1048576).toFixed(1)+" MB) বাছা হয়েছে";};r.readAsDataURL(file);};
  // ---- ল্যান্ডস্কেপ / পোর্ট্রেট বাটন ----
  const isLand=()=>((screen.orientation&&screen.orientation.type)||"").startsWith("landscape")||innerWidth>innerHeight;
  const rotLabel=()=>{const b=document.getElementById("rotBtn");if(b)b.textContent=isLand()?"📱 পোর্ট্রেট":"🔄 ল্যান্ডস্কেপ";};
