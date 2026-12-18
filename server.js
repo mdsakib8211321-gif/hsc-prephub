@@ -14,6 +14,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+let webpush = null; try { webpush = require("web-push"); } catch { console.log("web-push না থাকায় নোটিফিকেশন বন্ধ (npm i web-push)"); }
 const https = require("https");
 const mongoose = require("mongoose");
 const { promisify } = require("util");
@@ -317,12 +318,11 @@ function viewFor(role, me) {
     const { adminPassHash, ...rest } = state;   // ekta purono field, r kono hash client-ke pathano hoy na
     return { ...rest, admins: state.admins.map(pubAdmin), theme: state.theme };
   }
+  const lockCopy = (c) => { const x = JSON.parse(JSON.stringify(c)); x.materials = arr(x.materials).map((m) => (m.locked || (me && arr(m.lockedFor).includes(me.id)) ? { id: m.id, type: m.type, title: m.title, locked: true, url: "", desc: "" } : (delete m.lockedFor, m))); return x; };
   const approved = new Set(me ? state.payments.filter((p) => p.studentId === me.id && p.status === "Approved").map((p) => p.courseId) : []);
   const draftIds = new Set(state.courses.filter((c) => c.draft === true).map((c) => c.id));   // draft course student-ke pathano hoy na
-  const mask = (c) => arr(c.materials).some((m) => m.locked)      // lock kora material-er link/likha student-ke pathano hoy na
-    ? { ...c, materials: c.materials.map((m) => (m.locked ? { id: m.id, type: m.type, title: m.title, desc: "", url: "", locked: true } : m)) } : c;
   const courses = state.courses.filter((c) => c.draft !== true).map((c) => {
-    if (Number(c.price) <= 0 || approved.has(c.id)) return mask(c);
+    if (Number(c.price) <= 0 || approved.has(c.id)) return arr(c.materials).some((m) => m.locked || arr(m.lockedFor).length) ? lockCopy(c) : c;
     const copy = JSON.parse(JSON.stringify(c)); // lock kora course-er paid class-er source pathano hoy na
     arr(copy.chapters).forEach((ch) => arr(ch.classes).forEach((cl) => { if (!cl.isFree) { cl.videoSource = ""; cl.pdfs = []; } }));
     copy.materials = [];                       // course kena na thakle material dekha jay na
@@ -401,11 +401,18 @@ function finalizeGameItems(type, items) {                 // sort: 2-3 bibhag, p
   const cats = Object.keys(cnt).filter((c) => cnt[c] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
   return cats.length >= 2 ? items.filter((i) => cats.includes(i.cat)) : [];
 }
-const cleanEmbed = (u) => { u = str(u, 500).trim(); return /^https:\/\//i.test(u) || /^\/media\//.test(u) ? u : ""; };
+function cleanMedia(m) {
+  if (!isObj(m)) return null;
+  const yt = str(m.yt, 300).trim(), pdf = str(m.pdf, 2000).trim(), o = {};
+  if (/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(yt)) o.yt = yt;
+  if (/^https?:\/\//i.test(pdf)) o.pdf = pdf;
+  return o.yt || o.pdf ? o : null;
+}
 function cleanGame(g) {
   if (!GAME_MIN[g.type]) return null;
-  const out = { id: str(g.id, 64) || uid(), type: g.type, title: str(g.title, 120).trim(), draft: g.draft === true, embed: cleanEmbed(g.embed), items: [] };
+  const out = { id: str(g.id, 64) || uid(), type: g.type, title: str(g.title, 120).trim(), draft: g.draft === true, items: [] };
   if (!out.title) return null;
+  const em = str(g.embed, 500).trim(); if (/^https?:\/\//i.test(em)) out.embed = em;
   const seen = new Set();
   for (const x of arr(g.items).slice(0, 300)) { const r = gameItem(g.type, x, false); if (r && !seen.has(r.key)) { seen.add(r.key); out.items.push(r.item); } }
   out.items = finalizeGameItems(g.type, out.items);
@@ -420,8 +427,10 @@ function cleanMaterials(list) {
     if (!isObj(m)) continue;
     const type = MAT_TYPES.includes(m.type) ? m.type : "other";
     const url = str(m.url, 2000).trim();
-    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "", locked: m.locked === true };
+    const item = { id: str(m.id, 64) || uid(), type, title: str(m.title, 150).trim(), desc: str(m.desc, type === "note" ? 4000 : 500).trim(), url: /^(https?:\/\/|\/media\/)/i.test(url) ? url : "" };
     if (!item.title || (type !== "note" && !item.url) || seen.has(item.id)) continue;
+    if (m.locked === true) item.locked = true;
+    const lf = arr(m.lockedFor).map((x) => str(x, 64)).filter(Boolean).slice(0, 3000); if (lf.length) item.lockedFor = lf;
     seen.add(item.id); out.push(item);
   }
   return out;
@@ -487,13 +496,14 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   const perms = adminPerms(sess);                 // null = full access (owner / purono session)
   const can = (key) => !perms || perms[key];
   const newRev = state.rev + 1;
+  const oldNoticeIds = new Set(state.notices.map((n) => n.id)), oldMsg = new Map(state.messages.map((m) => [m.id, m.reply || ""]));
 
   if (can("courses")) {
     state.courses = (await walkMedia(arr(inc.courses).filter(isObj))).map((c) => { c.materials = cleanMaterials(c.materials); c.robotId = str(c.robotId, 64); return c; });   // async kaj age, tarpor sob sync
     state.robots = (await walkMedia(arr(inc.robots).filter(isObj))).slice(0, 30).map(cleanRobot).filter(Boolean);
   }
   if (can("notices")) state.notices = arr(inc.notices).filter(isObj).map((n) => { if (!n.id) n.id = uid(); return n; });
-  if (can("quizzes")) state.quizzes = arr(inc.quizzes).filter(isObj);
+  if (can("quizzes")) state.quizzes = arr(inc.quizzes).filter(isObj).map((q) => { q.media = cleanMedia(q.media); return q; });
   if (can("quizzes")) state.games = arr(inc.games).filter(isObj).slice(0, 200).map(cleanGame).filter(Boolean);   // gem set-o "quizzes" permission-e
   if (can("payments") && isObj(inc.numbers)) state.numbers = { bkash: str(inc.numbers.bkash, 40), nagad: str(inc.numbers.nagad, 40) };
   if (can("settings") && THEMES.includes(inc.theme)) state.theme = inc.theme;
@@ -516,7 +526,9 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   const gone = new Set();
   for (const o of oldStudents) { const n = nowById.get(o.id); if (!n || n.pinHash !== o.pinHash) gone.add(o.id); }
   if (gone.size) revokeWhere((s) => s.role === "student" && gone.has(s.studentId));
-  state.progress = state.progress.filter((p) => nowById.has(p.studentId));   // chole jawa student-er progress muchhe dao
+  state.progress = state.progress.filter((p) => nowById.has(p.studentId));
+  state.notices.filter((n) => !oldNoticeIds.has(n.id)).forEach((n) => pushSend({}, { title: "📢 " + str(n.title, 80), body: str(n.body, 140), url: "/" }));
+  state.messages.forEach((m) => { if (!m.studentId) return; const isNew = !oldMsg.has(m.id), replied = m.reply && m.reply !== oldMsg.get(m.id); if (isNew || replied) pushSend({ studentId: m.studentId }, { title: replied ? "💬 অ্যাডমিনের উত্তর" : "💬 নতুন মেসেজ", body: str(replied ? m.reply : m.message, 140), url: "/" }); });   // chole jawa student-er progress muchhe dao
   state.rev = newRev;
   await saveState();
 }
@@ -729,18 +741,27 @@ function parseAiGameItems(type, text, count) {
   return finalizeGameItems(type, out).map((i) => { if (i.explanation !== undefined) delete i.explanation; return i; });
 }
 
-const TTS_VOICES = ["Kore", "Puck", "Leda", "Zephyr", "Charon", "Fenrir", "Aoede"];
-const ttsCache = new Map();
-async function geminiTts(text, voice) {
+
+/* ---------- Web Push (নোটিফিকেশন) ---------- */
+let vapidReady = null, vapidPub = "";
+async function pushInit() {
+  if (!webpush || !dbh) return false;
+  if (vapidReady !== null) return vapidReady;
   try {
-    const r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", { "x-goog-api-key": GEMINI_KEY },
-      { contents: [{ parts: [{ text: "Say in clear, warm, cheerful Bengali, like a friendly little robot helper: " + text }] }],
-        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }, 30000);
-    if (r.status >= 300) { console.error("tts", r.status, r.body.slice(0, 200)); return null; }
-    const part = arr(JSON.parse(r.body)?.candidates?.[0]?.content?.parts).find((x) => x?.inlineData?.data);
-    return part ? Buffer.from(part.inlineData.data, "base64") : null;
-  } catch (e) { console.error("tts failed:", e.message); return null; }
+    let v = await dbh.collection("settings").findOne({ _id: "vapid" });
+    if (!v) { const k = webpush.generateVAPIDKeys(); v = { _id: "vapid", pub: k.publicKey, priv: k.privateKey }; await dbh.collection("settings").insertOne(v); }
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@hscprephub.app", v.pub, v.priv); vapidPub = v.pub; vapidReady = true;
+  } catch (e) { console.error("push init failed:", e.message); vapidReady = false; }
+  return vapidReady;
 }
+async function pushSend(filter, payload) {
+  try {
+    if (!(await pushInit())) return;
+    const subs = await dbh.collection("pushSubs").find(filter).toArray(), body = JSON.stringify(payload);
+    await Promise.all(subs.map(async (s) => { try { await webpush.sendNotification(s.sub, body); } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await dbh.collection("pushSubs").deleteOne({ _id: s._id }); } }));
+  } catch (e) { console.error("push failed:", e.message); }
+}
+
 async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname, M = req.method;
@@ -748,6 +769,17 @@ async function route(req, res) {
   if ((M === "GET" || M === "HEAD") && (p === "/" || p === "/index.html")) return serveIndex(req, res);
   if ((M === "GET" || M === "HEAD") && p.startsWith("/media/")) return serveMedia(req, res, p);
   if (M === "GET" && p === "/favicon.ico") { res.writeHead(204); return res.end(); }
+  if (M === "GET" && p === "/api/push/key") { await pushInit(); return json(res, 200, { key: vapidPub }); }
+  if (M === "POST" && p === "/api/push/subscribe") {
+    const sess = getSession(req); if (!sess || sess.role !== "student") return json(res, 401, { error: "session" });
+    const b = await readJson(req), s = b && b.sub;
+    if (!s || !/^https:\/\//.test(String(s.endpoint || "")) || !isObj(s.keys) || !(await pushInit())) return json(res, 400, { error: "bad_request" });
+    const id = sha256(s.endpoint);
+    await dbh.collection("pushSubs").replaceOne({ _id: id }, { _id: id, studentId: sess.studentId, sub: { endpoint: s.endpoint, keys: { p256dh: str(s.keys.p256dh, 200), auth: str(s.keys.auth, 100) } }, at: new Date() }, { upsert: true });
+    return json(res, 200, { ok: true });
+  }
+  const STATIC = { "/manifest.webmanifest": ["application/manifest+json", "manifest.webmanifest"], "/sw.js": ["application/javascript; charset=utf-8", "sw.js"], "/icon-192.png": ["image/png", "icon-192.png"], "/icon-512.png": ["image/png", "icon-512.png"] };
+  if ((M === "GET" || M === "HEAD") && STATIC[p]) return fs.readFile(path.join(__dirname, "public", STATIC[p][1]), (e, b) => { if (e) return json(res, 404, { error: "not_found" }); res.writeHead(200, { "Content-Type": STATIC[p][0], "Cache-Control": p === "/sw.js" ? "no-cache" : "public, max-age=86400", "Service-Worker-Allowed": "/", "X-Content-Type-Options": "nosniff" }); res.end(M === "HEAD" ? undefined : b); });
   if (M === "GET" && p === "/api/health") return json(res, 200, { ok: true });
 
   if (M === "GET" && p === "/api/state") {
@@ -987,22 +1019,6 @@ async function route(req, res) {
     const url = await externalize(data);
     if (typeof url !== "string" || !url.startsWith("/media/")) return json(res, 400, { error: "bad_image" });
     return json(res, 200, { ok: true, url });
-  }
-
-  /* ---------- notun: robot-er sundor voice (Gemini TTS, 24kHz PCM) ---------- */
-  if (M === "POST" && p === "/api/robot/tts") {
-    const sess = getSession(req);
-    if (!sess) return json(res, 401, sessionBody(req));
-    if (!GEMINI_KEY) return json(res, 503, { error: "ai_not_configured" });
-    if (aiLimited("tts|" + (sess.studentId || sess.adminId || "x"), 150)) return json(res, 429, { error: "rate_limited" });
-    const b = await readJson(req);
-    const text = str(b.text, 240).replace(/[<>]/g, "").trim();
-    const voice = TTS_VOICES.includes(b.voice) ? b.voice : "Kore";
-    if (!text) return json(res, 400, { error: "bad_request" });
-    const ck = voice + "|" + text; let pcm = ttsCache.get(ck);
-    if (!pcm) { pcm = await geminiTts(text, voice); if (!pcm) return json(res, 503, { error: "tts_failed" }); ttsCache.set(ck, pcm); if (ttsCache.size > 150) ttsCache.delete(ttsCache.keys().next().value); }
-    res.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=86400", "Content-Length": pcm.length });
-    return res.end(pcm);
   }
 
   /* ---------- notun: AI connection test (kon model/key-e ki problem) ---------- */
