@@ -401,6 +401,7 @@ function finalizeGameItems(type, items) {                 // sort: 2-3 bibhag, p
   const cats = Object.keys(cnt).filter((c) => cnt[c] >= 2).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
   return cats.length >= 2 ? items.filter((i) => cats.includes(i.cat)) : [];
 }
+function cleanEmbed(v) { const e = str(v, 2000).trim(); return /^(https?:\/\/|\/media\/)/i.test(e) ? e.slice(0, 500) : ""; }
 function cleanMedia(m) {
   if (!isObj(m)) return null;
   const yt = str(m.yt, 300).trim(), pdf = str(m.pdf, 2000).trim(), o = {};
@@ -412,7 +413,7 @@ function cleanGame(g) {
   if (!GAME_MIN[g.type]) return null;
   const out = { id: str(g.id, 64) || uid(), type: g.type, title: str(g.title, 120).trim(), draft: g.draft === true, items: [] };
   if (!out.title) return null;
-  const em = str(g.embed, 500).trim(); if (/^https?:\/\//i.test(em)) out.embed = em;
+  const em = cleanEmbed(g.embed); if (em) out.embed = em;
   const seen = new Set();
   for (const x of arr(g.items).slice(0, 300)) { const r = gameItem(g.type, x, false); if (r && !seen.has(r.key)) { seen.add(r.key); out.items.push(r.item); } }
   out.items = finalizeGameItems(g.type, out.items);
@@ -503,8 +504,8 @@ async function applyAdminState(inc, baseRev, replace, sess) {
     state.robots = (await walkMedia(arr(inc.robots).filter(isObj))).slice(0, 30).map(cleanRobot).filter(Boolean);
   }
   if (can("notices")) state.notices = arr(inc.notices).filter(isObj).map((n) => { if (!n.id) n.id = uid(); return n; });
-  if (can("quizzes")) state.quizzes = arr(inc.quizzes).filter(isObj).map((q) => { q.media = cleanMedia(q.media); return q; });
-  if (can("quizzes")) state.games = arr(inc.games).filter(isObj).slice(0, 200).map(cleanGame).filter(Boolean);   // gem set-o "quizzes" permission-e
+  if (can("quizzes")) state.quizzes = (await walkMedia(arr(inc.quizzes).filter(isObj))).map((q) => { q.media = cleanMedia(q.media); q.embed = cleanEmbed(q.embed); return q; });
+  if (can("quizzes")) state.games = (await walkMedia(arr(inc.games).filter(isObj).slice(0, 200))).map(cleanGame).filter(Boolean);   // gem set-o "quizzes" permission-e
   if (can("payments") && isObj(inc.numbers)) state.numbers = { bkash: str(inc.numbers.bkash, 40), nagad: str(inc.numbers.nagad, 40) };
   if (can("settings") && THEMES.includes(inc.theme)) state.theme = inc.theme;
   if (typeof inc.adminUser === "string" && inc.adminUser.trim()) state.adminUser = inc.adminUser.trim().slice(0, 100);
