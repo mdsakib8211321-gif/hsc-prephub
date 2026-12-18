@@ -1181,7 +1181,7 @@ header{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="polish-r11">
 body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif}
-button{min-height:40px}input,select,textarea{border-radius:14px}
+input,select,textarea{border-radius:14px}
 .modal{max-width:min(620px,96vw)}
 .mat-item.locked{opacity:.75;border-style:dashed;cursor:not-allowed}
 .emb-wrap{margin:8px 0}.emb{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
@@ -1198,7 +1198,7 @@ html[data-theme="dark"][data-color="glass"] :is(#adminView [id^="admin-"],#stude
 html[data-theme="dark"][data-color="glass"] :is(input,select,textarea){background:#0d1626!important;border:1px solid #2a3858!important;color:#e6edf7!important}
 html[data-theme="dark"][data-color="glass"] header{background:#0f1829!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* robot: পরিষ্কার সলিড ডিজাইন */
-.rbt{z-index:2147483000!important;width:84px}.rbt-body{filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.rbt{z-index:2147483000!important;width:72px}.rbt-body{width:62px!important;height:74px!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
 .rbt-x{position:absolute!important;top:-6px;right:-4px;width:24px!important;height:24px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:.7rem!important;display:grid;place-items:center;background:#fff!important;color:#475569!important;border:1px solid #e2e8f0!important;box-shadow:0 3px 8px rgba(0,0,0,.2)!important}
 .rbt.min .rbt-x{position:static!important;width:46px!important;height:46px!important;font-size:1.4rem!important}
 .rbt-bub{background:#fff!important;color:#1b2540!important;border:0!important;border-radius:18px!important;box-shadow:0 12px 28px -10px rgba(0,0,0,.4)!important;font-weight:600;font-size:.86rem}
@@ -1213,6 +1213,24 @@ html[data-theme="dark"][data-color="glass"] header{background:#0f1829!important;
 #rbtMenu .rbm-item.now{box-shadow:inset 0 0 0 2px #ef4444!important}
 #rbtMenu textarea{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 body.vp-fs .rbt,body.vp-fs #rbtMenu{display:none!important}
+/* ===== সাইজ ঠিক করা (r12) ===== */
+.vp .vp-btn{min-width:30px;height:30px;min-height:0;padding:0 4px;border-radius:8px}
+.vp .vp-btn svg{width:17px;height:17px}.vp .vp-btn span{font-size:.66rem}
+.vp-controls{padding:22px 6px 4px;gap:0}
+.vp-seekrow{gap:6px}.vp-time{font-size:.68rem;min-width:30px}
+.vp-row{flex-wrap:nowrap;gap:2px}.vp-grp{flex-wrap:nowrap;gap:0}
+@media(max-width:640px){.vp-vol,.vp-pip-btn,.vp-theater-btn{display:none!important}}
+.vp-big{width:54px;height:54px}.vp-big svg{width:28px;height:28px}
+.modal .ghost.sm{width:34px;height:34px;min-height:0;padding:0;border-radius:50%!important;font-size:.9rem;flex:none}
+.vp-below{gap:8px}
+.vp-close{flex:1 1 100%;min-width:0;min-height:0;padding:9px 14px;font-size:.88rem}
+.vp-below .sm{min-height:0;padding:8px 12px;font-size:.82rem}
+.vpx{padding:10px 12px;margin:8px 0}.vpx>b,.vpx summary{font-size:.92rem}
+.vpx .sm{min-height:0;padding:6px 10px;font-size:.8rem}.vpx-row{padding:5px 0;font-size:.88rem}
+.vp-status{font-size:.7rem}
+@media(hover:none){.vp-status span:last-child{display:none}}
+.rbt-bub{bottom:82px!important;font-size:.78rem!important;max-width:180px!important;padding:7px 10px!important}
+
 #pwaBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:#fff;color:#1b2540;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);font-weight:600;font-size:.9rem}
 [data-theme="dark"] #pwaBar{background:#16203a;color:#e6edf7}
 #pwaBar button{min-height:36px;padding:6px 14px;border-radius:999px}
