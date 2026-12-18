@@ -5952,6 +5952,50 @@ async function init() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pollState(); });
   window.addEventListener("online", () => pollState(true));
 }
+/* ===== r11 additions ===== */
+
+(function(){
+ try{
+ // ---- রোবটে ট্যাপ করলে মেনু খুলেই বন্ধ হওয়া (ghost click) ঠেকানো ----
+ let rbOpenT=0;const _rbShow=rbShow;rbShow=function(){if(!document.getElementById("rbtMenu"))rbOpenT=Date.now();return _rbShow.apply(this,arguments);};
+ ["click","pointerup","mouseup","touchend"].forEach(t=>document.addEventListener(t,e=>{if(Date.now()-rbOpenT<700&&e.target&&e.target.closest&&e.target.closest("#rbtMenu")){e.stopPropagation();e.preventDefault();}},true));
+ const fs=()=>document.body.classList.toggle("vp-fs",!!(document.fullscreenElement||document.webkitFullscreenElement||document.querySelector(".vp-pseudo")));
+ document.addEventListener("fullscreenchange",fs);document.addEventListener("webkitfullscreenchange",fs);setInterval(fs,700);
+ // ---- মিডিয়া এমবেড (YouTube / PDF) ----
+ const yid=u=>{const m=/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||"");return m?m[1]:"";};
+ const pdfSrc=u=>{const d=/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);if(d)return"https://drive.google.com/file/d/"+d[1]+"/preview";const abs=String(u).startsWith("/")?location.origin+u:u;return"https://docs.google.com/viewer?embedded=true&url="+encodeURIComponent(abs);};
+ // ---- ভিডিও প্লেয়ারের নিচে PDF + ম্যাটেরিয়াল বক্স ----
+ window.vpPdfView=function(enc){const u=decodeURIComponent(enc),f=document.getElementById("vpPdfFrame");if(f)f.innerHTML=`<div class="emb pdf" style="margin-top:8px"><iframe src="${esc(pdfSrc(u))}"></iframe></div>`;};
+ window.vpMatBox=function(c,cl){
+  const pdfs=(cl.pdfs||[]).filter(matOk),mats=(c.materials||[]).filter(m=>m.locked||m.type==="note"||matOk(m.url));let h="";
+  if(pdfs.length)h+=`<div class="vpx"><b>📄 এই ক্লাসের PDF</b>${pdfs.map((u,i)=>`<div class="vpx-row"><span>PDF ${i+1}</span><button type="button" class="secondary sm" onclick="vpPdfView('${encodeURIComponent(u)}')">👁 দেখুন</button><a class="vpx-a" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ নতুন ট্যাব</a></div>`).join("")}<div id="vpPdfFrame"></div></div>`;
+  if(mats.length)h+=`<details class="vpx" open><summary>📦 ম্যাটেরিয়াল বক্স (${mats.length}টি)</summary>${mats.map(m=>{const ic=(MAT_META[m.type]||MAT_META.other)[0];
+   if(m.locked)return`<div class="vpx-row" onclick="toast('🔒 এই ম্যাটেরিয়াল লক করা আছে','err')"><span>🔒 ${esc(m.title)}</span><small class="muted">লকড</small></div>`;
+   if(m.type==="note")return`<div class="vpx-row" role="button" onclick="openNote('${c.id}','${m.id}')"><span>${ic} ${esc(m.title)}</span><span class="vpx-a">পড়ুন</span></div>`;
+   return`<a class="vpx-row" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer"><span>${ic} ${esc(m.title)}</span><span class="vpx-a">খুলুন ↗</span></a>`;}).join("")}</details>`;
+  return h;};
+ // ---- ম্যাটেরিয়াল লক ----
+ window.matLF=[];
+ const lfR=()=>{const b=document.getElementById("matLfChips");if(!b)return;b.innerHTML=matLF.map(id=>{const s=db.students.find(x=>x.id===id);return`<span class="cchip" style="cursor:pointer" onclick="matLfDel('${id}')">🔒 ${esc(s?s.name:id)} ✕</span>`;}).join("")||`<span class="muted small">কেউ বাছাই করা নেই</span>`;};
+ window.matLfSearch=function(v){v=v.trim().toLowerCase();const r=document.getElementById("matLfRes");if(!v){r.innerHTML="";return;}r.innerHTML=db.students.filter(s=>!matLF.includes(s.id)&&(((s.name||"").toLowerCase().includes(v))||((s.email||"").toLowerCase().includes(v)))).slice(0,8).map(s=>`<button type="button" class="secondary sm" onclick="matLfAdd('${s.id}')">${esc(s.name)} · ${esc(s.email||"")}</button>`).join("");};
+ window.matLfAdd=id=>{matLF.push(id);const i=document.getElementById("matLfSearch");if(i)i.value="";document.getElementById("matLfRes").innerHTML="";lfR();};
+ window.matLfDel=id=>{matLF=matLF.filter(x=>x!==id);lfR();};
+ const om=window.openMaterialModal;window.openMaterialModal=function(cid,mid){om.apply(this,arguments);const c=db.courses.find(x=>x.id===cid),m=c&&(c.materials||[]).find(x=>x.id===mid);matLF=((m&&m.lockedFor)||[]).slice();lfR();};
+ // ---- অ্যাপ ইন্সটল (PWA) + নোটিফিকেশন ----
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+ let dip=null,dismissed=false;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;});
+ const b64=s=>{const r=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)));};
+ async function subscribe(){try{if(!("PushManager" in window)||!studentToken)return false;const reg=await navigator.serviceWorker.ready,k=await api("/api/push/key");if(!k.ok||!k.data.key)return false;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.data.key)});const r=await api("/api/push/subscribe",{method:"POST",token:studentToken,body:{sub:s.toJSON()}});return r.ok;}catch(e){return false;}}
+ window.pwaNotif=function(){if(!("Notification" in window))return toast("এই ব্রাউজারে নোটিফিকেশন চলে না","err");Notification.requestPermission().then(p=>{if(p!=="granted")return toast("নোটিফিকেশনের অনুমতি দেওয়া হয়নি","err");subscribe().then(ok=>{toast(ok?"🔔 নোটিফিকেশন চালু হয়েছে":"নোটিফিকেশন চালু করা যায়নি","ok");pwaBar();});});};
+ window.pwaInstall=function(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{dip=null;pwaBar();});};
+ function pwaBar(){let b=document.getElementById("pwaBar");const needN="Notification" in window&&Notification.permission==="default",show=!!currentStudent&&!dismissed&&(needN||dip);
+  if(!show){if(b)b.remove();return;}if(!b){b=document.createElement("div");b.id="pwaBar";document.body.appendChild(b);}
+  b.innerHTML=(needN?`<button onclick="pwaNotif()">🔔 নোটিফিকেশন চালু করুন</button>`:"")+(dip?`<button class="secondary" onclick="pwaInstall()">📲 অ্যাপ ইন্সটল করুন</button>`:"")+`<button class="secondary" onclick="dismissed=true;this.parentNode.remove()" aria-label="বন্ধ">✕</button>`;}
+ window.dismissed=false;Object.defineProperty(window,"dismissed",{get:()=>dismissed,set:v=>{dismissed=v;}});
+ let subbed=false;setInterval(()=>{pwaBar();if(!subbed&&currentStudent&&"Notification" in window&&Notification.permission==="granted"){subbed=true;subscribe();}},2500);
+ }catch(err){console.error("polish init",err);}
+})();
+
 init();
 })();
 </script>
@@ -6077,55 +6121,6 @@ try {
   localStorage.removeItem("hsc_offline_user");
   
 } catch (e) {}
-</script>
-<script id="polish-r11-js">
-(function(){
- // ---- রোবটের রোবটিক ভয়েস ----
- Object.assign(RB_VOICE,{"r-robi":[.7,.9],"r-spark":[.95,1],"r-minty":[.8,.88],"r-candy":[1.1,.97],"r-cosmo":[.55,.86]});
- function beep(){try{const A=window.__rbA||(window.__rbA=new(window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain(),t=A.currentTime;o.type="square";o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(980,t+.09);g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(A.destination);o.start();o.stop(t+.17);}catch(e){}}
- function pick(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];let b=null,bs=-1;vs.forEach(v=>{if(!/^bn/i.test(v.lang))return;let s=10;if(/google|neural|natural|online|wavenet/i.test(v.name))s+=4;if(/bd/i.test(v.lang))s++;if(s>bs){bs=s;b=v;}});return b;}
- window.rbSpeak=function(text){
-  if(!rbVoiceOn||!window.speechSynthesis||!mascot)return;
-  const clean=String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,"").replace(/[<>“”"]/g,"").trim();if(!clean)return;
-  try{speechSynthesis.cancel();beep();const v=pick(),pr=RB_VOICE[mascot.rid]||[.75,.92],el=mascot.el,parts=clean.split(/(?<=[।.!?,;])\s*/).filter(Boolean);
-   parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:"bn-BD";if(v)u.voice=v;u.pitch=pr[0];u.rate=pr[1];if(i===0)u.onstart=()=>el.classList.add("talking");if(i===parts.length-1)u.onend=u.onerror=()=>el.classList.remove("talking");speechSynthesis.speak(u);});
-  }catch(e){}
- };
- const fs=()=>document.body.classList.toggle("vp-fs",!!(document.fullscreenElement||document.webkitFullscreenElement||document.querySelector(".vp-pseudo")));
- document.addEventListener("fullscreenchange",fs);document.addEventListener("webkitfullscreenchange",fs);setInterval(fs,700);
- // ---- মিডিয়া এমবেড (YouTube / PDF) ----
- const yid=u=>{const m=/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||"");return m?m[1]:"";};
- const pdfSrc=u=>{const d=/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);if(d)return"https://drive.google.com/file/d/"+d[1]+"/preview";const abs=String(u).startsWith("/")?location.origin+u:u;return"https://docs.google.com/viewer?embedded=true&url="+encodeURIComponent(abs);};
- // ---- ভিডিও প্লেয়ারের নিচে PDF + ম্যাটেরিয়াল বক্স ----
- window.vpPdfView=function(enc){const u=decodeURIComponent(enc),f=document.getElementById("vpPdfFrame");if(f)f.innerHTML=`<div class="emb pdf" style="margin-top:8px"><iframe src="${esc(pdfSrc(u))}"></iframe></div>`;};
- window.vpMatBox=function(c,cl){
-  const pdfs=(cl.pdfs||[]).filter(matOk),mats=(c.materials||[]).filter(m=>m.locked||m.type==="note"||matOk(m.url));let h="";
-  if(pdfs.length)h+=`<div class="vpx"><b>📄 এই ক্লাসের PDF</b>${pdfs.map((u,i)=>`<div class="vpx-row"><span>PDF ${i+1}</span><button type="button" class="secondary sm" onclick="vpPdfView('${encodeURIComponent(u)}')">👁 দেখুন</button><a class="vpx-a" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ নতুন ট্যাব</a></div>`).join("")}<div id="vpPdfFrame"></div></div>`;
-  if(mats.length)h+=`<details class="vpx" open><summary>📦 ম্যাটেরিয়াল বক্স (${mats.length}টি)</summary>${mats.map(m=>{const ic=(MAT_META[m.type]||MAT_META.other)[0];
-   if(m.locked)return`<div class="vpx-row" onclick="toast('🔒 এই ম্যাটেরিয়াল লক করা আছে','err')"><span>🔒 ${esc(m.title)}</span><small class="muted">লকড</small></div>`;
-   if(m.type==="note")return`<div class="vpx-row" role="button" onclick="openNote('${c.id}','${m.id}')"><span>${ic} ${esc(m.title)}</span><span class="vpx-a">পড়ুন</span></div>`;
-   return`<a class="vpx-row" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer"><span>${ic} ${esc(m.title)}</span><span class="vpx-a">খুলুন ↗</span></a>`;}).join("")}</details>`;
-  return h;};
- // ---- ম্যাটেরিয়াল লক ----
- window.matLF=[];
- const lfR=()=>{const b=document.getElementById("matLfChips");if(!b)return;b.innerHTML=matLF.map(id=>{const s=db.students.find(x=>x.id===id);return`<span class="cchip" style="cursor:pointer" onclick="matLfDel('${id}')">🔒 ${esc(s?s.name:id)} ✕</span>`;}).join("")||`<span class="muted small">কেউ বাছাই করা নেই</span>`;};
- window.matLfSearch=function(v){v=v.trim().toLowerCase();const r=document.getElementById("matLfRes");if(!v){r.innerHTML="";return;}r.innerHTML=db.students.filter(s=>!matLF.includes(s.id)&&(((s.name||"").toLowerCase().includes(v))||((s.email||"").toLowerCase().includes(v)))).slice(0,8).map(s=>`<button type="button" class="secondary sm" onclick="matLfAdd('${s.id}')">${esc(s.name)} · ${esc(s.email||"")}</button>`).join("");};
- window.matLfAdd=id=>{matLF.push(id);const i=document.getElementById("matLfSearch");if(i)i.value="";document.getElementById("matLfRes").innerHTML="";lfR();};
- window.matLfDel=id=>{matLF=matLF.filter(x=>x!==id);lfR();};
- const om=window.openMaterialModal;window.openMaterialModal=function(cid,mid){om.apply(this,arguments);const c=db.courses.find(x=>x.id===cid),m=c&&(c.materials||[]).find(x=>x.id===mid);matLF=((m&&m.lockedFor)||[]).slice();lfR();};
- // ---- অ্যাপ ইন্সটল (PWA) + নোটিফিকেশন ----
- if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
- let dip=null,dismissed=false;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;});
- const b64=s=>{const r=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)));};
- async function subscribe(){try{if(!("PushManager" in window)||!studentToken)return false;const reg=await navigator.serviceWorker.ready,k=await api("/api/push/key");if(!k.ok||!k.data.key)return false;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.data.key)});const r=await api("/api/push/subscribe",{method:"POST",token:studentToken,body:{sub:s.toJSON()}});return r.ok;}catch(e){return false;}}
- window.pwaNotif=function(){if(!("Notification" in window))return toast("এই ব্রাউজারে নোটিফিকেশন চলে না","err");Notification.requestPermission().then(p=>{if(p!=="granted")return toast("নোটিফিকেশনের অনুমতি দেওয়া হয়নি","err");subscribe().then(ok=>{toast(ok?"🔔 নোটিফিকেশন চালু হয়েছে":"নোটিফিকেশন চালু করা যায়নি","ok");pwaBar();});});};
- window.pwaInstall=function(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{dip=null;pwaBar();});};
- function pwaBar(){let b=document.getElementById("pwaBar");const needN="Notification" in window&&Notification.permission==="default",show=!!currentStudent&&!dismissed&&(needN||dip);
-  if(!show){if(b)b.remove();return;}if(!b){b=document.createElement("div");b.id="pwaBar";document.body.appendChild(b);}
-  b.innerHTML=(needN?`<button onclick="pwaNotif()">🔔 নোটিফিকেশন চালু করুন</button>`:"")+(dip?`<button class="secondary" onclick="pwaInstall()">📲 অ্যাপ ইন্সটল করুন</button>`:"")+`<button class="secondary" onclick="dismissed=true;this.parentNode.remove()" aria-label="বন্ধ">✕</button>`;}
- window.dismissed=false;Object.defineProperty(window,"dismissed",{get:()=>dismissed,set:v=>{dismissed=v;}});
- let subbed=false;setInterval(()=>{pwaBar();if(!subbed&&currentStudent&&"Notification" in window&&Notification.permission==="granted"){subbed=true;subscribe();}},2500);
-})();
 </script>
 </body>
 </html>
