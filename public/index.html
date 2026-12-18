@@ -1230,6 +1230,20 @@ body.vp-fs .rbt,body.vp-fs #rbtMenu{display:none!important}
 .vp-status{font-size:.7rem}
 @media(hover:none){.vp-status span:last-child{display:none}}
 .rbt-bub{bottom:82px!important;font-size:.78rem!important;max-width:180px!important;padding:7px 10px!important}
+/* ===== ল্যান্ডস্কেপ / পোর্ট্রেট (r13) ===== */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#rotBtn{white-space:nowrap}
+@media (orientation:landscape) and (max-height:560px){
+ header{padding-top:6px!important;padding-bottom:6px!important}
+ .modal{width:min(96vw,980px)!important;max-width:96vw!important;max-height:94vh!important;overflow:auto}
+ .stack:has(>#vp){display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:14px;row-gap:8px;align-items:start}
+ .stack:has(>#vp)>*{grid-column:2}
+ .stack:has(>#vp)>.row.between{grid-column:1/-1}
+ .stack:has(>#vp)>#vp{grid-column:1;grid-row:2/span 6;position:sticky;top:0}
+ .rbt{bottom:12px!important}
+ #rbtMenu{left:auto!important;right:8px!important;width:min(420px,60vw)!important;bottom:8px!important;max-height:90vh!important}
+ #pwaBar{left:auto;right:10px;bottom:8px;max-width:60vw}
+}
 
 #pwaBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:#fff;color:#1b2540;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);font-weight:600;font-size:.9rem}
 [data-theme="dark"] #pwaBar{background:#16203a;color:#e6edf7}
@@ -5977,7 +5991,21 @@ async function init() {
  // ---- রোবটে ট্যাপ করলে মেনু খুলেই বন্ধ হওয়া (ghost click) ঠেকানো ----
  let rbOpenT=0;const _rbShow=rbShow;rbShow=function(){if(!document.getElementById("rbtMenu"))rbOpenT=Date.now();return _rbShow.apply(this,arguments);};
  ["click","pointerup","mouseup","touchend"].forEach(t=>document.addEventListener(t,e=>{if(Date.now()-rbOpenT<700&&e.target&&e.target.closest&&e.target.closest("#rbtMenu")){e.stopPropagation();e.preventDefault();}},true));
- const fs=()=>document.body.classList.toggle("vp-fs",!!(document.fullscreenElement||document.webkitFullscreenElement||document.querySelector(".vp-pseudo")));
+ const fs=()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle("vp-fs",!!((fe&&fe!==document.documentElement&&fe!==document.body)||document.querySelector(".vp-pseudo")));};
+ // ---- ল্যান্ডস্কেপ / পোর্ট্রেট বাটন ----
+ const isLand=()=>((screen.orientation&&screen.orientation.type)||"").startsWith("landscape")||innerWidth>innerHeight;
+ const rotLabel=()=>{const b=document.getElementById("rotBtn");if(b)b.textContent=isLand()?"📱 পোর্ট্রেট":"🔄 ল্যান্ডস্কেপ";};
+ window.rotToggle=async function(){
+  try{
+   if(!screen.orientation||!screen.orientation.lock)throw new Error("nolock");
+   if(!isLand()){if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");}
+   else{try{await screen.orientation.lock("portrait");}catch(e){}setTimeout(()=>{try{screen.orientation.unlock();}catch(e){}if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});},350);}
+  }catch(e){toast("এই ব্রাউজারে বাটন দিয়ে ঘোরানো যায় না। ফোনের Auto-rotate চালু করে ফোন ঘুরান।","err");}
+  setTimeout(rotLabel,500);
+ };
+ const tb=document.getElementById("themeBtn");
+ if(tb&&!document.getElementById("rotBtn"))tb.insertAdjacentHTML("afterend",'<button class="ghost sm" id="rotBtn" onclick="rotToggle()" title="ল্যান্ডস্কেপ / পোর্ট্রেট">🔄 ল্যান্ডস্কেপ</button>');
+ addEventListener("resize",rotLabel);if(screen.orientation)screen.orientation.addEventListener("change",rotLabel);rotLabel();
  document.addEventListener("fullscreenchange",fs);document.addEventListener("webkitfullscreenchange",fs);setInterval(fs,700);
  // ---- মিডিয়া এমবেড (YouTube / PDF) ----
  const yid=u=>{const m=/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||"");return m?m[1]:"";};
