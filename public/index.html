@@ -1177,6 +1177,46 @@ header{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14
 @media (max-width:640px){.card{border-radius:18px}.modal{border-radius:22px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="polish-r11">
+body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif}
+button{min-height:40px}input,select,textarea{border-radius:14px}
+.modal{max-width:min(620px,96vw)}
+.mat-item.locked{opacity:.75;border-style:dashed;cursor:not-allowed}
+.emb-wrap{margin:8px 0}.emb{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
+.emb.pdf{aspect-ratio:3/4;max-height:70vh;background:#fff}.emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vpx{margin:12px 0;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.vpx summary,.vpx>b{font-weight:700;cursor:pointer;display:block;margin-bottom:6px}
+.vpx-row{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);color:var(--ink);text-decoration:none}
+.vpx-row>span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vpx-a{font-size:.85rem;color:var(--primary);font-weight:600}
+/* dark mode: transparent glass বাদ, চোখের আরামের সলিড রঙ */
+html[data-theme="dark"][data-color="glass"]{--ink:#e6edf7;--muted:#9fb0c9;--line:#243049;--card:#131d31;--bg:#0b1220}
+html[data-theme="dark"][data-color="glass"] body{background:#0b1220!important}
+html[data-theme="dark"][data-color="glass"] :is(.card,.modal,.toast,.vpx){background:#131d31!important;border:1px solid #243049!important;box-shadow:0 10px 28px rgba(0,0,0,.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme="dark"][data-color="glass"] :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]){background:#0f1829!important;border:1px solid #1e2a42!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-theme="dark"][data-color="glass"] :is(input,select,textarea){background:#0d1626!important;border:1px solid #2a3858!important;color:#e6edf7!important}
+html[data-theme="dark"][data-color="glass"] header{background:#0f1829!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* robot: পরিষ্কার সলিড ডিজাইন */
+.rbt{z-index:2147483000!important;width:84px}.rbt-body{filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.rbt-x{position:absolute!important;top:-6px;right:-4px;width:24px!important;height:24px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:.7rem!important;display:grid;place-items:center;background:#fff!important;color:#475569!important;border:1px solid #e2e8f0!important;box-shadow:0 3px 8px rgba(0,0,0,.2)!important}
+.rbt.min .rbt-x{position:static!important;width:46px!important;height:46px!important;font-size:1.4rem!important}
+.rbt-bub{background:#fff!important;color:#1b2540!important;border:0!important;border-radius:18px!important;box-shadow:0 12px 28px -10px rgba(0,0,0,.4)!important;font-weight:600;font-size:.86rem}
+#rbtMenu{z-index:2147483001!important;--ink:#1b2540;--muted:#64748b;--line:#e2e8f0;--card:#f4f6ff;background:#fff!important;color:#1b2540!important;border:0!important;border-radius:26px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 -12px 50px -12px rgba(0,0,0,.5)!important}
+[data-theme="dark"] #rbtMenu{--ink:#e6edf7;--muted:#9fb0c9;--line:#2a3858;--card:#1f2b4d;background:#16203a!important;color:#e6edf7!important}
+@media(max-width:700px){#rbtMenu{left:8px!important;right:8px!important;width:auto!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;max-height:74vh!important}}
+#rbtMenu .rbm-head{background:linear-gradient(135deg,#4f46e5,#ec4899);margin:-12px -12px 12px;padding:12px 14px;border-radius:26px 26px 0 0}
+#rbtMenu .rbm-head b{color:#fff}#rbtMenu .rbm-head button{background:rgba(255,255,255,.25)!important;color:#fff!important;border:0!important;box-shadow:none!important;min-height:0}
+#rbtMenu .rbm-b{background:var(--card)!important;color:var(--ink)!important;border:0!important;border-radius:18px!important;box-shadow:none!important;font-weight:600}
+#rbtMenu .rbm-b:disabled{opacity:.4}
+#rbtMenu .rbm-item{background:var(--card)!important;color:var(--ink)!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+#rbtMenu .rbm-item.now{box-shadow:inset 0 0 0 2px #ef4444!important}
+#rbtMenu textarea{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+body.vp-fs .rbt,body.vp-fs #rbtMenu{display:none!important}
+#pwaBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:#fff;color:#1b2540;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);font-weight:600;font-size:.9rem}
+[data-theme="dark"] #pwaBar{background:#16203a;color:#e6edf7}
+#pwaBar button{min-height:36px;padding:6px 14px;border-radius:999px}
+</style>
 </head>
 <body>
 <div class="water-fx" aria-hidden="true"><span class="wv wv1"></span><span class="wv wv2"></span><span class="wv wv3"></span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -1342,6 +1382,7 @@ header{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14
           <div class="grid">
             <div class="field"><label>কোর্স নির্বাচন</label><select id="quizCourseSelect"></select></div>
             <div class="field"><label>কুইজের শিরোনাম</label><input id="quizTitle" placeholder="অধ্যায় ১ ফাইনাল টেস্ট"></div>
+            <div class="field"><label>📄 PDF লিংক (ঐচ্ছিক)</label><input id="quizPdf" placeholder="https://…pdf বা Google Drive লিংক"></div>
             <div class="field"><label>📺 YouTube / PDF / এমবেড লিংক (ঐচ্ছিক)</label><input id="quizEmbed" placeholder="https://youtube.com/watch?v=… বা PDF লিংক"></div>
           </div>
           <div class="card" style="background:var(--bg)">
@@ -1379,6 +1420,7 @@ header{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14
             <div class="field"><label>গেমের ধরন</label>
               <select id="gType" onchange="gameFormHint()"></select></div>
             <div class="field"><label>সেটের নাম</label><input id="gTitle" placeholder="যেমন: ICT পরিভাষা"></div>
+            <div class="field"><label>📄 PDF লিংক (ঐচ্ছিক)</label><input id="gPdf" placeholder="https://…pdf বা Google Drive লিংক"></div>
             <div class="field"><label>📺 YouTube / PDF / এমবেড লিংক (ঐচ্ছিক, খেলার আগে দেখাবে)</label><input id="gEmbed" placeholder="https://…"></div>
           </div>
           <div class="field"><label id="gTextLabel"></label><textarea id="gText" rows="9" placeholder="এখানে লাইন ধরে ধরে লিখুন…"></textarea></div>
@@ -2751,7 +2793,7 @@ window.openClassPlayer = function(cid, chid, clid) {
   $('vpTitle').textContent = cl.title;
   $('vpSub').textContent = `${c.title} · ${ch.title}`;
   $('vpTopTitle').textContent = cl.title;
-  $('vpPdfs').innerHTML = '';
+  $('vpPdfs').innerHTML = window.vpMatBox ? vpMatBox(c, cl) : '';
   setPlayerStatus('ভিডিও লোড হচ্ছে…');
   playerOpenCh = ch.id; stuOpen.course = c.id; stuOpen.chapter[c.id] = ch.id;   // ফিরে এলে এই কোর্স ও চ্যাপ্টারই খোলা থাকবে
   updateDoneBtn();
@@ -4299,8 +4341,7 @@ window.fillGameSample = function() {
   if (!document.getElementById("gTitle").value.trim()) document.getElementById("gTitle").value = t === "match" ? "ICT পরিভাষা" : t === "speed" ? "ICT দ্রুত কুইজ" : "ICT শব্দ";
 };
 function resetGameForm() {
-  gameEditId = null;
-  document.getElementById("gTitle").value = ""; document.getElementById("gText").value = ""; if (document.getElementById("gEmbed")) document.getElementById("gEmbed").value = ""; document.getElementById("gDraft").checked = false;
+  gameEditId = null;  document.getElementById("gTitle").value = ""; document.getElementById("gText").value = ""; if (document.getElementById("gEmbed")) document.getElementById("gEmbed").value = ""; document.getElementById("gDraft").checked = false;
   document.getElementById("gSaveBtn").textContent = "✅ সেভ করুন"; document.getElementById("gCancelBtn").classList.add("hidden");
   document.getElementById("gameFormTitle").textContent = "🎮 নতুন গেম সেট বানান"; authMsg("gParseMsg", "");
   gameFormHint();
@@ -4322,7 +4363,7 @@ window.editGame = function(id) {
   const g = db.games.find(x => x.id === id); if (!g) return;
   gameEditId = id;
   document.getElementById("gType").value = g.type; gameFormHint();
-  document.getElementById("gTitle").value = g.title; document.getElementById("gText").value = serializeGame(g); document.getElementById("gDraft").checked = !!g.draft; if (document.getElementById("gEmbed")) document.getElementById("gEmbed").value = g.embed || "";
+  document.getElementById("gTitle").value = g.title; document.getElementById("gText").value = serializeGame(g); document.getElementById("gDraft").checked = !!g.draft; document.getElementById("gPdf").value = (g.media && g.media.pdf) || ""; if (document.getElementById("gEmbed")) document.getElementById("gEmbed").value = g.embed || "";
   document.getElementById("gSaveBtn").textContent = "💾 আপডেট করুন"; document.getElementById("gCancelBtn").classList.remove("hidden");
   document.getElementById("gameFormTitle").textContent = "✏️ গেম সেট এডিট"; authMsg("gParseMsg", "");
   document.getElementById("admin-gameAdmin").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -4374,6 +4415,7 @@ window.openMaterialModal = function(cid, mid) {
     <div class="field" id="matFileBox"><label>অথবা PDF ফাইল আপলোড করুন (সর্বোচ্চ ২৫ MB)</label><input type="file" id="matFile" accept="application/pdf" onchange="matPick(this)"><div class="muted small" id="matFileInfo"></div></div>
     <div class="field"><label id="matDescLbl">সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)</label><textarea id="matDesc" rows="3">${esc(m ? m.desc || "" : "")}</textarea></div>
     <label class="row" style="gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="matLocked" ${m && m.locked ? "checked" : ""} style="width:auto"> 🔒 লক করুন (স্টুডেন্ট নামটা দেখবে, কিন্তু খুলতে পারবে না)</label>
+    <div class="field"><label>🔒 শুধু নির্দিষ্ট স্টুডেন্টের জন্য লক (নাম/ইমেইল লিখে খুঁজুন)</label><input id="matLfSearch" oninput="matLfSearch(this.value)" placeholder="নাম বা ইমেইল…"><div id="matLfRes" class="row" style="flex-wrap:wrap;margin-top:6px"></div><div id="matLfChips" class="cm-chips" style="margin-top:6px"></div></div>
     <div id="matMsg" class="auth-msg"></div>
     <button onclick="saveMaterial('${cid}','${mid || ""}')">✅ সেভ করুন</button>
   </div>`);
@@ -4412,7 +4454,7 @@ window.saveMaterial = function(cid, mid) {
     if (!matFile && !matOk(url)) return authMsg("matMsg", "লিংক http:// বা https:// দিয়ে শুরু হতে হবে।", "err");
   }
   c.materials = c.materials || [];
-  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url, locked: !!(document.getElementById("matLocked") || {}).checked };
+  const item = { id: mid || uid(), type, title: title.slice(0, 150), desc: desc.slice(0, type === "note" ? 4000 : 500), url, locked: !!(document.getElementById("matLocked") || {}).checked, lockedFor: (window.matLF || []).slice() };
   const i = mid ? c.materials.findIndex(x => x.id === mid) : -1;
   if (i >= 0) c.materials[i] = item; else c.materials.push(item);
   saveDB(); closeModal(); adminOpen.course = c.id; renderAdminCourses();
@@ -4642,7 +4684,7 @@ function rbFlat() { const c = rbCourse(), out = []; ((c && c.chapters) || []).fo
 function rbPdfs() {
   const c = rbCourse(), cur = rbCur(), out = [];
   ((c && c.chapters) || []).forEach(ch => (ch.classes || []).forEach(cl => (cl.pdfs || []).forEach((u, i) => { if (matOk(u)) out.push({ url: u, title: cl.title + " — PDF " + (i + 1), here: !!cur && cur.id === cl.id }); })));
-  ((c && c.materials) || []).forEach(m => { if (m.type !== "note" && matOk(m.url) && (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(m.url))) out.push({ url: m.url, title: m.title, mat: true }); });
+  ((c && c.materials) || []).forEach(m => { if (!m.locked && m.type !== "note" && matOk(m.url) && (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(m.url))) out.push({ url: m.url, title: m.title, mat: true }); });
   return out.sort((a, b) => (b.here ? 1 : 0) - (a.here ? 1 : 0));
 }
 const rbMats = () => ((rbCourse() || {}).materials || []).filter(m => !m.locked && (m.type === "note" || matOk(m.url)));
@@ -6033,8 +6075,57 @@ init();
 try {
   if (window.indexedDB) indexedDB.deleteDatabase("hsc_offline");
   localStorage.removeItem("hsc_offline_user");
-  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+  
 } catch (e) {}
+</script>
+<script id="polish-r11-js">
+(function(){
+ // ---- রোবটের রোবটিক ভয়েস ----
+ Object.assign(RB_VOICE,{"r-robi":[.7,.9],"r-spark":[.95,1],"r-minty":[.8,.88],"r-candy":[1.1,.97],"r-cosmo":[.55,.86]});
+ function beep(){try{const A=window.__rbA||(window.__rbA=new(window.AudioContext||window.webkitAudioContext)()),o=A.createOscillator(),g=A.createGain(),t=A.currentTime;o.type="square";o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(980,t+.09);g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(A.destination);o.start();o.stop(t+.17);}catch(e){}}
+ function pick(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];let b=null,bs=-1;vs.forEach(v=>{if(!/^bn/i.test(v.lang))return;let s=10;if(/google|neural|natural|online|wavenet/i.test(v.name))s+=4;if(/bd/i.test(v.lang))s++;if(s>bs){bs=s;b=v;}});return b;}
+ window.rbSpeak=function(text){
+  if(!rbVoiceOn||!window.speechSynthesis||!mascot)return;
+  const clean=String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,"").replace(/[<>“”"]/g,"").trim();if(!clean)return;
+  try{speechSynthesis.cancel();beep();const v=pick(),pr=RB_VOICE[mascot.rid]||[.75,.92],el=mascot.el,parts=clean.split(/(?<=[।.!?,;])\s*/).filter(Boolean);
+   parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:"bn-BD";if(v)u.voice=v;u.pitch=pr[0];u.rate=pr[1];if(i===0)u.onstart=()=>el.classList.add("talking");if(i===parts.length-1)u.onend=u.onerror=()=>el.classList.remove("talking");speechSynthesis.speak(u);});
+  }catch(e){}
+ };
+ const fs=()=>document.body.classList.toggle("vp-fs",!!(document.fullscreenElement||document.webkitFullscreenElement||document.querySelector(".vp-pseudo")));
+ document.addEventListener("fullscreenchange",fs);document.addEventListener("webkitfullscreenchange",fs);setInterval(fs,700);
+ // ---- মিডিয়া এমবেড (YouTube / PDF) ----
+ const yid=u=>{const m=/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(u||"");return m?m[1]:"";};
+ const pdfSrc=u=>{const d=/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);if(d)return"https://drive.google.com/file/d/"+d[1]+"/preview";const abs=String(u).startsWith("/")?location.origin+u:u;return"https://docs.google.com/viewer?embedded=true&url="+encodeURIComponent(abs);};
+ // ---- ভিডিও প্লেয়ারের নিচে PDF + ম্যাটেরিয়াল বক্স ----
+ window.vpPdfView=function(enc){const u=decodeURIComponent(enc),f=document.getElementById("vpPdfFrame");if(f)f.innerHTML=`<div class="emb pdf" style="margin-top:8px"><iframe src="${esc(pdfSrc(u))}"></iframe></div>`;};
+ window.vpMatBox=function(c,cl){
+  const pdfs=(cl.pdfs||[]).filter(matOk),mats=(c.materials||[]).filter(m=>m.locked||m.type==="note"||matOk(m.url));let h="";
+  if(pdfs.length)h+=`<div class="vpx"><b>📄 এই ক্লাসের PDF</b>${pdfs.map((u,i)=>`<div class="vpx-row"><span>PDF ${i+1}</span><button type="button" class="secondary sm" onclick="vpPdfView('${encodeURIComponent(u)}')">👁 দেখুন</button><a class="vpx-a" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ নতুন ট্যাব</a></div>`).join("")}<div id="vpPdfFrame"></div></div>`;
+  if(mats.length)h+=`<details class="vpx" open><summary>📦 ম্যাটেরিয়াল বক্স (${mats.length}টি)</summary>${mats.map(m=>{const ic=(MAT_META[m.type]||MAT_META.other)[0];
+   if(m.locked)return`<div class="vpx-row" onclick="toast('🔒 এই ম্যাটেরিয়াল লক করা আছে','err')"><span>🔒 ${esc(m.title)}</span><small class="muted">লকড</small></div>`;
+   if(m.type==="note")return`<div class="vpx-row" role="button" onclick="openNote('${c.id}','${m.id}')"><span>${ic} ${esc(m.title)}</span><span class="vpx-a">পড়ুন</span></div>`;
+   return`<a class="vpx-row" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer"><span>${ic} ${esc(m.title)}</span><span class="vpx-a">খুলুন ↗</span></a>`;}).join("")}</details>`;
+  return h;};
+ // ---- ম্যাটেরিয়াল লক ----
+ window.matLF=[];
+ const lfR=()=>{const b=document.getElementById("matLfChips");if(!b)return;b.innerHTML=matLF.map(id=>{const s=db.students.find(x=>x.id===id);return`<span class="cchip" style="cursor:pointer" onclick="matLfDel('${id}')">🔒 ${esc(s?s.name:id)} ✕</span>`;}).join("")||`<span class="muted small">কেউ বাছাই করা নেই</span>`;};
+ window.matLfSearch=function(v){v=v.trim().toLowerCase();const r=document.getElementById("matLfRes");if(!v){r.innerHTML="";return;}r.innerHTML=db.students.filter(s=>!matLF.includes(s.id)&&(((s.name||"").toLowerCase().includes(v))||((s.email||"").toLowerCase().includes(v)))).slice(0,8).map(s=>`<button type="button" class="secondary sm" onclick="matLfAdd('${s.id}')">${esc(s.name)} · ${esc(s.email||"")}</button>`).join("");};
+ window.matLfAdd=id=>{matLF.push(id);const i=document.getElementById("matLfSearch");if(i)i.value="";document.getElementById("matLfRes").innerHTML="";lfR();};
+ window.matLfDel=id=>{matLF=matLF.filter(x=>x!==id);lfR();};
+ const om=window.openMaterialModal;window.openMaterialModal=function(cid,mid){om.apply(this,arguments);const c=db.courses.find(x=>x.id===cid),m=c&&(c.materials||[]).find(x=>x.id===mid);matLF=((m&&m.lockedFor)||[]).slice();lfR();};
+ // ---- অ্যাপ ইন্সটল (PWA) + নোটিফিকেশন ----
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+ let dip=null,dismissed=false;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;});
+ const b64=s=>{const r=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)));};
+ async function subscribe(){try{if(!("PushManager" in window)||!studentToken)return false;const reg=await navigator.serviceWorker.ready,k=await api("/api/push/key");if(!k.ok||!k.data.key)return false;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.data.key)});const r=await api("/api/push/subscribe",{method:"POST",token:studentToken,body:{sub:s.toJSON()}});return r.ok;}catch(e){return false;}}
+ window.pwaNotif=function(){if(!("Notification" in window))return toast("এই ব্রাউজারে নোটিফিকেশন চলে না","err");Notification.requestPermission().then(p=>{if(p!=="granted")return toast("নোটিফিকেশনের অনুমতি দেওয়া হয়নি","err");subscribe().then(ok=>{toast(ok?"🔔 নোটিফিকেশন চালু হয়েছে":"নোটিফিকেশন চালু করা যায়নি","ok");pwaBar();});});};
+ window.pwaInstall=function(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{dip=null;pwaBar();});};
+ function pwaBar(){let b=document.getElementById("pwaBar");const needN="Notification" in window&&Notification.permission==="default",show=!!currentStudent&&!dismissed&&(needN||dip);
+  if(!show){if(b)b.remove();return;}if(!b){b=document.createElement("div");b.id="pwaBar";document.body.appendChild(b);}
+  b.innerHTML=(needN?`<button onclick="pwaNotif()">🔔 নোটিফিকেশন চালু করুন</button>`:"")+(dip?`<button class="secondary" onclick="pwaInstall()">📲 অ্যাপ ইন্সটল করুন</button>`:"")+`<button class="secondary" onclick="dismissed=true;this.parentNode.remove()" aria-label="বন্ধ">✕</button>`;}
+ window.dismissed=false;Object.defineProperty(window,"dismissed",{get:()=>dismissed,set:v=>{dismissed=v;}});
+ let subbed=false;setInterval(()=>{pwaBar();if(!subbed&&currentStudent&&"Notification" in window&&Notification.permission==="granted"){subbed=true;subscribe();}},2500);
+})();
 </script>
 </body>
 </html>
