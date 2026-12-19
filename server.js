@@ -764,7 +764,7 @@ async function pushSend(filter, payload) {
   } catch (e) { console.error("push failed:", e.message); }
 }
 
-const TTS_VOICES = ["Kore", "Puck", "Leda", "Zephyr", "Charon", "Fenrir", "Aoede"];
+const TTS_VOICES = ["Kore", "Puck", "Leda", "Zephyr", "Charon", "Fenrir", "Aoede", "Achird", "Sulafat", "Orus"];
 const ttsCache = new Map();
 async function geminiTts(text, voice) {
   try {
