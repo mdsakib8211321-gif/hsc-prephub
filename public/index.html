@@ -1353,6 +1353,23 @@ html[data-theme="dark"][data-color="glass"] :is(#adminView [id^="admin-"],#stude
 html[data-theme="dark"][data-color="glass"] :is(input,select,textarea){background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important;color:var(--ink)!important}
 html[data-theme="dark"][data-color="glass"] header{background:rgba(255,255,255,.1)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important}
 html[data-theme="dark"][data-color="glass"] :is(.muted,.small,small){color:var(--muted)}
+/* ===== v7: শাটার, বেল, স্ক্রল পারফরম্যান্স ===== */
+.card.collapsed>*:not(:first-child){display:none!important}
+.card.collapsed>button.shutter{width:100%;font-weight:800}
+#bellBtn{position:relative}#bellBtn i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:99px;background:#ef4444;color:#fff;font:700 .68rem/18px system-ui;text-align:center;font-style:normal;padding:0 4px}
+.nf-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:rgba(127,127,127,.12);margin:6px 0}
+.nf-item.new{outline:2px solid color-mix(in srgb,var(--primary) 55%,transparent)}
+.nf-item b{display:block}.nf-item small{opacity:.7}
+.nf-go{margin-left:auto;flex:none}
+@media (max-width:700px){
+ #bellBtn{width:40px;height:40px;padding:0!important;display:inline-grid;place-items:center;font-size:1.15rem}
+ html[data-color="glass"] body{background-attachment:scroll!important}
+ html[data-color="glass"] :is(.card,.toast,#adminView [id^="admin-"],#studentArea [id^="tab-"]),html[data-theme="dark"][data-color="glass"] :is(.card,.toast,#adminView [id^="admin-"],#studentArea [id^="tab-"]){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html[data-color="glass"]:not([data-theme="dark"]) .card{background:rgba(255,255,255,.66)!important}
+ html[data-theme="dark"][data-color="glass"] .card{background:rgba(48,62,112,.62)!important}
+ [id^="tab-"]:not(.hidden),[id^="admin-"]:not(.hidden){animation:none!important}
+ .bg-blobs,.water-fx{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1364,6 +1381,7 @@ html[data-theme="dark"][data-color="glass"] :is(.muted,.small,small){color:var(-
     <strong>🚀 HSC PrepHub Ultimate</strong>
   </div>
   <div class="row">
+    <button class="ghost sm" id="bellBtn" onclick="nfOpen()" title="নোটিফিকেশন">🔔<i id="bellN" style="display:none"></i></button>
     <button class="ghost sm" id="soundBtn" title="সাউন্ড অন/অফ">🔊 সাউন্ড</button>
     <button class="ghost sm" onclick="toggleTheme()" id="themeBtn">🌙 ডার্ক মোড</button>
     <button id="navStudentBtn" class="ghost sm active" onclick="showView('student')">Student Panel</button>
@@ -1483,8 +1501,8 @@ html[data-theme="dark"][data-color="glass"] :is(.muted,.small,small){color:var(-
       </div>
 
       <div id="admin-manage">
-        <div class="card stack">
-          <h3>নতুন কোর্স তৈরি করুন</h3>
+        <div class="card stack collapsed" id="courseFormCard">
+          <button type="button" class="secondary shutter" onclick="this.parentElement.classList.toggle('collapsed')">➕ নতুন কোর্স তৈরি করুন (ট্যাপ করুন)</button>
           <div class="grid">
             <div class="field"><label>কোর্সের নাম *</label><input id="newCourseTitle" placeholder="যেমন: HSC ICT Full Course"></div>
             <div class="field"><label>ফি (টাকা)</label><input id="newCoursePrice" type="number" min="0" placeholder="1000"></div>
@@ -1515,7 +1533,7 @@ html[data-theme="dark"][data-color="glass"] :is(.muted,.small,small){color:var(-
           <button onclick="aiFromSelects()">✨ AI দিয়ে কুইজ বানান</button>
         </div>
         <div class="card stack collapsed" id="quizFormCard">
-          <button type="button" class="secondary" id="quizFormToggle" onclick="document.getElementById('quizFormCard').classList.toggle('collapsed')">➕ নতুন MCQ কুইজ তৈরি করুন (ট্যাপ করুন)</button>
+          <button type="button" class="secondary" id="quizFormToggle" data-s="1" onclick="document.getElementById('quizFormCard').classList.toggle('collapsed')">➕ নতুন MCQ কুইজ তৈরি করুন (ট্যাপ করুন)</button>
           <div class="grid">
             <div class="field"><label>কোর্স নির্বাচন</label><select id="quizCourseSelect"></select></div>
             <div class="field"><label>কুইজের শিরোনাম</label><input id="quizTitle" placeholder="অধ্যায় ১ ফাইনাল টেস্ট"></div>
@@ -2727,14 +2745,18 @@ document.addEventListener('webkitfullscreenchange', syncFs);
 
 // ---------- YouTube ----------
 function vpQualityMenu() {
-  const menu = document.getElementById('vpMenu'); if (!menu || document.getElementById('vpQual') || !ytPlayerInstance) return;
-  let lv = []; try { lv = (ytPlayerInstance.getAvailableQualityLevels() || []).filter(q => q !== 'auto'); } catch {}
+  const ctl = document.getElementById('vpControls'), vp = document.getElementById('vp'); if (!ctl || !vp || document.getElementById('vpQBtn') || !ytPlayerInstance) return;
   const NM = { highres: '4K', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
-  const keep = lv.filter(q => NM[q] && !['medium', 'small', 'tiny'].includes(q)); if (!keep.length) return;
-  const d = document.createElement('div'); d.id = 'vpQual'; d.style.cssText = 'padding:8px 10px;border-top:1px solid rgba(255,255,255,.2)';
-  d.innerHTML = '<div style="font-size:.75rem;opacity:.8;margin-bottom:4px">কোয়ালিটি</div>' + keep.map(q => `<button type="button" data-q="${q}" style="margin:2px;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:inherit;font-size:.8rem">${NM[q]}</button>`).join('');
-  d.addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (!b) return; e.stopPropagation(); try { ytPlayerInstance.setPlaybackQualityRange(b.dataset.q, b.dataset.q); ytPlayerInstance.setPlaybackQuality(b.dataset.q); } catch {} d.querySelectorAll('button').forEach(x => x.style.outline = x === b ? '2px solid #60a5fa' : ''); });
-  menu.appendChild(d);
+  const b = document.createElement('button'); b.id = 'vpQBtn'; b.type = 'button'; b.className = 'vp-btn'; b.textContent = '⚙ HD'; b.style.cssText = 'font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:99px;margin-left:6px;flex:none;color:#fff';
+  const pop = document.createElement('div'); pop.id = 'vpQPop'; pop.style.cssText = 'position:absolute;right:10px;bottom:58px;z-index:30;background:rgba(15,23,42,.94);color:#fff;border-radius:16px;padding:8px;display:none;flex-direction:column;gap:4px;min-width:120px;box-shadow:0 12px 30px rgba(0,0,0,.5)';
+  const fill = () => { let lv = []; try { lv = ytPlayerInstance.getAvailableQualityLevels() || []; } catch {}
+    const order = ['hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'], list = lv.length ? order.filter(q => lv.includes(q)) : ['hd1080', 'hd720', 'large', 'medium'];
+    pop.innerHTML = '<div style="font-size:.72rem;opacity:.7;padding:2px 6px">কোয়ালিটি</div>' + ['auto'].concat(list).map(q => `<button type="button" data-q="${q}" style="text-align:left;padding:7px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff">${q === 'auto' ? 'অটো' : NM[q]}</button>`).join(''); };
+  b.addEventListener('click', e => { e.stopPropagation(); fill(); pop.style.display = pop.style.display === 'flex' ? 'none' : 'flex'; });
+  pop.addEventListener('click', e => { const x = e.target.closest('button[data-q]'); if (!x) return; e.stopPropagation(); const q = x.dataset.q;
+    try { if (q === 'auto') { ytPlayerInstance.setPlaybackQualityRange('small', 'highres'); ytPlayerInstance.setPlaybackQuality('default'); } else { ytPlayerInstance.setPlaybackQualityRange(q, q); ytPlayerInstance.setPlaybackQuality(q); } } catch {}
+    b.textContent = '⚙ ' + (q === 'auto' ? 'HD' : NM[q]); pop.style.display = 'none'; });
+  ctl.appendChild(b); vp.appendChild(pop);
 }
 function initYouTubePlayer() {
   if (!window.YT?.Player || !$('ytMount') || ytPlayerInstance || activeVideoContext?.type !== 'yt') return;
@@ -2753,7 +2775,7 @@ function initYouTubePlayer() {
         if (saved > 5) { try { ytPlayerInstance.seekTo(saved, true); } catch {} }
         try { ytDuration = ytPlayerInstance.getDuration() || 0; } catch {}
         pApplyPrefs();
-        setPlayerStatus('YouTube Player প্রস্তুত'); try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); ytPlayerInstance.setPlaybackQuality('large'); } catch {}
+        setPlayerStatus('YouTube Player প্রস্তুত'); try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); ytPlayerInstance.setPlaybackQuality('large'); } catch {} vpQualityMenu();
       },
       onStateChange: (e) => {
         if (e.target !== ytPlayerInstance) return;
@@ -4644,7 +4666,46 @@ window.openNote = function(cid, mid) {
 };
 
 // ================= 🤖 মিনি রোবট =================
+const RB_KIND = {
+  soft: (c, u) => `<ellipse cx="60" cy="146" rx="32" ry="4.5" fill="rgba(0,0,0,.25)"/><g class="rb-float">
+    <ellipse cx="60" cy="102" rx="38" ry="38" fill="url(#${u}b)"/><ellipse cx="60" cy="52" rx="27" ry="21" fill="url(#${u}b)"/>
+    <ellipse cx="52" cy="40" rx="11" ry="4.5" fill="#fff" opacity=".7"/>
+    <circle cx="49" cy="53" r="3.6" fill="#1b1b24"/><circle cx="71" cy="53" r="3.6" fill="#1b1b24"/><path d="M49 53 H71" stroke="#1b1b24" stroke-width="1.6"/>
+    <path class="rb-chest" d="M66 92 q7 -3 12 1 q-1 6 -6 6 q-6 0 -6 -7z" fill="none" stroke="${c.c3}" stroke-width="2.2"/>
+    <ellipse cx="22" cy="104" rx="11" ry="19" fill="url(#${u}b)" transform="rotate(10 22 104)"/><g class="rb-arm-r"><ellipse cx="98" cy="96" rx="11" ry="19" fill="url(#${u}b)" transform="rotate(-18 98 96)"/></g>
+    <ellipse cx="44" cy="139" rx="12" ry="7" fill="url(#${u}b)"/><ellipse cx="76" cy="139" rx="12" ry="7" fill="url(#${u}b)"/></g>`,
+  egg: (c, u) => `<ellipse cx="60" cy="146" rx="26" ry="4.5" fill="rgba(0,0,0,.25)"/><g class="rb-float">
+    <path d="M60 70 C92 70 94 134 60 138 C26 134 28 70 60 70Z" fill="url(#${u}b)"/><path d="M44 82 Q48 76 58 76" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
+    <ellipse cx="60" cy="46" rx="33" ry="25" fill="url(#${u}b)"/><ellipse cx="60" cy="48" rx="27" ry="19" fill="#0b0f1c"/>
+    <g class="rb-eyes"><ellipse cx="49" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="71" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="46" cy="45" rx="3" ry="2" fill="#fff" opacity=".8"/><ellipse cx="68" cy="45" rx="3" ry="2" fill="#fff" opacity=".8"/></g>
+    <path d="M36 36 Q60 24 84 36" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path class="rb-chest" d="M54 100 h12 v10 h-12z" fill="${c.c3}" opacity=".9"/>
+    <ellipse cx="26" cy="96" rx="6" ry="20" fill="url(#${u}b)" transform="rotate(12 26 96)"/><g class="rb-arm-r"><ellipse cx="94" cy="96" rx="6" ry="20" fill="url(#${u}b)" transform="rotate(-12 94 96)"/></g></g>`,
+  pet: (c, u) => `<ellipse cx="60" cy="144" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><ellipse cx="60" cy="140" rx="36" ry="5.5" fill="#e8edf3"/><g class="rb-float">
+    <ellipse cx="60" cy="108" rx="30" ry="32" fill="url(#${u}b)"/><path d="M34 98 Q60 84 86 98 Q84 108 80 106 Q60 96 40 106 Q36 108 34 98Z" fill="${c.c1}"/>
+    <ellipse cx="60" cy="52" rx="35" ry="30" fill="url(#${u}b)"/><path d="M42 26 Q60 14 78 26 Q60 32 42 26Z" fill="${c.c1}"/>
+    <ellipse cx="60" cy="56" rx="28" ry="21" fill="#0b0f1c"/><g class="rb-eyes"><path d="M42 58 Q47 49 55 55 Q54 62 42 58Z" fill="${c.eye}" filter="url(#${u}g)"/><path d="M78 58 Q73 49 65 55 Q66 62 78 58Z" fill="${c.eye}" filter="url(#${u}g)"/></g>
+    <path d="M30 50 Q22 56 30 66" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M90 50 Q98 56 90 66" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <text x="52" y="116" font-size="7" fill="#2b3340" font-family="system-ui" class="rb-chest">hi</text>
+    <path d="M32 106 Q20 112 26 128 Q36 124 36 110Z" fill="${c.c1}"/><g class="rb-arm-r"><path d="M88 100 Q106 78 100 64 Q88 76 84 96Z" fill="url(#${u}b)"/><path d="M92 82 Q101 70 100 64 Q92 70 90 80Z" fill="${c.c1}"/></g></g>`,
+  boxy: (c, u) => `<ellipse cx="60" cy="146" rx="36" ry="4.5" fill="rgba(0,0,0,.28)"/><g class="rb-float">
+    <rect x="30" y="86" width="60" height="42" rx="9" fill="${c.c1}"/><rect x="30" y="86" width="60" height="42" rx="9" fill="url(#${u}gl)"/><rect x="30" y="86" width="60" height="42" rx="9" fill="url(#${u}sh)"/>
+    <rect x="42" y="95" width="22" height="16" rx="3" fill="#1d2a2e"/><rect class="rb-chest" x="46" y="99" width="14" height="8" rx="2" fill="${c.eye}"/><circle cx="76" cy="100" r="4.5" fill="${c.c3}"/><circle cx="76" cy="114" r="3" fill="#7c8691"/>
+    <rect x="55" y="66" width="10" height="22" rx="3" fill="#6b7280"/>
+    <g class="rb-eyes"><rect x="26" y="40" width="30" height="28" rx="12" fill="#3b4048"/><rect x="64" y="40" width="30" height="28" rx="12" fill="#3b4048"/><circle cx="41" cy="54" r="10" fill="#d9dee5"/><circle cx="79" cy="54" r="10" fill="#d9dee5"/><circle cx="41" cy="54" r="6" fill="#1c1f26"/><circle cx="79" cy="54" r="6" fill="#1c1f26"/><circle cx="39" cy="52" r="2" fill="#fff"/><circle cx="77" cy="52" r="2" fill="#fff"/></g>
+    <rect x="22" y="126" width="76" height="18" rx="9" fill="#33373f"/><circle cx="34" cy="135" r="4" fill="#59606b"/><circle cx="60" cy="135" r="4" fill="#59606b"/><circle cx="86" cy="135" r="4" fill="#59606b"/>
+    <rect x="18" y="92" width="8" height="26" rx="4" fill="#6b7280"/><g class="rb-arm-r"><rect x="94" y="92" width="8" height="26" rx="4" fill="#6b7280"/></g></g>`
+};
+function robotSvgKind(c) {
+  const u = "k" + Math.random().toString(36).slice(2, 7);
+  return `<svg class="rb-svg" viewBox="0 0 120 150" aria-hidden="true"><defs>
+    <radialGradient id="${u}b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="${c.c2 || "#e7ecf3"}"/><stop offset="1" stop-color="${c.c3x || "#c3ccd8"}"/></radialGradient>
+    <linearGradient id="${u}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+    <filter id="${u}g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${RB_KIND[c.kind](c, u)}</svg>`;
+}
 function robotSvg(c) {
+  if (c.kind && RB_KIND[c.kind]) return robotSvgKind(c);
   const u = "r" + Math.random().toString(36).slice(2, 7), E = c.eye;
   const eyes = {
     round: `<ellipse cx="46" cy="57" rx="7" ry="8.5" fill="${E}" filter="url(#${u}g)"/><ellipse cx="74" cy="57" rx="7" ry="8.5" fill="${E}" filter="url(#${u}g)"/><circle cx="44" cy="54" r="2.4" fill="#fff"/><circle cx="72" cy="54" r="2.4" fill="#fff"/>`,
@@ -4685,6 +4746,10 @@ function robotSvg(c) {
     <rect x="39" y="133" width="17" height="11" rx="5.5" fill="${c.c3}"/><rect x="64" y="133" width="17" height="11" rx="5.5" fill="${c.c3}"/></g></svg>`;
 }
 const RB_PRESETS = [
+  { id: "r-mallow", name: "মার্শমেলো", cfg: { kind: "soft", c2: "#eef1f6", c3: "#f87171" }, tap: ["🤗 আমি মার্শমেলো! আজ কতটুকু পড়লে?"] },
+  { id: "r-pearl", name: "পার্ল", cfg: { kind: "egg", c2: "#f1e8da", eye: "#60a5fa", c3: "#38bdf8" }, tap: ["✨ চোখ বড় করে দেখো — আজ নতুন কিছু শেখার দিন!"] },
+  { id: "r-tilly", name: "টিলি", cfg: { kind: "pet", c1: "#5eead4", c2: "#f3f6fa", eye: "#22d3ee" }, tap: ["👋 হাই! আমি টিলি, তোমার ডেস্কের বন্ধু।"] },
+  { id: "r-boxy", name: "বক্সি", cfg: { kind: "boxy", c1: "#f5b82e", eye: "#a7f3d0", c3: "#ef4444" }, tap: ["🔧 ছোট ছোট স্টেপে বড় সাফল্য আসে!"] },
   { id: "r-robi", name: "রোবি", cfg: { c1: "#60a5fa", c2: "#3b82f6", c3: "#fbbf24", eye: "#67e8f9", eyes: "round", head: "square", ant: "ball" }, tap: ["আমি রোবি, তোমার পড়ার সঙ্গী! 🤖"] },
   { id: "r-spark", name: "স্পার্ক", cfg: { c1: "#fbbf24", c2: "#f59e0b", c3: "#ef4444", eye: "#fff7ed", eyes: "visor", head: "round", ant: "bolt", chestBolt: true }, tap: ["⚡ এনার্জি ফুল! পড়া চালিয়ে যাও!"] },
   { id: "r-minty", name: "মিন্টি", cfg: { c1: "#34d399", c2: "#10b981", c3: "#fde047", eye: "#ecfdf5", eyes: "happy", head: "square", ant: "double" }, tap: ["🌿 শান্ত মনে পড়লে বেশি মনে থাকে।"] },
@@ -4778,13 +4843,13 @@ function mascotStart(course, cl) {
 
 // ================= 🤖 রোবটের মেনু · ভয়েস · টাইমার · নোট =================
 RB_MSG.hi.push("আমাকে ট্যাপ করো, ক্লাস PDF নোট সব এক জায়গায় পাবে! 👆");
-const RB_VOICE = { "r-robi": [1.15, 1], "r-spark": [1.35, 1.1], "r-minty": [1, .95], "r-candy": [1.55, 1.05], "r-cosmo": [.8, .95] };
+const RB_VOICE = { "r-mallow": [.9, .9], "r-pearl": [1.25, 1], "r-tilly": [1.4, 1.05], "r-boxy": [.75, .95], "r-robi": [1.15, 1], "r-spark": [1.35, 1.1], "r-minty": [1, .95], "r-candy": [1.55, 1.05], "r-cosmo": [.8, .95] };
 let rbVoiceOn = true; try { rbVoiceOn = lsGet("hsc_rbt_voice") !== "0"; } catch {}
 let rbVoices = [], rbRec = null, rbView = "main", rbUrls = [], rbNoteT = 0;
 function rbLoadVoices() { try { rbVoices = window.speechSynthesis ? speechSynthesis.getVoices() || [] : []; } catch { rbVoices = []; } }
 if (window.speechSynthesis) { rbLoadVoices(); try { speechSynthesis.addEventListener("voiceschanged", rbLoadVoices); } catch {} }
 let rbAC = null, rbSrc = null, rbTtsOff = 0, rbSpkId = 0; const rbTtsCache = new Map();
-const RB_GV = { "r-robi": "Puck", "r-spark": "Fenrir", "r-minty": "Leda", "r-candy": "Zephyr", "r-cosmo": "Charon" };
+const RB_GV = { "r-mallow": "Achird", "r-pearl": "Sulafat", "r-tilly": "Aoede", "r-boxy": "Orus", "r-robi": "Puck", "r-spark": "Fenrir", "r-minty": "Leda", "r-candy": "Zephyr", "r-cosmo": "Charon" };
 function rbStopAudio() { rbSpkId++; try { if (rbSrc) { rbSrc.onended = null; rbSrc.stop(); } } catch {} rbSrc = null; if (mascot) mascot.el.classList.remove("talking"); }
 function rbPickVoice() {
   const bn = rbVoices.filter(x => /^bn/i.test(x.lang)); if (!bn.length) return null;
@@ -5149,6 +5214,70 @@ function rbClamp() {
   const init = () => ["soundBtn", "themeBtn", "rotBtn"].forEach(id => { const b = document.getElementById(id); if (b && !b._o) { b._o = 1; obs.observe(b, { childList: true, characterData: true, subtree: true }); fix(b); } });
   init(); setInterval(init, 1500);
 })();
+// ================= 🔔 নোটিফিকেশন =================
+const nfWho = () => document.body.dataset.view === "admin" ? "admin" : "stu";
+const nfGet = (k, d) => { try { return JSON.parse(lsGet(k) || "null") ?? d; } catch { return d; } };
+function nfCollect() {
+  const out = [], who = nfWho(), t = (x, n) => String(x || "").slice(0, n);
+  if (who === "admin") {
+    (db.students || []).forEach(s => out.push({ id: "s" + s.id, text: "🧑‍🎓 নতুন স্টুডেন্ট: " + t(s.name, 40), hint: "studentList" }));
+    (db.payments || []).filter(p => /pend/i.test(p.status || "")).forEach(p => out.push({ id: "p" + p.id, text: "💳 নতুন পেমেন্ট যাচাই বাকি: " + t(p.studentName || p.name, 40), hint: "paymentAdmin" }));
+    (db.messages || []).filter(m => m.from !== "admin" && !m.toAll).forEach(m => out.push({ id: "m" + m.id, text: "📥 " + t(m.studentName, 30) + " মেসেজ দিয়েছে: " + t(m.message, 50), hint: "messagesAdmin" }));
+  } else {
+    (db.courses || []).filter(c => !c.draft).forEach(c => {
+      out.push({ id: "c" + c.id, text: "📚 নতুন কোর্স যোগ হয়েছে: " + t(c.title, 50), hint: "courses" });
+      (c.chapters || []).forEach(ch => (ch.classes || []).forEach(cl => out.push({ id: "k" + cl.id, text: "🎬 নতুন ক্লাস (" + t(c.title, 25) + "): " + t(cl.title, 40), hint: "myCourses" })));
+      (c.materials || []).forEach(m => out.push({ id: "t" + m.id, text: "📎 নতুন ম্যাটেরিয়াল (" + t(c.title, 25) + "): " + t(m.title, 40), hint: "myCourses" }));
+    });
+    (db.quizzes || []).forEach(q => out.push({ id: "q" + q.id, text: "📝 নতুন MCQ কুইজ: " + t(q.title, 50), hint: "quizzes" }));
+    (db.games || []).filter(g => !g.draft).forEach(g => out.push({ id: "g" + g.id, text: "🎮 নতুন গেম: " + t(g.title, 50), hint: "games" }));
+    (db.notices || []).forEach(n => out.push({ id: "n" + n.id, text: "📢 নতুন নোটিশ: " + t(n.title || n.body, 60), hint: "notices" }));
+    if (typeof currentStudent !== "undefined" && currentStudent) {
+      (db.messages || []).filter(m => !m.toAll && m.studentId === currentStudent.id).forEach(m => {
+        if (m.from === "admin") out.push({ id: "a" + m.id, text: "💬 অ্যাডমিনের মেসেজ: " + t(m.message, 50), hint: "contact" });
+        else if (m.reply) out.push({ id: "r" + m.id, text: "💬 আপনার মেসেজের উত্তর এসেছে: " + t(m.reply, 50), hint: "contact" });
+      });
+      (db.messages || []).filter(m => m.toAll).forEach(m => out.push({ id: "b" + m.id, text: "📣 সবার জন্য অ্যাডমিন: " + t(m.message, 50), hint: "contact" }));
+      (db.payments || []).filter(p => p.studentId === currentStudent.id && /approv|success|paid|done/i.test(p.status || "")).forEach(p => out.push({ id: "y" + p.id, text: "✅ পেমেন্ট অনুমোদিত হয়েছে — কোর্স আনলকড", hint: "myCourses" }));
+    }
+  }
+  return out;
+}
+function nfScan() {
+  try {
+    if (typeof db === "undefined" || !db) return;
+    const who = nfWho(); if (who === "stu" && !(typeof currentStudent !== "undefined" && currentStudent)) { nfBadge(); return; }
+    const cur = nfCollect(), kKey = "hsc_nf_known_" + who, known = nfGet(kKey, null);
+    if (!known) { lsSet(kKey, JSON.stringify(cur.map(x => x.id))); nfBadge(); return; }
+    const ks = new Set(known), fresh = cur.filter(x => !ks.has(x.id)); if (!fresh.length) { nfBadge(); return; }
+    const lKey = "hsc_nf_log_" + who, log = nfGet(lKey, []), ts = Date.now();
+    fresh.forEach(x => log.unshift({ id: x.id, text: x.text, hint: x.hint, ts }));
+    lsSet(lKey, JSON.stringify(log.slice(0, 40))); lsSet(kKey, JSON.stringify(cur.map(x => x.id)));
+    try { toast(fresh[0].text + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : ""), "ok"); } catch {}
+    nfBadge();
+  } catch {}
+}
+function nfBadge() {
+  const who = nfWho(), seen = Number(lsGet("hsc_nf_seen_" + who) || 0), n = nfGet("hsc_nf_log_" + who, []).filter(x => x.ts > seen).length, el = document.getElementById("bellN");
+  if (el) { el.textContent = n > 9 ? "9+" : n; el.style.display = n ? "" : "none"; }
+}
+window.nfOpen = function() {
+  const who = nfWho(), log = nfGet("hsc_nf_log_" + who, []), seen = Number(lsGet("hsc_nf_seen_" + who) || 0);
+  const place = { courses: "কোর্স ট্যাব", myCourses: "আমার এনরোলড", quizzes: "MCQ কুইজ ট্যাব", games: "গেম ট্যাব", notices: "নোটিশ ট্যাব", contact: "মেসেজ ট্যাব", studentList: "স্টুডেন্ট তালিকা", paymentAdmin: "পেমেন্ট ট্যাব", messagesAdmin: "ছাত্র ইনবক্স" };
+  const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? "এইমাত্র" : m < 60 ? m + " মিনিট আগে" : m < 1440 ? Math.round(m / 60) + " ঘণ্টা আগে" : Math.round(m / 1440) + " দিন আগে"; };
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">🔔 নোটিফিকেশন</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    ${log.length ? log.map((x, i) => `<div class="nf-item ${x.ts > seen ? "new" : ""}"><div><b>${esc(x.text)}</b><small>${ago(x.ts)} • 📍 ${esc(place[x.hint] || "")}</small></div><button class="secondary sm nf-go" onclick="nfGo(${i})">দেখুন →</button></div>`).join("") : '<div class="empty">এখনো কোনো নোটিফিকেশন নেই। নতুন কিছু যোগ হলে এখানে দেখাবে 🔔</div>'}
+    ${log.length ? '<button class="ghost" onclick="nfClear()">🗑 সব মুছুন</button>' : ""}</div>`);
+  lsSet("hsc_nf_seen_" + who, String(Date.now())); nfBadge();
+};
+window.nfGo = function(i) {
+  const who = nfWho(), x = nfGet("hsc_nf_log_" + who, [])[i]; if (!x) return; closeModal();
+  const fn = who === "admin" ? window.adminTab : window.studentTab, sel = (who === "admin" ? "#adminTabs" : "#studentTabs") + ` button[onclick*="'${x.hint}'"]`;
+  setTimeout(() => { try { fn(x.hint, document.querySelector(sel)); } catch {} }, 120);
+};
+window.nfClear = function() { lsSet("hsc_nf_log_" + nfWho(), "[]"); closeModal(); nfBadge(); };
+setInterval(nfScan, 3000); setTimeout(nfScan, 1500);
+
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
 function robotOptionsHtml(sel) {
@@ -5367,7 +5496,9 @@ window.openAiGen = function(o) {
         <div class="field" id="aiScopeBox"><label>কোথা থেকে?</label><select id="aiScope" onchange="aiTypeChange()">${scopeOpts}</select></div>
       </div>
       <div class="muted small">AI কী থেকে বানাবে সেটা বেছে নিন:</div>
+      <input id="aiEmbUrl" class="hidden" placeholder="https://… (YouTube / PDF / যেকোনো লিংক — কুইজের সাথে স্টুডেন্ট দেখবে)">
       <div class="ai-src">
+        <label class="perm-chip" id="aiEmbLbl"><input type="checkbox" id="aiEmbChk" onchange="document.getElementById('aiEmbUrl').classList.toggle('hidden',!this.checked)"> 🔗 এমবেড লিংক</label>
         <label class="perm-chip" id="aiVidLbl"><input type="checkbox" id="aiVid" onchange="aiWarnUpdate()"> ▶️ YouTube ভিডিও</label>
         <label class="perm-chip" id="aiPdfLbl"><input type="checkbox" id="aiPdf" onchange="aiWarnUpdate()"> <span id="aiPdfTxt">📄 PDF</span></label>
       </div>
@@ -5420,7 +5551,7 @@ window.aiGenerate = async function() {
   const ctx = aiCtx; if (!ctx) return;
   const type = document.getElementById("aiType").value, info = aiScopeInfo();
   const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2");
-  ctx.useVid = !!(document.getElementById("aiVid") || {}).checked; ctx.usePdf = !!(document.getElementById("aiPdf") || {}).checked;
+  ctx.embUrl = ((document.getElementById("aiEmbChk") || {}).checked ? ((document.getElementById("aiEmbUrl") || {}).value || "").trim() : ""); ctx.useVid = !!(document.getElementById("aiVid") || {}).checked; ctx.usePdf = !!(document.getElementById("aiPdf") || {}).checked;
   const common = { courseId: ctx.cid, count: Number(document.getElementById("aiCount").value), notes: document.getElementById("aiNotes").value.trim(), useVideo: !!document.getElementById("aiVid").checked, usePdf: !!document.getElementById("aiPdf").checked };
   let path, body;
   if (type === "quiz") { path = "/api/admin/ai-quiz"; body = { ...common, chapterId: ctx.chid, classId: ctx.clid, difficulty: document.getElementById("aiDiff").value }; }
@@ -5510,6 +5641,7 @@ function renderAiList() {
 window.aiDel = function(i) { if (!aiCtx) return; aiCtx.qs.splice(i, 1); renderAiList(); };
 window.aiSetCorrect = function(i, k) { if (!aiCtx || !aiCtx.qs[i]) return; aiCtx.qs[i].correct = k; renderAiList(); if (window.sfx) sfx("pop"); };
 function aiEmbedFor(ctx) {
+  if (/^https?:\/\//i.test(ctx.embUrl || "")) return ctx.embUrl.slice(0, 500);
   try {
     const c = db.courses.find(x => x.id === ctx.cid), ch = c && (c.chapters || []).find(x => x.id === ctx.chid), cl = ch && (ch.classes || []).find(x => x.id === ctx.clid);
     if (cl) {
