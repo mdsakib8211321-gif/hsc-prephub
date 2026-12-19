@@ -64,7 +64,7 @@ function defaults() {
         pdfs: ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"], isFree: true }] }]
     }],
     notices: [{ id: "n1", title: "স্বাগতম", body: "HSC PrepHub এ আপনাকে স্বাগতম।", date: new Date().toISOString() }],
-    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [], robots: [],
+    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [], robots: [], hiddenRobots: [],
     numbers: { bkash: "01700000000", nagad: "01800000000" }
   };
 }
@@ -330,7 +330,7 @@ function viewFor(role, me) {
   });
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
-    adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
+    adminUser: "", hiddenRobots: arr(state.hiddenRobots), courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
     students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => (m.toAll ? m.from === "admin" : me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
@@ -503,6 +503,7 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   if (can("courses")) {
     state.courses = (await walkMedia(arr(inc.courses).filter(isObj))).map((c) => { c.materials = cleanMaterials(c.materials); c.robotId = str(c.robotId, 64); return c; });   // async kaj age, tarpor sob sync
     state.robots = (await walkMedia(arr(inc.robots).filter(isObj))).slice(0, 30).map(cleanRobot).filter(Boolean);
+    state.hiddenRobots = arr(inc.hiddenRobots).map((x) => str(x, 40)).filter(Boolean).slice(0, 60);
   }
   if (can("notices")) state.notices = arr(inc.notices).filter(isObj).map((n) => { if (!n.id) n.id = uid(); return n; });
   if (can("quizzes")) state.quizzes = (await walkMedia(arr(inc.quizzes).filter(isObj))).map((q) => { q.media = cleanMedia(q.media); q.embed = cleanEmbed(q.embed); return q; });
