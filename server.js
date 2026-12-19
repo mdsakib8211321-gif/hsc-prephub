@@ -331,7 +331,7 @@ function viewFor(role, me) {
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
     adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
-    students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => m.toAll || (me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
+    students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => (m.toAll ? m.from === "admin" : me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
 const pubStudent = (s) => ({ id: s.id, name: s.name, email: s.email, joined: s.joined });
@@ -1349,8 +1349,8 @@ ${spec}
       if (!okId(x)) continue;
       if (state.messages.some((q) => q.id === x.id)) { accepted.push(x.id); continue; }
       const text = str(x.message, 2000).trim();
-      if (x.studentId !== me.id || !text) { rejected.push(x.id); continue; }
-      state.messages.push({ id: x.id, studentId: me.id, studentName: me.name, email: me.email, message: text, ...(x.toAll === true ? { toAll: true } : {}), date: new Date().toISOString(), reply: "", _rev: newRev });
+      if (x.studentId !== me.id || !text || x.toAll === true) { rejected.push(x.id); continue; }
+      state.messages.push({ id: x.id, studentId: me.id, studentName: me.name, email: me.email, message: text, date: new Date().toISOString(), reply: "", _rev: newRev });
       accepted.push(x.id); changed = true;
     }
     for (const x of arr(b.quizResults).slice(0, 20)) {
