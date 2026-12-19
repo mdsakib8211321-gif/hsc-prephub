@@ -1266,6 +1266,26 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #pwaBar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147482000;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 12px;border-radius:20px;background:#fff;color:#1b2540;box-shadow:0 14px 40px -10px rgba(0,0,0,.5);font-weight:600;font-size:.9rem}
 [data-theme="dark"] #pwaBar{background:#16203a;color:#e6edf7}
 #pwaBar button{min-height:36px;padding:6px 14px;border-radius:999px}
+/* ===== v3: গ্লাস থিমে লেখা স্পষ্ট + চ্যাট + কুইজ রিভিউ ===== */
+html[data-color="glass"]:not([data-theme="dark"]) :is(.hero,.admin-hero,.stu-banner,.stu-stat){color:var(--ink)!important}
+html[data-color="glass"]:not([data-theme="dark"]) :is(.hero,.admin-hero,.stu-banner,.stu-stat) :is(h1,h2,h3,h4,p,b,span,div,small,label):not(button *){color:var(--ink)!important;text-shadow:none!important}
+html[data-color="glass"]:not([data-theme="dark"]) :is(.stu-stat small,.hero p,.stu-hello p){color:#34495c!important}
+html[data-color="glass"]:not([data-theme="dark"]) :is(.hero,.admin-hero){background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.28))!important;border:1px solid rgba(255,255,255,.8)!important}
+html[data-color="glass"]:not([data-theme="dark"]) .stu-banner button.ghost{color:var(--ink)!important;border-color:rgba(255,255,255,.9)!important;background:rgba(255,255,255,.55)!important}
+html[data-color="glass"]:not([data-theme="dark"]) :is(.muted,.small,small){color:#3d5266}
+html[data-color="glass"]:not([data-theme="dark"]) .stu-stat{background:rgba(255,255,255,.55)!important}
+.ct-tabs{display:flex;gap:6px}.ct-tabs button{flex:1;border-radius:999px!important;padding:8px 10px}.ct-tabs button.on{box-shadow:0 0 0 2px var(--primary)}
+.chat-box{background:rgba(127,127,127,.08);border-radius:18px;padding:10px}
+.cb.me{background:#d9fdd3!important;color:#111!important;border-bottom-right-radius:6px}
+.cb.them{background:var(--card)!important;border:1px solid var(--line);border-bottom-left-radius:6px}
+html[data-theme="dark"] .cb.me{background:#005c4b!important;color:#e9edef!important}
+.cb .cn{display:block;font-size:.72rem;color:var(--primary);margin-bottom:2px}
+.tk{font-size:.72rem;letter-spacing:-2px;opacity:.55}.tk.seen{color:#34b7f1;opacity:1}
+.qr{padding:12px!important;margin-bottom:8px}.qr.ok{border-left:4px solid #22c55e!important}.qr.bad{border-left:4px solid #ef4444!important}
+.qr-q{font-weight:700;margin-bottom:6px}.qr-o{padding:7px 10px;border-radius:10px;margin:4px 0;background:rgba(127,127,127,.12)}
+.qr-o.right{background:rgba(34,197,94,.22);outline:1px solid #22c55e}.qr-o.wrong{background:rgba(239,68,68,.22);outline:1px solid #ef4444}.qr-o em{font-style:normal;font-size:.78rem;font-weight:700}
+.qr-why{margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(10,132,255,.13);line-height:1.5}
+.emb-opt{display:block;width:100%;text-align:left;margin:5px 0;border-radius:14px!important}.emb-opt small{display:block;opacity:.7}
 </style>
 </head>
 <body>
@@ -1444,6 +1464,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
               <div class="field"><label>অপশন D</label><input id="qOpt3"></div>
             </div>
             <div class="field"><label>সঠিক উত্তর (ইনডেক্স ০ থেকে ৩)</label><input id="qCorrect" type="number" min="0" max="3" value="0"></div>
+            <div class="field"><label>💡 ব্যাখ্যা (ঐচ্ছিক — ভুল করলে শিক্ষার্থী এটা দেখবে)</label><input id="qExplain" placeholder="কেন এটাই সঠিক উত্তর?"></div>
             <button class="secondary sm" onclick="addQuizQuestionTemp()">+ প্রশ্ন তালিকায় যুক্ত করুন</button>
             <div id="tempQPreview" class="small muted" style="margin-top:8px">০টি প্রশ্ন যোগ হয়েছে।</div>
           </div>
@@ -3007,7 +3028,7 @@ function renderStudentPayments() {
 }
 
 function renderStudentContact() {
-  const all = db.messages.filter(m => m.studentId === currentStudent.id);
+  const all = db.messages.filter(m => m.studentId === currentStudent.id && !m.toAll);
   const fromAdmin = all.filter(m => m.from === "admin").reverse();
   const myMsgs = all.filter(m => m.from !== "admin");
   if (fromAdmin.length) lsSet(seenKey(), fromAdmin[0].date || "");   // dekha hoye gelo
@@ -3035,7 +3056,7 @@ window.sendAuthorMessage = function() {
 function fmtDT(iso) {
   try { return new Date(iso).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }); } catch { return ""; }
 }
-const inboxCount = () => db.messages.filter(m => m.from !== "admin").length;
+const inboxCount = () => db.messages.filter(m => m.from !== "admin" && !m.toAll).length;
 const seenKey = () => "hsc_seen_admin_msg_" + (currentStudent ? currentStudent.id : "");
 function unseenAdminMsgs() {
   if (!currentStudent) return 0;
@@ -3045,7 +3066,7 @@ function unseenAdminMsgs() {
 const seenNoticeKey = () => "hsc_seen_notices_" + (currentStudent ? currentStudent.id : "");
 const seenReplyKey = () => "hsc_seen_replies_" + (currentStudent ? currentStudent.id : "");
 function lsJson(k) { try { return JSON.parse(lsGet(k) || "null"); } catch { return null; } }
-function myReplyIds() { return db.messages.filter(m => m.studentId === currentStudent.id && m.from !== "admin" && m.reply).map(m => m.id); }
+function myReplyIds() { return db.messages.filter(m => m.studentId === currentStudent.id && !m.toAll && m.from !== "admin" && m.reply).map(m => m.id); }
 function markNoticesSeen() { if (currentStudent) lsSet(seenNoticeKey(), JSON.stringify(db.notices.map(n => n.id).slice(-300))); }
 function markRepliesSeen() { if (currentStudent) lsSet(seenReplyKey(), JSON.stringify(myReplyIds().slice(-300))); }
 function unseenNotices() {
@@ -3144,19 +3165,24 @@ window.startQuiz = function(qid) {
 };
 
 window.submitQuiz = function(qid) {
-  const qz = db.quizzes.find(q => q.id === qid);
-  let score = 0;
-  const total = qz.questions.length;
-  for (let i = 0; i < total; i++) {
-    const sel = document.querySelector(`input[name="qz_${i}"]:checked`);
-    if (sel && Number(sel.value) === qz.questions[i].correct) score++;
-  }
-  const percent = Math.round((score / total) * 100);
-  const passed = percent >= 60;
+  const qz = db.quizzes.find(q => q.id === qid); if (!qz) return;
+  const total = qz.questions.length, picks = []; let score = 0;
+  for (let i = 0; i < total; i++) { const sel = document.querySelector(`input[name="qz_${i}"]:checked`), v = sel ? Number(sel.value) : -1; picks.push(v); if (v === qz.questions[i].correct) score++; }
+  const percent = Math.round((score / total) * 100), passed = percent >= 60;
   db.quizResults.push({ id: uid(), studentId: currentStudent.id, quizId: qz.id, score, total, percent, passed, date: new Date().toISOString() });
-  saveDB(); closeModal();
-  toast(passed ? `উত্তীর্ণ হয়েছেন! স্কোর ${score}/${total} (${percent}%)` : `স্কোর ${score}/${total} (${percent}%) — পাস মার্ক ৬০%`, passed ? "ok" : "err");
-  renderStudentQuizzes();
+  saveDB(); renderStudentQuizzes();
+  const LT = ["ক", "খ", "গ", "ঘ"];
+  const rows = qz.questions.map((qu, i) => {
+    const p = picks[i], ok = p === qu.correct;
+    return `<div class="card qr ${ok ? "ok" : "bad"}"><div class="qr-q">${ok ? "✅" : "❌"} প্রশ্ন ${i + 1}: ${esc(qu.q)}</div>
+      ${qu.options.map((o, oi) => `<div class="qr-o ${oi === qu.correct ? "right" : oi === p ? "wrong" : ""}"><b>${LT[oi] || oi + 1}.</b> ${esc(o)}${oi === qu.correct ? " <em>✔ সঠিক উত্তর</em>" : oi === p ? " <em>✘ আপনার উত্তর</em>" : ""}</div>`).join("")}
+      ${p < 0 ? '<div class="muted small">⚠️ আপনি এই প্রশ্নের উত্তর দেননি।</div>' : ""}
+      <div class="qr-why">${qu.explanation ? `💡 <b>ব্যাখ্যা:</b> ${esc(qu.explanation)}` : `ℹ️ সঠিক উত্তর: <b>${LT[qu.correct] || ""}. ${esc(qu.options[qu.correct] || "")}</b> <span class="muted small">(আলাদা ব্যাখ্যা দেওয়া নেই)</span>`}</div></div>`;
+  }).join("");
+  closeModal();
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">${passed ? "🎉 উত্তীর্ণ" : "📘 ফলাফল"} — ${score}/${total} (${percent}%)</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="muted small">${passed ? "অভিনন্দন!" : "পাস মার্ক ৬০%।"} নিচে প্রতিটি উত্তর ও ব্যাখ্যা দেখুন।</div>${rows}
+    <div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal();startQuiz('${qz.id}')">🔁 আবার দিন</button><button onclick="closeModal()">বন্ধ করুন</button></div></div>`, true);
 };
 
 window.generateCertificate = function(qid) {
@@ -4901,55 +4927,92 @@ function embedHtml(u) {
 window.gmEmbedFirst = function(type, set) {
   openModal(`<div class="stack"><h3 style="margin:0">📺 আগে দেখে নিন: ${esc(set.title)}</h3>${embedHtml(set.embed)}<div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">বাতিল</button><button onclick="window.__gmGo=true;closeModal();gmPlay('${type}')">▶ খেলা শুরু করুন</button></div></div>`);
 };
-let chatCtx = null, chatCount = -1;
-const chatBub = (side, text, date) => `<div class="cb ${side}"><div>${esc(text)}</div><small>${fmtDT(date)}</small></div>`;
+let chatCtx = null, chatSig = "";
+const byDate = (x, y) => String(x.date).localeCompare(String(y.date));
+const fmtT = d => { try { return new Date(d).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
+const chatTick = seen => `<span class="tk ${seen ? "seen" : ""}">${seen ? "✓✓" : "✓"}</span>`;
+const chatBub = (side, name, text, date, tick) => `<div class="cb ${side}">${name ? `<b class="cn">${esc(name)}</b>` : ""}<div>${esc(text)}</div><small>${fmtT(date)} ${tick || ""}</small></div>`;
+const grpKey = () => "hsc_grp_seen_" + (chatCtx && chatCtx.who === "admin" ? "admin" : currentStudent ? currentStudent.id : "");
 function chatThreadHtml() {
-  if (!chatCtx) return "";
-  const ms = db.messages.filter(m => m.studentId === chatCtx.sid).sort((a, b) => String(a.date).localeCompare(String(b.date))), adm = chatCtx.who === "admin";
-  let out = "";
-  ms.forEach(m => {
-    if (m.from === "admin") out += chatBub(adm ? "me" : "them", m.message, m.date);
-    else { out += chatBub(adm ? "them" : "me", m.message, m.date); if (m.reply) out += chatBub(adm ? "me" : "them", m.reply, m.date); }
+  const adm = chatCtx.who === "admin"; let out = "";
+  if (chatCtx.tab === "all") {
+    db.messages.filter(m => m.toAll).sort(byDate).forEach(m => {
+      const mine = adm ? m.from === "admin" : (m.studentId === currentStudent.id && m.from !== "admin");
+      out += chatBub(mine ? "me" : "them", mine ? "" : (m.from === "admin" ? "👑 অ্যাডমিন" : m.studentName), m.message, m.date, mine ? chatTick(true) : "");
+    });
+    return out || '<div class="empty">সবার জন্য চ্যাট ফাঁকা। প্রথম মেসেজটি আপনি লিখুন 👋</div>';
+  }
+  db.messages.filter(m => !m.toAll && m.studentId === chatCtx.sid).sort(byDate).forEach(m => {
+    if (m.from === "admin") out += chatBub(adm ? "me" : "them", "", m.message, m.date, adm ? chatTick(m.seenS) : "");
+    else {
+      out += chatBub(adm ? "them" : "me", "", m.message, m.date, adm ? "" : chatTick(m.seenA));
+      if (m.reply) out += chatBub(adm ? "me" : "them", "", m.reply, m.date, adm ? chatTick(m.seenS) : "");
+    }
   });
   return out || '<div class="empty">এখনো কোনো মেসেজ নেই। প্রথম মেসেজটি লিখুন 👋</div>';
 }
+function chatMarkSeen() {
+  if (!chatCtx) return; const now = new Date().toISOString();
+  if (chatCtx.tab === "all") { const last = db.messages.filter(m => m.toAll).map(m => m.date || "").sort().pop(); if (last) lsSet(grpKey(), last); return; }
+  if (chatCtx.who === "admin") {
+    let ch = false; db.messages.forEach(m => { if (!m.toAll && m.studentId === chatCtx.sid && m.from !== "admin" && !m.seenA) { m.seenA = now; ch = true; } });
+    if (ch) saveDB();
+  } else if (currentStudent && studentToken) {
+    const ids = db.messages.filter(m => !m.toAll && m.studentId === currentStudent.id && !m.seenS && (m.from === "admin" || m.reply)).map(m => m.id);
+    if (ids.length) { db.messages.forEach(m => { if (ids.includes(m.id)) m.seenS = now; }); lsSet(seenKey(), now); api("/api/student/seen", { method: "POST", token: studentToken, body: { ids } }).catch(() => {}); }
+  }
+}
 function chatRefresh(force) {
   const box = document.getElementById("chatBox"); if (!box || !chatCtx) return;
-  const n = db.messages.filter(m => m.studentId === chatCtx.sid).length; if (!force && n === chatCount) return;
-  chatCount = n; box.innerHTML = chatThreadHtml(); box.scrollTop = box.scrollHeight;
+  const html = chatThreadHtml(); if (!force && html === chatSig) return;
+  chatSig = html; box.innerHTML = html; box.scrollTop = box.scrollHeight; chatMarkSeen();
 }
-function chatOpen(who, sid, title) {
-  chatCtx = { who, sid }; chatCount = -1;
-  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">💬 ${esc(title)}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+function chatOpen(who, sid, tab) {
+  chatCtx = { who, sid, tab: tab || "me" }; chatSig = "";
+  const st = who === "admin" && sid ? db.students.find(x => x.id === sid) : null;
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">💬 চ্যাট</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="ct-tabs"><button class="secondary" id="ctMe" onclick="chatTab('me')">👤 ${who === "admin" ? esc(st ? st.name : "ব্যক্তিগত") : "ব্যক্তিগত"}</button><button class="secondary" id="ctAll" onclick="chatTab('all')">👥 সবার জন্য</button></div>
     <div class="chat-box" id="chatBox"></div>
     <div class="row" style="flex-wrap:nowrap"><input id="chatInput" style="flex:1" maxlength="2000" placeholder="মেসেজ লিখুন…" onkeydown="if(event.key==='Enter'){chatSend()}"><button onclick="chatSend()">পাঠান</button></div></div>`);
-  chatRefresh(true); setTimeout(() => { const i = document.getElementById("chatInput"); if (i) i.focus(); }, 80);
+  window.chatTab(chatCtx.tab);
 }
+window.chatTab = function(t) {
+  if (!chatCtx) return; if (t === "me" && chatCtx.who === "admin" && !chatCtx.sid) { toast("আগে একজন ছাত্র বেছে নিন।", "err"); return; }
+  chatCtx.tab = t; chatSig = "";
+  [["ctMe", "me"], ["ctAll", "all"]].forEach(([id, k]) => { const b = document.getElementById(id); if (b) b.classList.toggle("on", k === t); });
+  chatRefresh(true); setTimeout(() => { const i = document.getElementById("chatInput"); if (i) i.focus(); }, 80);
+};
 window.chatSend = function() {
-  const inp = document.getElementById("chatInput"), text = inp ? inp.value.trim() : ""; if (!text || !chatCtx) return;
-  if (chatCtx.who === "admin") {
+  const inp = document.getElementById("chatInput"), text = inp ? inp.value.trim().slice(0, 2000) : ""; if (!text || !chatCtx) return;
+  const now = new Date().toISOString(), adm = chatCtx.who === "admin";
+  if (chatCtx.tab === "all") {
+    db.messages.push(adm ? { id: uid(), studentId: "", studentName: "অ্যাডমিন", email: "", message: text, from: "admin", toAll: true, date: now, reply: "" }
+      : { id: uid(), studentId: currentStudent.id, studentName: currentStudent.name, email: currentStudent.email, message: text, toAll: true, date: now, reply: "" });
+  } else if (adm) {
     const st = db.students.find(x => x.id === chatCtx.sid); if (!st) return;
-    const open = db.messages.filter(m => m.studentId === st.id && m.from !== "admin" && !m.reply).pop();
-    if (open) { open.reply = text.slice(0, 2000); inp.value = ""; saveDB(); chatRefresh(true); return; }
-    db.messages.push({ id: uid(), studentId: st.id, studentName: st.name, email: st.email, message: text.slice(0, 2000), from: "admin", date: new Date().toISOString(), reply: "" });
+    const open = db.messages.filter(m => !m.toAll && m.studentId === st.id && m.from !== "admin" && !m.reply).pop();
+    if (open) { open.reply = text; open.seenS = ""; }
+    else db.messages.push({ id: uid(), studentId: st.id, studentName: st.name, email: st.email, message: text, from: "admin", date: now, reply: "" });
   } else if (currentStudent) {
-    db.messages.push({ id: uid(), studentId: currentStudent.id, studentName: currentStudent.name, email: currentStudent.email, message: text.slice(0, 2000), date: new Date().toISOString(), reply: "" });
+    db.messages.push({ id: uid(), studentId: currentStudent.id, studentName: currentStudent.name, email: currentStudent.email, message: text, date: now, reply: "" });
   } else return;
   inp.value = ""; saveDB(); chatRefresh(true);
 };
-window.openAdminChat = function(sid) { const st = db.students.find(x => x.id === sid); if (!st) { toast("আগে একজন ছাত্র বেছে নিন।", "err"); return; } chatOpen("admin", sid, st.name); };
-window.openStudentChat = function() {
-  if (!currentStudent) return;
-  const last = db.messages.filter(m => m.studentId === currentStudent.id && m.from === "admin").map(m => m.date || "").sort().pop(); if (last) lsSet(seenKey(), last);
-  chatOpen("student", currentStudent.id, "অ্যাডমিনের সাথে চ্যাট");
-};
+window.openAdminChat = function(sid) { if (sid && !db.students.find(x => x.id === sid)) { toast("আগে একজন ছাত্র বেছে নিন।", "err"); return; } chatOpen("admin", sid, sid ? "me" : "all"); };
+window.openStudentChat = function() { if (currentStudent) chatOpen("student", currentStudent.id, "me"); };
+function chatUnseen() {
+  if (!currentStudent) return 0;
+  const gs = lsGet("hsc_grp_seen_" + currentStudent.id) || "";
+  const a = db.messages.filter(m => !m.toAll && m.studentId === currentStudent.id && !m.seenS && (m.from === "admin" || m.reply)).length;
+  const g = db.messages.filter(m => m.toAll && m.studentId !== currentStudent.id && (m.date || "") > gs).length;
+  return a + g;
+}
 setInterval(() => {
   try {
     let f = document.getElementById("chatFab"); const on = !!(typeof currentStudent !== "undefined" && currentStudent && typeof studentToken === "string" && studentToken);
     if (!on) { if (f) f.remove(); return; }
     if (!f) { f = document.createElement("button"); f.id = "chatFab"; f.className = "chat-fab"; f.setAttribute("aria-label", "চ্যাট"); f.onclick = window.openStudentChat; document.body.appendChild(f); }
-    const n = unseenAdminMsgs(); f.innerHTML = "💬" + (n ? `<i>${n}</i>` : "");
-    chatRefresh(false);
+    const n = chatUnseen(); f.innerHTML = "💬" + (n ? `<i>${n}</i>` : "");
   } catch {}
 }, 2500);
 setInterval(() => { try { chatRefresh(false); } catch {} }, 3000);
@@ -4958,7 +5021,7 @@ setInterval(() => { try { chatRefresh(false); } catch {} }, 3000);
   renderAdminMessages = function() {
     orig.apply(this, arguments);
     const l = document.getElementById("adminMessagesList"); if (!l) return;
-    l.insertAdjacentHTML("afterbegin", `<div class="card row" style="gap:8px;margin-bottom:10px"><select id="chatStuSel" style="flex:1;min-width:160px">${db.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.email)})</option>`).join("")}</select><button onclick="openAdminChat(document.getElementById('chatStuSel').value)">💬 নতুন চ্যাট শুরু করুন</button></div>`);
+    l.insertAdjacentHTML("afterbegin", `<div class="card stack" style="margin-bottom:10px"><b>💬 চ্যাট</b><div class="row" style="gap:8px"><select id="chatStuSel" style="flex:1;min-width:160px">${db.students.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.email)})</option>`).join("")}</select><button onclick="openAdminChat(document.getElementById('chatStuSel').value)">👤 ব্যক্তিগত চ্যাট</button><button class="secondary" onclick="openAdminChat('')">👥 সবার জন্য চ্যাট</button></div></div>`);
   };
 })();
 
@@ -5618,7 +5681,7 @@ window.addQuizQuestionTemp = function() {
   const opts = [0, 1, 2, 3].map(i => document.getElementById("qOpt" + i).value.trim()).filter(Boolean);
   const correct = Number(document.getElementById("qCorrect").value);
   if (!q || opts.length < 2) { toast("প্রশ্ন ও কমপক্ষে ২টি অপশন দিন।", "err"); return; }
-  tempQuizQuestions.push({ q, options: opts, correct });
+  tempQuizQuestions.push({ q, options: opts, correct, explanation: ((document.getElementById("qExplain") || {}).value || "").trim().slice(0, 300) }); if (document.getElementById("qExplain")) document.getElementById("qExplain").value = "";
   ["qPrompt", "qOpt0", "qOpt1", "qOpt2", "qOpt3"].forEach(id => document.getElementById(id).value = "");
   document.getElementById("tempQPreview").textContent = `${tempQuizQuestions.length}টি প্রশ্ন যোগ হয়েছে।`;
 };
@@ -5860,7 +5923,7 @@ window.deleteMsg = function(mid) {
 
 function renderAdminMessages() {
   fillAdminMsgTargets();
-  const list = db.messages.slice().reverse();
+  const list = db.messages.filter(m => !m.toAll).reverse();
   document.getElementById("adminMessagesList").innerHTML = list.length ? list.map(m => m.from === "admin" ? `
     <div class="card item msg-out">
       <div class="row between"><b>📤 আপনি → ${esc(m.studentName)} (${esc(m.email)})</b><span class="muted small">${fmtDT(m.date)}</span></div>
@@ -6014,11 +6077,33 @@ async function init() {
  window._embData={};
  window.embOk=v=>/^data:application\/pdf;base64,/i.test(v)?v:(/^(https?:\/\/|\/media\/)/i.test(v)?v.slice(0,500):"");
  window.embValue=p=>_embData[p]||(((document.getElementById(p+"Embed")||{}).value)||"").trim();
- window.embPick=function(p,mode){const inp=document.getElementById(p+"Embed"),info=document.getElementById(p+"EmbInfo");if(!inp)return;
-  if(mode==="clear"){inp.value="";inp.classList.add("hidden");delete _embData[p];if(info)info.textContent="";return;}
-  if(mode==="pdf"){const f=document.getElementById(p+"EmbFile");if(f)f.click();return;}
-  delete _embData[p];inp.classList.remove("hidden");inp.placeholder=mode==="yt"?"https://youtube.com/watch?v=… বা youtu.be/…":"https://… (PDF / Drive / যেকোনো এমবেড লিংক)";inp.focus();if(info)info.textContent=mode==="yt"?"▶️ YouTube লিংক দিন":"🔗 লিংক দিন";};
- window.embFile=function(p,f){const file=f.files&&f.files[0];if(!file)return;
+ window.embPick=function(p,mode){
+ const inp=document.getElementById(p+"Embed"),info=document.getElementById(p+"EmbInfo");if(!inp)return;
+ if(mode==="clear"){inp.value="";inp.classList.add("hidden");delete _embData[p];if(info)info.textContent="";return;}
+ if(mode==="link"){delete _embData[p];inp.classList.remove("hidden");inp.placeholder="https://… (PDF / Drive / যেকোনো এমবেড লিংক)";inp.focus();if(info)info.textContent="🔗 লিংক দিন";return;}
+ const qs=document.getElementById("quizCourseSelect");embOpenPicker(p,mode,p==="quiz"&&qs?qs.value:(db.courses[0]||{}).id);};
+function embItems(cid,mode){
+ const c=db.courses.find(x=>x.id===cid),out=[];if(!c)return out;
+ (c.chapters||[]).forEach(ch=>(ch.classes||[]).forEach(cl=>{
+  if(mode==="yt"){if(aiYt(cl.videoSource))out.push({t:cl.title,s:ch.title,u:String(cl.videoSource).trim()});}
+  else (cl.pdfs||[]).forEach((u,k)=>{if(/^\/media\//.test(String(u)))out.push({t:cl.title+((cl.pdfs.length>1)?" (PDF "+(k+1)+")":""),s:ch.title,u:String(u)});});}));
+ if(mode==="pdf")(c.materials||[]).forEach(m=>{if(matIsPdf(m))out.push({t:m.title,s:"ম্যাটেরিয়াল",u:m.url});});
+ return out;}
+window.embOpenPicker=function(p,mode,cid){
+ window._embCtx={p,mode,cid};const list=embItems(cid,mode);window._embList=list;
+ const yt=mode==="yt";
+ openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">${yt?"▶️ কোর্সের YouTube ভিডিও":"📄 কোর্সের PDF"}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+  <div class="field"><label>কোর্স</label><select onchange="embOpenPicker('${p}','${mode}',this.value)">${db.courses.map(c=>`<option value="${esc(c.id)}" ${c.id===cid?"selected":""}>${esc(c.title)}</option>`).join("")}</select></div>
+  ${list.length?list.map((x,i)=>`<button type="button" class="secondary emb-opt" onclick="embChoose(${i})">${yt?"▶️":"📄"} ${esc(x.t)}<small>${esc(x.s)}</small></button>`).join(""):`<div class="empty">এই কোর্সে ${yt?"কোনো YouTube ক্লাস":"কোনো PDF"} নেই।</div>`}
+  ${yt?"":`<button type="button" class="ghost" onclick="closeModal();document.getElementById('${p}EmbFile').click()">📁 নতুন PDF আপলোড করুন</button>`}
+  <button type="button" class="ghost" onclick="closeModal();embPick('${p}','link')">🔗 নিজে লিংক দিন</button></div>`);};
+window.embChoose=function(i){
+ const x=(window._embList||[])[i],c=window._embCtx;if(!x||!c)return;
+ const inp=document.getElementById(c.p+"Embed"),info=document.getElementById(c.p+"EmbInfo");
+ delete _embData[c.p];inp.value=x.u;inp.classList.add("hidden");
+ if(info)info.textContent=(c.mode==="yt"?"✅ ভিডিও: ":"✅ PDF: ")+x.t+" ("+x.s+")";
+ closeModal();};
+window.embFile=function(p,f){const file=f.files&&f.files[0];if(!file)return;
   if(file.type!=="application/pdf"){toast("শুধু PDF ফাইল দিন","err");f.value="";return;}
   if(file.size>25*1048576){toast("ফাইল ২৫ MB এর বেশি","err");f.value="";return;}
   const r=new FileReader();r.onload=()=>{_embData[p]=r.result;const inp=document.getElementById(p+"Embed");inp.value="";inp.classList.add("hidden");document.getElementById(p+"EmbInfo").textContent="✅ "+file.name+" ("+(file.size/1048576).toFixed(1)+" MB) বাছা হয়েছে";};r.readAsDataURL(file);};
