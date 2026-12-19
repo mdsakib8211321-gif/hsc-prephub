@@ -331,7 +331,7 @@ function viewFor(role, me) {
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
     adminUser: "", courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
-    students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: mine("messages"), quizResults: mine("quizResults"), progress: mine("progress")
+    students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => m.toAll || (me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
 const pubStudent = (s) => ({ id: s.id, name: s.name, email: s.email, joined: s.joined });
@@ -345,6 +345,7 @@ function mergeShared(serverList, clientList, baseRev, newRev, replace) {
     seen.add(it.id);
     const prev = byId.get(it.id);
     it._rev = prev ? prev._rev : newRev;
+    if (prev && prev.seenS && !it.seenS) it.seenS = prev.seenS;   // student "dekhechi" chinho admin-er purono copy-te harabe na
     out.push(it);
   }
   // admin-er load-er por je notun item (student-er) ashche, seta rekhe dao
@@ -763,6 +764,20 @@ async function pushSend(filter, payload) {
   } catch (e) { console.error("push failed:", e.message); }
 }
 
+const TTS_VOICES = ["Kore", "Puck", "Leda", "Zephyr", "Charon", "Fenrir", "Aoede"];
+const ttsCache = new Map();
+async function geminiTts(text, voice) {
+  try {
+    const r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", { "x-goog-api-key": GEMINI_KEY },
+      { contents: [{ parts: [{ text: "Say in clear, warm, cheerful Bengali, like a friendly little robot helper: " + text }] }],
+        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }, 30000);
+    if (r.status >= 300) { console.error("tts", r.status, String(r.body).slice(0, 200)); return null; }
+    const part = arr(JSON.parse(r.body)?.candidates?.[0]?.content?.parts).find((x) => x?.inlineData?.data);
+    return part ? Buffer.from(part.inlineData.data, "base64") : null;
+  } catch (e) { console.error("tts failed:", e.message); return null; }
+}
+let lastDbError = "";
+const STARTING_PAGE = "<!doctype html><html lang=bn><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta http-equiv=refresh content=6><title>HSC PrepHub</title><body style='font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px'><div><div style='font-size:3rem'>🚀</div><h2>সাইট চালু হচ্ছে…</h2><p>সার্ভার ডেটাবেসের সাথে সংযুক্ত হচ্ছে। কয়েক সেকেন্ড পরে নিজে নিজেই রিফ্রেশ হবে।</p><p style='opacity:.6;font-size:.85rem'>বেশি সময় লাগলে অ্যাডমিন Render-এর Logs দেখুন।</p></div></body></html><!-- " + " ".repeat(300) + " -->";
 async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname, M = req.method;
@@ -1276,6 +1291,31 @@ ${spec}
     return json(res, 200, { ok: true });
   }
 
+  if (M === "POST" && p === "/api/robot/tts") {
+    const sess = getSession(req);
+    if (!sess) return json(res, 401, sessionBody(req));
+    if (!GEMINI_KEY) return json(res, 503, { error: "ai_not_configured" });
+    if (aiLimited("tts|" + (sess.studentId || sess.role || "x"), 150)) return json(res, 429, { error: "rate_limited" });
+    const b = await readJson(req);
+    const text = str(b.text, 240).replace(/[<>]/g, "").trim();
+    const voice = TTS_VOICES.includes(b.voice) ? b.voice : "Kore";
+    if (!text) return json(res, 400, { error: "bad_request" });
+    const ck = voice + "|" + text; let pcm = ttsCache.get(ck);
+    if (!pcm) { pcm = await geminiTts(text, voice); if (!pcm) return json(res, 503, { error: "tts_failed" }); ttsCache.set(ck, pcm); if (ttsCache.size > 150) ttsCache.delete(ttsCache.keys().next().value); }
+    res.writeHead(200, { "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=86400", "Content-Length": pcm.length });
+    return res.end(pcm);
+  }
+
+  if (M === "POST" && p === "/api/student/seen") {            // chat: "dekhechi" chinho (WhatsApp-er moto)
+    const sess = getSession(req);
+    if (!sess || sess.role !== "student") return json(res, 401, sessionBody(req));
+    const b = await readJson(req), ids = new Set(arr(b.ids).slice(0, 200).map((x) => str(x, 80)));
+    const newRev = state.rev + 1, now = new Date().toISOString(); let changed = false;
+    for (const m of state.messages) if (ids.has(m.id) && m.studentId === sess.studentId && !m.toAll && !m.seenS && (m.from === "admin" || m.reply)) { m.seenS = now; m._rev = newRev; changed = true; }
+    if (changed) { state.rev = newRev; saveStateSoon(); }
+    return json(res, 200, { ok: true });
+  }
+
   if (M === "POST" && p === "/api/student/sync") {
     const sess = getSession(req);
     if (!sess || sess.role !== "student") return json(res, 401, sessionBody(req));
@@ -1310,7 +1350,7 @@ ${spec}
       if (state.messages.some((q) => q.id === x.id)) { accepted.push(x.id); continue; }
       const text = str(x.message, 2000).trim();
       if (x.studentId !== me.id || !text) { rejected.push(x.id); continue; }
-      state.messages.push({ id: x.id, studentId: me.id, studentName: me.name, email: me.email, message: text, date: new Date().toISOString(), reply: "", _rev: newRev });
+      state.messages.push({ id: x.id, studentId: me.id, studentName: me.name, email: me.email, message: text, ...(x.toAll === true ? { toAll: true } : {}), date: new Date().toISOString(), reply: "", _rev: newRev });
       accepted.push(x.id); changed = true;
     }
     for (const x of arr(b.quizResults).slice(0, 20)) {
@@ -1333,7 +1373,12 @@ ${spec}
 
 const server = http.createServer(async (req, res) => {
   try {
-    if (!ready) return json(res, 503, { error: "starting" });
+    if (!ready) {
+      const u = String(req.url || "").split("?")[0];
+      if (u.startsWith("/api/")) return json(res, 503, { error: "starting" });
+      res.writeHead(503, { "Content-Type": "text/html; charset=utf-8", "Retry-After": "6", "Cache-Control": "no-store" });
+      return res.end(STARTING_PAGE);
+    }
     await route(req, res);
   }
   catch (e) {
@@ -1378,9 +1423,9 @@ async function startWithRetry() {
   for (;;) {
     try { await init(); return; }
     catch (e) {
-      console.error("MongoDB connect hoyni:", e.message, "- 10 second pore abar chesta korbo");
+      lastDbError = e.message; console.error("MongoDB connect hoyni:", e.message, "- 5 second pore abar chesta korbo");
       try { await mongoose.disconnect(); } catch {}
-      await new Promise((r) => setTimeout(r, 10000));
+      await new Promise((r) => setTimeout(r, 5000));
     }
   }
 }
