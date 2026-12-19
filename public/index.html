@@ -1370,6 +1370,45 @@ html[data-theme="dark"][data-color="glass"] :is(.muted,.small,small){color:var(-
  [id^="tab-"]:not(.hidden),[id^="admin-"]:not(.hidden){animation:none!important}
  .bg-blobs,.water-fx{display:none!important}
 }
+/* ===== v8: প্লেয়ার রিডিজাইন, ফুলস্ক্রিন মডাল, গোছানো লেআউট ===== */
+html,body{overflow-x:hidden;max-width:100vw}
+header>.row:last-child{overflow-x:auto;scrollbar-width:none}header>.row:last-child::-webkit-scrollbar{display:none}
+@media (max-width:700px){header .sm{padding:6px 9px!important;font-size:.72rem!important}header>.row{gap:4px!important}}
+/* ভিডিও মডাল পুরো স্ক্রিন */
+#modalBackdrop:has(#vp){padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+.modal:has(#vp){width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;margin:0!important;padding:10px 10px 14px!important;overflow-y:auto}
+.stack:has(>#vp)>#vp{border-radius:14px}
+/* YouTube: iframe ২x বড় করে স্কেল ডাউন — YouTube বেশি রেজোলিউশন বেছে নেয় */
+.vp,.vp-stage{overflow:hidden}.vp-stage{position:absolute;inset:0}
+.vp-stage iframe#ytMount{position:absolute!important;left:0;top:0;width:200%!important;height:200%!important;transform:scale(.5);transform-origin:0 0;border:0}
+/* YouTube-স্টাইল কন্ট্রোল */
+.vp-controls{background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0))!important;padding:30px 12px 8px!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+.vp-controls .vp-btn{background:transparent!important;border:0!important;box-shadow:none!important;width:40px;height:40px;min-width:0;padding:0!important;border-radius:50%!important;display:inline-grid;place-items:center;color:#fff!important}
+.vp-controls .vp-btn:hover{background:rgba(255,255,255,.2)!important}
+.vp-controls .vp-main{width:48px;height:48px}
+.vp-controls .vp-txt,.vp-controls #vpQBtn{width:auto!important;padding:0 10px!important;border-radius:99px!important;font-weight:700;font-size:.8rem}
+.vp-controls #vpQBtn small{font-size:.68rem;margin-left:3px;background:#ef4444;border-radius:4px;padding:0 4px}
+.vp-controls .vp-seek{height:4px;accent-color:#ff3d3d}
+.vp-controls .vp-seekrow{gap:8px}.vp-controls .vp-time{font-size:.76rem;color:#fff;font-variant-numeric:tabular-nums}
+.vp-controls .vp-row{flex-wrap:nowrap!important;justify-content:space-between;gap:2px}
+.vp-controls .vp-grp{flex-wrap:nowrap!important;gap:0;align-items:center}
+.vp-controls .vp-vol{width:70px}
+@media (max-width:700px) and (orientation:portrait){.vp-pip-btn,.vp-theater-btn,.vp-controls [data-act="back"],.vp-controls [data-act="fwd"],.vp-controls .vp-vol{display:none!important}}
+/* ল্যান্ডস্কেপ: ডানের ২৫% গুছিয়ে */
+@media (orientation:landscape) and (max-height:560px){
+ .stack:has(>#vp)>*:not(#vp){font-size:.78rem!important}
+ .stack:has(>#vp)>*:not(#vp) :is(h3,.muted){font-size:.8rem!important;margin:0}
+ .stack:has(>#vp) .vp-below button{padding:7px 8px!important;font-size:.74rem!important;min-height:0}
+ .stack:has(>#vp) .vp-status,.stack:has(>#vp) #vpSub{display:none!important}
+ body:has(#vp) .rbt{display:none!important}
+ .modal:has(#vp){padding:6px!important}
+}
+/* কম এলোমেলো */
+.card .card{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(127,127,127,.08)!important;border:1px solid var(--line)!important}
+.stu-stat{padding:10px 12px!important}
+.wrap>*+*{margin-top:12px}
+h1,h2,h3{letter-spacing:-.01em;line-height:1.25}
+.cchip{font-size:.78rem}
 </style>
 </head>
 <body>
@@ -2715,6 +2754,7 @@ async function pToggleFullscreen() {
     try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {}
     return;
   }
+  if (innerWidth > innerHeight) { vp.classList.add('vp-pseudo'); syncFs(); return; }   // আগে থেকেই ল্যান্ডস্কেপ: দিক না বদলে ভিউপোর্ট ভরাট
   const req = vp.requestFullscreen || vp.webkitRequestFullscreen;
   if (req) {
     try {
@@ -2747,7 +2787,7 @@ document.addEventListener('webkitfullscreenchange', syncFs);
 function vpQualityMenu() {
   const ctl = document.getElementById('vpControls'), vp = document.getElementById('vp'); if (!ctl || !vp || document.getElementById('vpQBtn') || !ytPlayerInstance) return;
   const NM = { highres: '4K', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
-  const b = document.createElement('button'); b.id = 'vpQBtn'; b.type = 'button'; b.className = 'vp-btn'; b.textContent = '⚙ HD'; b.style.cssText = 'font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:99px;margin-left:6px;flex:none;color:#fff';
+  const b = document.createElement('button'); b.id = 'vpQBtn'; b.type = 'button'; b.className = 'vp-btn'; b.textContent = '⚙'; b.title = 'কোয়ালিটি';
   const pop = document.createElement('div'); pop.id = 'vpQPop'; pop.style.cssText = 'position:absolute;right:10px;bottom:58px;z-index:30;background:rgba(15,23,42,.94);color:#fff;border-radius:16px;padding:8px;display:none;flex-direction:column;gap:4px;min-width:120px;box-shadow:0 12px 30px rgba(0,0,0,.5)';
   const fill = () => { let lv = []; try { lv = ytPlayerInstance.getAvailableQualityLevels() || []; } catch {}
     const order = ['hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'], list = lv.length ? order.filter(q => lv.includes(q)) : ['hd1080', 'hd720', 'large', 'medium'];
@@ -2755,8 +2795,9 @@ function vpQualityMenu() {
   b.addEventListener('click', e => { e.stopPropagation(); fill(); pop.style.display = pop.style.display === 'flex' ? 'none' : 'flex'; });
   pop.addEventListener('click', e => { const x = e.target.closest('button[data-q]'); if (!x) return; e.stopPropagation(); const q = x.dataset.q;
     try { if (q === 'auto') { ytPlayerInstance.setPlaybackQualityRange('small', 'highres'); ytPlayerInstance.setPlaybackQuality('default'); } else { ytPlayerInstance.setPlaybackQualityRange(q, q); ytPlayerInstance.setPlaybackQuality(q); } } catch {}
-    b.textContent = '⚙ ' + (q === 'auto' ? 'HD' : NM[q]); pop.style.display = 'none'; });
-  ctl.appendChild(b); vp.appendChild(pop);
+    pop.style.display = 'none'; setTimeout(() => window.vpQLabel && vpQLabel(), 1200); });
+  const grp = ctl.querySelector('.vp-row .vp-grp:last-child'), fsb = grp && grp.querySelector('[data-act="fs"]'); if (grp) grp.insertBefore(b, fsb || null); else ctl.appendChild(b); vp.appendChild(pop);
+  window.vpQLabel = () => { try { const q = ytPlayerInstance.getPlaybackQuality(), nm = NM[q]; b.innerHTML = '⚙' + (nm ? '<small>' + (/^hd|highres/.test(q) ? 'HD' : nm) + '</small>' : ''); b.title = 'কোয়ালিটি: ' + (nm || 'অটো'); } catch {} }; vpQLabel();
 }
 function initYouTubePlayer() {
   if (!window.YT?.Player || !$('ytMount') || ytPlayerInstance || activeVideoContext?.type !== 'yt') return;
@@ -2781,7 +2822,7 @@ function initYouTubePlayer() {
         if (e.target !== ytPlayerInstance) return;
         const s = e.data;
         $('vp')?.classList.toggle('buffering', s === 3);
-        if (s === 1) { try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); } catch {} vpQualityMenu(); }
+        if (s === 1) { try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); } catch {} vpQualityMenu(); window.vpQLabel && vpQLabel(); }
         if (s === 1) { ctx.finished = false; setPlayerStatus('চলছে'); try { ytDuration = ytPlayerInstance.getDuration() || ytDuration; } catch {} }
         if (s === 2) { setPlayerStatus('পজ'); saveVideoPosition(); }
         if (s === 0) { ctx.finished = true; saveVideoPosition(); goToAdjacentClass(1, true); return; }
@@ -4667,42 +4708,47 @@ window.openNote = function(cid, mid) {
 
 // ================= 🤖 মিনি রোবট =================
 const RB_KIND = {
-  soft: (c, u) => `<ellipse cx="60" cy="146" rx="32" ry="4.5" fill="rgba(0,0,0,.25)"/><g class="rb-float">
-    <ellipse cx="60" cy="102" rx="38" ry="38" fill="url(#${u}b)"/><ellipse cx="60" cy="52" rx="27" ry="21" fill="url(#${u}b)"/>
-    <ellipse cx="52" cy="40" rx="11" ry="4.5" fill="#fff" opacity=".7"/>
-    <circle cx="49" cy="53" r="3.6" fill="#1b1b24"/><circle cx="71" cy="53" r="3.6" fill="#1b1b24"/><path d="M49 53 H71" stroke="#1b1b24" stroke-width="1.6"/>
-    <path class="rb-chest" d="M66 92 q7 -3 12 1 q-1 6 -6 6 q-6 0 -6 -7z" fill="none" stroke="${c.c3}" stroke-width="2.2"/>
-    <ellipse cx="22" cy="104" rx="11" ry="19" fill="url(#${u}b)" transform="rotate(10 22 104)"/><g class="rb-arm-r"><ellipse cx="98" cy="96" rx="11" ry="19" fill="url(#${u}b)" transform="rotate(-18 98 96)"/></g>
-    <ellipse cx="44" cy="139" rx="12" ry="7" fill="url(#${u}b)"/><ellipse cx="76" cy="139" rx="12" ry="7" fill="url(#${u}b)"/></g>`,
-  egg: (c, u) => `<ellipse cx="60" cy="146" rx="26" ry="4.5" fill="rgba(0,0,0,.25)"/><g class="rb-float">
-    <path d="M60 70 C92 70 94 134 60 138 C26 134 28 70 60 70Z" fill="url(#${u}b)"/><path d="M44 82 Q48 76 58 76" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
-    <ellipse cx="60" cy="46" rx="33" ry="25" fill="url(#${u}b)"/><ellipse cx="60" cy="48" rx="27" ry="19" fill="#0b0f1c"/>
-    <g class="rb-eyes"><ellipse cx="49" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="71" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="46" cy="45" rx="3" ry="2" fill="#fff" opacity=".8"/><ellipse cx="68" cy="45" rx="3" ry="2" fill="#fff" opacity=".8"/></g>
-    <path d="M36 36 Q60 24 84 36" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path class="rb-chest" d="M54 100 h12 v10 h-12z" fill="${c.c3}" opacity=".9"/>
-    <ellipse cx="26" cy="96" rx="6" ry="20" fill="url(#${u}b)" transform="rotate(12 26 96)"/><g class="rb-arm-r"><ellipse cx="94" cy="96" rx="6" ry="20" fill="url(#${u}b)" transform="rotate(-12 94 96)"/></g></g>`,
-  pet: (c, u) => `<ellipse cx="60" cy="144" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><ellipse cx="60" cy="140" rx="36" ry="5.5" fill="#e8edf3"/><g class="rb-float">
-    <ellipse cx="60" cy="108" rx="30" ry="32" fill="url(#${u}b)"/><path d="M34 98 Q60 84 86 98 Q84 108 80 106 Q60 96 40 106 Q36 108 34 98Z" fill="${c.c1}"/>
-    <ellipse cx="60" cy="52" rx="35" ry="30" fill="url(#${u}b)"/><path d="M42 26 Q60 14 78 26 Q60 32 42 26Z" fill="${c.c1}"/>
-    <ellipse cx="60" cy="56" rx="28" ry="21" fill="#0b0f1c"/><g class="rb-eyes"><path d="M42 58 Q47 49 55 55 Q54 62 42 58Z" fill="${c.eye}" filter="url(#${u}g)"/><path d="M78 58 Q73 49 65 55 Q66 62 78 58Z" fill="${c.eye}" filter="url(#${u}g)"/></g>
-    <path d="M30 50 Q22 56 30 66" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M90 50 Q98 56 90 66" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <text x="52" y="116" font-size="7" fill="#2b3340" font-family="system-ui" class="rb-chest">hi</text>
-    <path d="M32 106 Q20 112 26 128 Q36 124 36 110Z" fill="${c.c1}"/><g class="rb-arm-r"><path d="M88 100 Q106 78 100 64 Q88 76 84 96Z" fill="url(#${u}b)"/><path d="M92 82 Q101 70 100 64 Q92 70 90 80Z" fill="${c.c1}"/></g></g>`,
-  boxy: (c, u) => `<ellipse cx="60" cy="146" rx="36" ry="4.5" fill="rgba(0,0,0,.28)"/><g class="rb-float">
+  soft: (c, u, el) => `<ellipse cx="60" cy="146" rx="34" ry="5" fill="rgba(0,0,0,.28)" filter="url(#${u}bl)"/><g class="rb-float">
+    ${el(60, 100, 38, 38)}${el(60, 50, 27, 21)}
+    <circle cx="49" cy="53" r="3.7" fill="#14141c"/><circle cx="71" cy="53" r="3.7" fill="#14141c"/><circle cx="48" cy="51.8" r="1.1" fill="#fff"/><circle cx="70" cy="51.8" r="1.1" fill="#fff"/><path d="M49 53 H71" stroke="#14141c" stroke-width="1.7"/>
+    <path class="rb-chest" d="M66 92 q7 -3 12 1 q-1 6 -6 6 q-6 0 -6 -7z" fill="none" stroke="#c4ccd8" stroke-width="2"/>
+    ${el(22, 104, 11, 19, 10)}<g class="rb-arm-r">${el(98, 96, 11, 19, -18)}</g>${el(44, 139, 12, 7)}${el(76, 139, 12, 7)}</g>`,
+  egg: (c, u, el) => `<ellipse cx="60" cy="146" rx="28" ry="5" fill="rgba(0,0,0,.28)" filter="url(#${u}bl)"/><g class="rb-float">
+    <path d="M60 70 C94 70 96 134 60 138 C24 134 26 70 60 70Z" fill="url(#${u}b)"/><path d="M60 70 C94 70 96 134 60 138 C24 134 26 70 60 70Z" fill="url(#${u}ao)"/>
+    <ellipse cx="46" cy="90" rx="6" ry="14" fill="#fff" opacity=".65" filter="url(#${u}bl)" transform="rotate(14 46 90)"/>
+    ${el(60, 46, 33, 25)}<ellipse cx="60" cy="48" rx="27" ry="19" fill="url(#${u}vis)"/>
+    <g class="rb-eyes"><ellipse cx="49" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="71" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="46" cy="45" rx="3" ry="2" fill="#fff" opacity=".85"/><ellipse cx="68" cy="45" rx="3" ry="2" fill="#fff" opacity=".85"/></g>
+    <path d="M38 38 Q60 27 82 38" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect class="rb-chest" x="54" y="100" width="12" height="9" rx="3" fill="${c.c3}" filter="url(#${u}g)"/>
+    ${el(25, 96, 6, 20, 12)}<g class="rb-arm-r">${el(95, 96, 6, 20, -12)}</g></g>`,
+  pet: (c, u, el) => `<ellipse cx="60" cy="144" rx="36" ry="5" fill="rgba(0,0,0,.2)" filter="url(#${u}bl)"/><ellipse cx="60" cy="140" rx="37" ry="5.5" fill="#e6ebf2"/><ellipse cx="60" cy="138.6" rx="37" ry="4.6" fill="#fff" opacity=".8"/><g class="rb-float">
+    ${el(60, 108, 30, 32)}<path d="M33 98 Q60 83 87 98 Q85 109 80 106 Q60 95 40 106 Q35 109 33 98Z" fill="${c.c1}"/>
+    ${el(60, 52, 35, 30)}<path d="M42 27 Q60 14 78 27 Q60 33 42 27Z" fill="${c.c1}"/>
+    <ellipse cx="60" cy="56" rx="28" ry="21" fill="url(#${u}vis)"/><g class="rb-eyes"><path d="M42 58 Q47 49 55 55 Q54 62 42 58Z" fill="${c.eye}" filter="url(#${u}g)"/><path d="M78 58 Q73 49 65 55 Q66 62 78 58Z" fill="${c.eye}" filter="url(#${u}g)"/></g>
+    <path d="M38 44 Q60 36 82 44" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M30 50 Q21 56 30 67" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M90 50 Q99 56 90 67" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M32 106 Q19 112 25 129 Q36 125 37 110Z" fill="url(#${u}b)"/><path d="M32 106 Q19 112 22 120 Q31 118 35 108Z" fill="${c.c1}"/>
+    <g class="rb-arm-r"><path d="M88 100 Q108 78 101 63 Q88 76 83 96Z" fill="url(#${u}b)"/><path d="M92 82 Q102 70 101 63 Q92 70 90 80Z" fill="${c.c1}"/></g></g>`,
+  boxy: (c, u, el) => `<ellipse cx="60" cy="146" rx="38" ry="5" fill="rgba(0,0,0,.3)" filter="url(#${u}bl)"/><g class="rb-float">
     <rect x="30" y="86" width="60" height="42" rx="9" fill="${c.c1}"/><rect x="30" y="86" width="60" height="42" rx="9" fill="url(#${u}gl)"/><rect x="30" y="86" width="60" height="42" rx="9" fill="url(#${u}sh)"/>
-    <rect x="42" y="95" width="22" height="16" rx="3" fill="#1d2a2e"/><rect class="rb-chest" x="46" y="99" width="14" height="8" rx="2" fill="${c.eye}"/><circle cx="76" cy="100" r="4.5" fill="${c.c3}"/><circle cx="76" cy="114" r="3" fill="#7c8691"/>
-    <rect x="55" y="66" width="10" height="22" rx="3" fill="#6b7280"/>
-    <g class="rb-eyes"><rect x="26" y="40" width="30" height="28" rx="12" fill="#3b4048"/><rect x="64" y="40" width="30" height="28" rx="12" fill="#3b4048"/><circle cx="41" cy="54" r="10" fill="#d9dee5"/><circle cx="79" cy="54" r="10" fill="#d9dee5"/><circle cx="41" cy="54" r="6" fill="#1c1f26"/><circle cx="79" cy="54" r="6" fill="#1c1f26"/><circle cx="39" cy="52" r="2" fill="#fff"/><circle cx="77" cy="52" r="2" fill="#fff"/></g>
-    <rect x="22" y="126" width="76" height="18" rx="9" fill="#33373f"/><circle cx="34" cy="135" r="4" fill="#59606b"/><circle cx="60" cy="135" r="4" fill="#59606b"/><circle cx="86" cy="135" r="4" fill="#59606b"/>
+    <path d="M34 90 H86" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+    <rect x="42" y="95" width="22" height="16" rx="3" fill="#1d2a2e"/><rect class="rb-chest" x="46" y="99" width="14" height="8" rx="2" fill="${c.eye}" filter="url(#${u}g)"/><circle cx="76" cy="100" r="4.5" fill="${c.c3}"/><circle cx="76" cy="114" r="3" fill="#7c8691"/>
+    <rect x="55" y="66" width="10" height="22" rx="3" fill="#6b7280"/><rect x="55" y="66" width="10" height="22" rx="3" fill="url(#${u}gl)"/>
+    <g class="rb-eyes"><rect x="26" y="40" width="30" height="28" rx="12" fill="#3b4048"/><rect x="64" y="40" width="30" height="28" rx="12" fill="#3b4048"/><circle cx="41" cy="54" r="10" fill="#e3e8ee"/><circle cx="79" cy="54" r="10" fill="#e3e8ee"/><circle cx="41" cy="54" r="6" fill="#14161c"/><circle cx="79" cy="54" r="6" fill="#14161c"/><circle cx="39" cy="52" r="2" fill="#fff"/><circle cx="77" cy="52" r="2" fill="#fff"/></g>
+    <rect x="22" y="126" width="76" height="18" rx="9" fill="#33373f"/><rect x="22" y="126" width="76" height="18" rx="9" fill="url(#${u}gl)" opacity=".5"/><circle cx="34" cy="135" r="4" fill="#59606b"/><circle cx="60" cy="135" r="4" fill="#59606b"/><circle cx="86" cy="135" r="4" fill="#59606b"/>
     <rect x="18" y="92" width="8" height="26" rx="4" fill="#6b7280"/><g class="rb-arm-r"><rect x="94" y="92" width="8" height="26" rx="4" fill="#6b7280"/></g></g>`
 };
 function robotSvgKind(c) {
-  const u = "k" + Math.random().toString(36).slice(2, 7);
+  const u = "k" + Math.random().toString(36).slice(2, 7), base = c.base || c.c2 || "#eef1f6", edge = c.edge || "#aab6c8";
+  const el = (cx, cy, rx, ry, rot) => `<g${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ""}><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${u}b)"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${u}ao)"/><ellipse cx="${cx - rx * .32}" cy="${cy - ry * .5}" rx="${rx * .42}" ry="${ry * .2}" fill="#fff" opacity=".8" filter="url(#${u}bl)"/></g>`;
   return `<svg class="rb-svg" viewBox="0 0 120 150" aria-hidden="true"><defs>
-    <radialGradient id="${u}b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="${c.c2 || "#e7ecf3"}"/><stop offset="1" stop-color="${c.c3x || "#c3ccd8"}"/></radialGradient>
+    <radialGradient id="${u}b" cx=".32" cy=".25" r=".95"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${base}"/><stop offset="1" stop-color="${edge}"/></radialGradient>
+    <linearGradient id="${u}ao" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#1b2540" stop-opacity="0"/><stop offset="1" stop-color="#1b2540" stop-opacity=".34"/></linearGradient>
+    <linearGradient id="${u}vis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26335c"/><stop offset="1" stop-color="#05070d"/></linearGradient>
     <linearGradient id="${u}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-    <filter id="${u}g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${RB_KIND[c.kind](c, u)}</svg>`;
+    <linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    <filter id="${u}bl"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="${u}g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${RB_KIND[c.kind](c, u, el)}</svg>`;
 }
 function robotSvg(c) {
   if (c.kind && RB_KIND[c.kind]) return robotSvgKind(c);
@@ -4764,7 +4810,8 @@ const RB_MSG = {
   play: ["চলো আবার শুরু! ▶️", "ফিরে এসেছো! দারুণ 🎉"],
   done: ["🎉 দারুণ! ক্লাস শেষ। পরের ক্লাসে যাবে?", "অসাধারণ {n}! আরেকটা ধাপ পেরোলে ⭐"]
 };
-const allRobots = () => RB_PRESETS.concat((db.robots || []).filter(r => r.img).map(r => ({ id: r.id, name: r.name, img: r.img, msgs: r.msgs || [] })));
+const rbVisible = () => RB_PRESETS.filter(r => !((typeof db !== "undefined" && db && db.hiddenRobots) || []).includes(r.id));
+const allRobots = () => rbVisible().concat((db.robots || []).filter(r => r.img).map(r => ({ id: r.id, name: r.name, img: r.img, msgs: r.msgs || [] })));
 function robotFor(course) {
   const id = course && course.robotId; if (!id || id === "none") return null;
   return allRobots().find(r => r.id === id) || null;
@@ -5298,11 +5345,18 @@ function renderAdminRobots() {
   const grid = document.getElementById("robotPresetGrid"), list = document.getElementById("adminRobotList"); if (!grid || !list) return;
   const card = (r, custom) => `<div class="rb-card card"><div class="rb-prev">${robotArt(r)}</div><b>${esc(r.name)}</b>
     <div class="cm-chips"><span class="cchip">${custom ? "কাস্টম" : "প্রিসেট"}</span><span class="cchip ${rbUsage(r.id) ? "ok" : ""}">${rbUsage(r.id)}টি কোর্সে</span></div>
-    <div class="row" style="justify-content:center"><button class="secondary sm" onclick="applyRobotAll('${r.id}')">সব কোর্সে বসান</button>${custom ? `<button class="secondary sm" onclick="editRobot('${r.id}')">✏️</button><button class="danger sm" onclick="deleteRobot('${r.id}')">🗑</button>` : ""}</div></div>`;
-  grid.innerHTML = RB_PRESETS.map(r => card(r, false)).join("") + `<div class="rb-card card"><div class="rb-prev" style="font-size:3rem">🚫</div><b>কোনোটা নয়</b><div class="cm-chips"><span class="cchip">${rbUsage("")}টি কোর্সে</span></div><button class="secondary sm" onclick="applyRobotAll('')">সব কোর্স থেকে সরান</button></div>`;
+    <div class="row" style="justify-content:center"><button class="secondary sm" onclick="applyRobotAll('${r.id}')">সব কোর্সে বসান</button>${custom ? `<button class="secondary sm" onclick="editRobot('${r.id}')">✏️</button><button class="danger sm" onclick="deleteRobot('${r.id}')">🗑</button>` : `<button class="danger sm" onclick="deletePresetRobot('${r.id}')">🗑 মুছুন</button>`}</div></div>`;
+  grid.innerHTML = rbVisible().map(r => card(r, false)).join("") + `<div class="rb-card card"><div class="rb-prev" style="font-size:3rem">🚫</div><b>কোনোটা নয়</b><div class="cm-chips"><span class="cchip">${rbUsage("")}টি কোর্সে</span></div><button class="secondary sm" onclick="applyRobotAll('')">সব কোর্স থেকে সরান</button></div>`;
   const mine = (db.robots || []).filter(r => r.img);
+  if (db.hiddenRobots && db.hiddenRobots.length) grid.insertAdjacentHTML("beforeend", `<div class="rb-card card"><div class="rb-prev" style="font-size:2.4rem">↩</div><b>মুছে ফেলা রোবট (${db.hiddenRobots.length}টি)</b><button class="secondary sm" onclick="restorePresetRobots()">সব ফিরিয়ে আনুন</button></div>`);
   list.innerHTML = mine.length ? `<h3 style="margin:0">🎨 আপনার বানানো রোবট (${mine.length}টি)</h3><div class="rb-grid">${mine.map(r => card(allRobots().find(x => x.id === r.id) || r, true)).join("")}</div>` : '<div class="empty">এখনো কোনো কাস্টম রোবট নেই। উপরের ফর্মে নিজের ছবি দিয়ে বানান।</div>';
 }
+window.deletePresetRobot = function(id) {
+  const r = RB_PRESETS.find(x => x.id === id); if (!r || !confirm("“" + r.name + "” রোবট স্থায়ীভাবে মুছবেন? সব কোর্স থেকেও সরে যাবে।")) return;
+  db.hiddenRobots = (db.hiddenRobots || []).concat(id); db.courses.forEach(c => { if (c.robotId === id) c.robotId = ""; });
+  saveDB(); renderAdminRobots(); toast("🗑 রোবট মুছে ফেলা হয়েছে", "ok");
+};
+window.restorePresetRobots = function() { db.hiddenRobots = []; saveDB(); renderAdminRobots(); toast("↩ সব ডিফল্ট রোবট ফিরে এসেছে", "ok"); };
 window.rbPickImg = function(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
   if (!/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(f.type)) { inp.value = ""; return authMsg("rbMsg", "PNG, JPG, WEBP, GIF বা SVG ছবি দিন।", "err"); }
