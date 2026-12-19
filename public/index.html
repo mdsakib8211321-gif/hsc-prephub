@@ -1321,6 +1321,25 @@ body:has(#modalBackdrop:not(.hidden)) #chatFab{display:none}
 .rbt-body .rb-svg{overflow:visible}
 .rb-eyes{transform-box:fill-box;transform-origin:center;animation:rbBlink 4.5s infinite}
 @keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+/* ===== v5: গোছানো লেআউট ===== */
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap!important;gap:8px;padding:8px 12px!important}
+header>.row{flex-wrap:nowrap!important;gap:6px!important;min-width:0}
+header strong{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sm{padding:7px 12px!important;font-size:.82rem!important;white-space:nowrap}
+.tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;white-space:nowrap}
+.wrap{padding-left:12px;padding-right:12px}
+.stack{gap:12px}
+h2{font-size:1.25rem}h3{font-size:1.08rem}
+@media (max-width:700px){
+ header .row:first-child{flex:1}
+ header .row:last-child{flex:none}
+ #soundBtn,#themeBtn,#rotBtn{font-size:0!important;width:38px;height:38px;padding:0!important;display:inline-grid;place-items:center}
+ #soundBtn::first-letter,#themeBtn::first-letter,#rotBtn::first-letter{font-size:1.15rem}
+ #navStudentBtn,#navAdminBtn{padding:7px 10px!important;font-size:.78rem!important}
+ .hero{padding:16px!important}.hero h1{font-size:1.35rem!important;line-height:1.3}.hero p{font-size:.9rem;margin:6px 0 0}
+ .hero>.floaters,.bg-blobs{display:none!important}
+ .card{padding:14px}
+}
 </style>
 </head>
 <body>
@@ -4988,7 +5007,7 @@ const grpKey = () => "hsc_grp_seen_" + (chatCtx && chatCtx.who === "admin" ? "ad
 function chatThreadHtml() {
   const adm = chatCtx.who === "admin"; let out = "";
   if (chatCtx.tab === "all") {
-    db.messages.filter(m => m.toAll).sort(byDate).forEach(m => {
+    db.messages.filter(m => m.toAll && (adm || m.from === "admin")).sort(byDate).forEach(m => {
       const mine = adm ? m.from === "admin" : (m.studentId === currentStudent.id && m.from !== "admin");
       out += chatBub(mine ? "me" : "them", mine ? "" : (m.from === "admin" ? "👑 অ্যাডমিন" : m.studentName), m.message, m.date, mine ? chatTick(true) : "");
     });
@@ -5025,18 +5044,21 @@ function chatOpen(who, sid, tab) {
   openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">💬 চ্যাট</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
     <div class="ct-tabs"><button class="secondary" id="ctMe" onclick="chatTab('me')">👤 ${who === "admin" ? esc(st ? st.name : "ব্যক্তিগত") : "ব্যক্তিগত"}</button><button class="secondary" id="ctAll" onclick="chatTab('all')">👥 সবার জন্য</button></div>
     <div class="chat-box" id="chatBox"></div>
-    <div class="row" style="flex-wrap:nowrap"><input id="chatInput" style="flex:1" maxlength="2000" placeholder="মেসেজ লিখুন…" onkeydown="if(event.key==='Enter'){chatSend()}"><button onclick="chatSend()">পাঠান</button></div></div>`);
+    <div id="chatNote" class="muted small" style="display:none">📢 এখানে শুধু অ্যাডমিন সবাইকে মেসেজ দিতে পারেন।</div>
+    <div class="row" id="chatRow" style="flex-wrap:nowrap"><input id="chatInput" style="flex:1" maxlength="2000" placeholder="মেসেজ লিখুন…" onkeydown="if(event.key==='Enter'){chatSend()}"><button onclick="chatSend()">পাঠান</button></div></div>`);
   window.chatTab(chatCtx.tab);
 }
 window.chatTab = function(t) {
   if (!chatCtx) return; if (t === "me" && chatCtx.who === "admin" && !chatCtx.sid) { toast("আগে একজন ছাত্র বেছে নিন।", "err"); return; }
   chatCtx.tab = t; chatSig = "";
+  const ro = chatCtx.who !== "admin" && t === "all"; const rw = document.getElementById("chatRow"), nt = document.getElementById("chatNote"); if (rw) rw.style.display = ro ? "none" : ""; if (nt) nt.style.display = ro ? "" : "none";
   [["ctMe", "me"], ["ctAll", "all"]].forEach(([id, k]) => { const b = document.getElementById(id); if (b) b.classList.toggle("on", k === t); });
   chatRefresh(true); setTimeout(() => { const i = document.getElementById("chatInput"); if (i) i.focus(); }, 80);
 };
 window.chatSend = function() {
   const inp = document.getElementById("chatInput"), text = inp ? inp.value.trim().slice(0, 2000) : ""; if (!text || !chatCtx) return;
   const now = new Date().toISOString(), adm = chatCtx.who === "admin";
+  if (!adm && chatCtx.tab === "all") return;
   if (chatCtx.tab === "all") {
     db.messages.push(adm ? { id: uid(), studentId: "", studentName: "অ্যাডমিন", email: "", message: text, from: "admin", toAll: true, date: now, reply: "" }
       : { id: uid(), studentId: currentStudent.id, studentName: currentStudent.name, email: currentStudent.email, message: text, toAll: true, date: now, reply: "" });
@@ -5056,7 +5078,7 @@ function chatUnseen() {
   if (!currentStudent) return 0;
   const gs = lsGet("hsc_grp_seen_" + currentStudent.id) || "";
   const a = db.messages.filter(m => !m.toAll && m.studentId === currentStudent.id && !m.seenS && (m.from === "admin" || m.reply)).length;
-  const g = db.messages.filter(m => m.toAll && m.studentId !== currentStudent.id && (m.date || "") > gs).length;
+  const g = db.messages.filter(m => m.toAll && m.from === "admin" && (m.date || "") > gs).length;
   return a + g;
 }
 setInterval(() => {
