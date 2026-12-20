@@ -1521,6 +1521,34 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
  :root:root:root:root:root .tabs button{padding:7px 12px!important;font-size:.82rem!important}
  :root:root:root:root:root h2{font-size:1.1rem!important}.wrap>*+*{margin-top:8px}
 }
+/* ===== v12: ম্যাচিউর লুক + প্রাইস ব্যাজ ফিক্স + YouTube মাস্ক ===== */
+.vp-mask{position:absolute;z-index:6;pointer-events:none;display:none;opacity:0;transition:opacity .15s}
+.vp.vp-yt .vp-mask{display:block}
+.vp.vp-yt.paused .vp-mask,.vp.vp-yt.buffering .vp-mask{opacity:1}
+.vp-mask-t{left:0;right:0;top:0;height:64px;background:linear-gradient(#000 0,#000 62%,transparent)}
+.vp-mask-b{right:0;bottom:0;width:140px;height:46px;background:linear-gradient(90deg,transparent,#000 40%)}
+.vp-blk,.vp-yt-fs{display:none!important}
+:root:root:root:root:root :is(.cv-price,.cv-badge){bottom:auto!important;height:auto!important;width:auto!important;max-width:70%;white-space:nowrap;display:inline-block!important;line-height:1.3;writing-mode:horizontal-tb!important;transform:none!important}
+:root:root:root:root:root .cv-price{top:10px!important;left:10px!important;right:auto!important}
+:root:root:root:root:root .cv-badge{top:10px!important;right:10px!important;left:auto!important}
+:root:root:root:root:root :is(.cv-price,.cv-badge,.cchip,.pill){border-radius:8px!important}
+:root:root:root:root:root{--r:12px;--bg:#f6f7f9;--card:#ffffff;--ink:#111827;--muted:#4b5563;--line:#e5e7eb}
+:root:root:root:root:root[data-theme="dark"]{--bg:#0f1218;--card:#171b24;--ink:#e8ecf3;--muted:#9aa5b8;--line:#272d3b}
+:root:root:root:root:root body{background:radial-gradient(60% 30% at 0% 0%,rgba(79,70,229,.07),transparent 60%),radial-gradient(50% 30% at 100% 0%,rgba(14,165,233,.06),transparent 60%),var(--bg)!important}
+:root:root:root:root:root :is(.card,.cv-card,.stu-stat){border-radius:12px!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important}
+:root:root:root:root:root .modal{border-radius:16px!important}
+:root:root:root:root:root button{border-radius:10px!important}
+:root:root:root:root:root :is(.chat-fab,.vp-btn,.modal-x,#bellBtn,#soundBtn,#themeBtn,#rotBtn){border-radius:50%!important}
+:root:root:root:root:root :is(#navStudentBtn,#navAdminBtn){border-radius:10px!important}
+:root:root:root:root:root .tabs{border-radius:12px!important}:root:root:root:root:root .tabs button{border-radius:8px!important}
+:root:root:root:root:root :is(.hero,.stu-banner,.admin-hero)::before{height:3px!important;background:var(--primary)!important}
+:root:root:root:root:root :is(h1,h2,h3){font-weight:800}
+:root:root:root:root:root header{box-shadow:none!important}
+:root:root:root:root:root .cv-card:hover{transform:none}
+:root:root:root:root:root .auth-tabs button.ghost{background:transparent!important;border:0!important;color:var(--muted)!important}
+:root:root:root:root:root .auth-tabs button.ghost.on{background:var(--primary)!important;color:#fff!important;box-shadow:0 4px 12px -4px var(--primary)!important}
+:root:root:root:root:root :is(.hero,.stu-banner,.admin-hero)::after{display:none!important}
+:root:root:root:root:root .auth-tabs{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;border:0!important}
 </style>
 </head>
 <body>
@@ -2255,7 +2283,7 @@ window.closeModal = function() {
   mascotStop();
   activeVideoContext = null; vpDragging = false;
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
-  try { screen.orientation?.unlock?.(); } catch {}
+  vpUnlockOrient();
   document.getElementById("modalBox").classList.remove("player-theater-active");
   document.getElementById("modalBackdrop").classList.add("hidden");
   document.getElementById("modalBox").innerHTML = "";
@@ -2850,13 +2878,14 @@ function showVpControls() {
 function vpIsFs() {
   return !!(document.fullscreenElement || document.webkitFullscreenElement) || !!$('vp')?.classList.contains('vp-pseudo');
 }
+function vpUnlockOrient() { if (document.fullscreenElement === document.documentElement) return; try { screen.orientation?.unlock?.(); } catch {} }
 function syncFs() {
   const vp = $('vp'); if (!vp) return;
   const fs = vpIsFs();
   vp.classList.toggle('is-fs', fs);
   const b = $('vpFsBtn');
   if (b) { b.innerHTML = fs ? ICON.fsExit : ICON.fs; b.title = fs ? 'ফুলস্ক্রিন বন্ধ (F)' : 'ফুলস্ক্রিন (F)'; }
-  if (!fs) { try { screen.orientation?.unlock?.(); } catch {} }
+  if (!fs) { vpUnlockOrient(); }
   showVpControls();
 }
 async function pToggleFullscreen() {
@@ -2916,7 +2945,7 @@ function vpQualityMenu() {
 function initYouTubePlayer() {
   if (!window.YT?.Player || !$('ytMount') || ytPlayerInstance || activeVideoContext?.type !== 'yt') return;
   const ctx = activeVideoContext; vpQTries = 0; vpUserQ = null;
-  const vars = { controls: 1, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 0, fs: 1, iv_load_policy: 3, autoplay: 1, enablejsapi: 1, cc_load_policy: 0 };
+  const vars = { controls: 0, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 1, fs: 0, iv_load_policy: 3, autoplay: 1, enablejsapi: 1 };
   if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
   ytPlayerInstance = new YT.Player('ytMount', {
     host: 'https://www.youtube-nocookie.com',
@@ -3112,8 +3141,8 @@ window.openClassPlayer = function(cid, chid, clid) {
   if (!$('vp')) { openModal(vpShellMarkup(currentStudent?.email || ''), true); bindShell(); }
   const vp = $('vp'), stage = $('studentPlayerShell');
   vp.classList.toggle('no-pip', type !== 'local');
-  vp.classList.toggle('vp-embed', type === 'embed' || type === 'yt'); vp.classList.toggle('vp-yt', type === 'yt');
-  if (type === 'yt' && !$('vpBlkT')) vp.insertAdjacentHTML('beforeend', '<div id="vpBlkT" class="vp-blk vp-blk-t"></div><div id="vpBlkB" class="vp-blk vp-blk-b"></div>');
+  vp.classList.toggle('vp-embed', type === 'embed'); vp.classList.toggle('vp-yt', type === 'yt');
+  if (type === 'yt' && !vp.querySelector('.vp-mask')) vp.insertAdjacentHTML('beforeend', '<div class="vp-mask vp-mask-t"></div><div class="vp-mask vp-mask-b"></div>');
   vp.classList.remove('buffering');
   $('vpTitle').textContent = cl.title;
   $('vpSub').textContent = `${c.title} · ${ch.title}`;
@@ -4824,35 +4853,42 @@ window.openNote = function(cid, mid) {
 
 // ================= 🤖 মিনি রোবট =================
 const RB_KIND = {
-  soft: (c, u, el) => `<ellipse cx="60" cy="146" rx="34" ry="5" fill="rgba(0,0,0,.28)" filter="url(#${u}bl)"/><g class="rb-float">
-    ${el(60, 100, 38, 38)}${el(60, 50, 27, 21)}
-    <circle cx="49" cy="53" r="3.7" fill="#14141c"/><circle cx="71" cy="53" r="3.7" fill="#14141c"/><circle cx="48" cy="51.8" r="1.1" fill="#fff"/><circle cx="70" cy="51.8" r="1.1" fill="#fff"/><path d="M49 53 H71" stroke="#14141c" stroke-width="1.7"/>
-    <path class="rb-chest" d="M66 92 q7 -3 12 1 q-1 6 -6 6 q-6 0 -6 -7z" fill="none" stroke="#c4ccd8" stroke-width="2"/>
-    ${el(22, 104, 11, 19, 10)}<g class="rb-arm-r">${el(98, 96, 11, 19, -18)}</g>${el(44, 139, 12, 7)}${el(76, 139, 12, 7)}</g>`,
-  egg: (c, u, el) => `<ellipse cx="60" cy="146" rx="28" ry="5" fill="rgba(0,0,0,.28)" filter="url(#${u}bl)"/><g class="rb-float">
-    <path d="M60 70 C94 70 96 134 60 138 C24 134 26 70 60 70Z" fill="url(#${u}b)"/><path d="M60 70 C94 70 96 134 60 138 C24 134 26 70 60 70Z" fill="url(#${u}ao)"/>
-    <ellipse cx="46" cy="90" rx="6" ry="14" fill="#fff" opacity=".65" filter="url(#${u}bl)" transform="rotate(14 46 90)"/>
-    ${el(60, 46, 33, 25)}<ellipse cx="60" cy="48" rx="27" ry="19" fill="url(#${u}vis)"/>
-    <g class="rb-eyes"><ellipse cx="49" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="71" cy="48" rx="9" ry="7" fill="${c.eye}" filter="url(#${u}g)"/><ellipse cx="46" cy="45" rx="3" ry="2" fill="#fff" opacity=".85"/><ellipse cx="68" cy="45" rx="3" ry="2" fill="#fff" opacity=".85"/></g>
-    <path d="M38 38 Q60 27 82 38" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <rect class="rb-chest" x="54" y="100" width="12" height="9" rx="3" fill="${c.c3}" filter="url(#${u}g)"/>
-    ${el(25, 96, 6, 20, 12)}<g class="rb-arm-r">${el(95, 96, 6, 20, -12)}</g></g>`,
-  pet: (c, u, el) => `<ellipse cx="60" cy="144" rx="36" ry="5" fill="rgba(0,0,0,.2)" filter="url(#${u}bl)"/><ellipse cx="60" cy="140" rx="37" ry="5.5" fill="#e6ebf2"/><ellipse cx="60" cy="138.6" rx="37" ry="4.6" fill="#fff" opacity=".8"/><g class="rb-float">
-    ${el(60, 108, 30, 32)}<path d="M33 98 Q60 83 87 98 Q85 109 80 106 Q60 95 40 106 Q35 109 33 98Z" fill="${c.c1}"/>
-    ${el(60, 52, 35, 30)}<path d="M42 27 Q60 14 78 27 Q60 33 42 27Z" fill="${c.c1}"/>
-    <ellipse cx="60" cy="56" rx="28" ry="21" fill="url(#${u}vis)"/><g class="rb-eyes"><path d="M42 58 Q47 49 55 55 Q54 62 42 58Z" fill="${c.eye}" filter="url(#${u}g)"/><path d="M78 58 Q73 49 65 55 Q66 62 78 58Z" fill="${c.eye}" filter="url(#${u}g)"/></g>
-    <path d="M38 44 Q60 36 82 44" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M30 50 Q21 56 30 67" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M90 50 Q99 56 90 67" stroke="${c.c1}" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M32 106 Q19 112 25 129 Q36 125 37 110Z" fill="url(#${u}b)"/><path d="M32 106 Q19 112 22 120 Q31 118 35 108Z" fill="${c.c1}"/>
-    <g class="rb-arm-r"><path d="M88 100 Q108 78 101 63 Q88 76 83 96Z" fill="url(#${u}b)"/><path d="M92 82 Q102 70 101 63 Q92 70 90 80Z" fill="${c.c1}"/></g></g>`,
-  boxy: (c, u, el) => `<ellipse cx="60" cy="146" rx="38" ry="5" fill="rgba(0,0,0,.3)" filter="url(#${u}bl)"/><g class="rb-float">
-    <rect x="30" y="86" width="60" height="42" rx="9" fill="${c.c1}"/><rect x="30" y="86" width="60" height="42" rx="9" fill="url(#${u}gl)"/><rect x="30" y="86" width="60" height="42" rx="9" fill="url(#${u}sh)"/>
-    <path d="M34 90 H86" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
-    <rect x="42" y="95" width="22" height="16" rx="3" fill="#1d2a2e"/><rect class="rb-chest" x="46" y="99" width="14" height="8" rx="2" fill="${c.eye}" filter="url(#${u}g)"/><circle cx="76" cy="100" r="4.5" fill="${c.c3}"/><circle cx="76" cy="114" r="3" fill="#7c8691"/>
-    <rect x="55" y="66" width="10" height="22" rx="3" fill="#6b7280"/><rect x="55" y="66" width="10" height="22" rx="3" fill="url(#${u}gl)"/>
-    <g class="rb-eyes"><rect x="26" y="40" width="30" height="28" rx="12" fill="#3b4048"/><rect x="64" y="40" width="30" height="28" rx="12" fill="#3b4048"/><circle cx="41" cy="54" r="10" fill="#e3e8ee"/><circle cx="79" cy="54" r="10" fill="#e3e8ee"/><circle cx="41" cy="54" r="6" fill="#14161c"/><circle cx="79" cy="54" r="6" fill="#14161c"/><circle cx="39" cy="52" r="2" fill="#fff"/><circle cx="77" cy="52" r="2" fill="#fff"/></g>
-    <rect x="22" y="126" width="76" height="18" rx="9" fill="#33373f"/><rect x="22" y="126" width="76" height="18" rx="9" fill="url(#${u}gl)" opacity=".5"/><circle cx="34" cy="135" r="4" fill="#59606b"/><circle cx="60" cy="135" r="4" fill="#59606b"/><circle cx="86" cy="135" r="4" fill="#59606b"/>
-    <rect x="18" y="92" width="8" height="26" rx="4" fill="#6b7280"/><g class="rb-arm-r"><rect x="94" y="92" width="8" height="26" rx="4" fill="#6b7280"/></g></g>`
+  cloud: (c, u, el) => `<ellipse cx="60" cy="146" rx="30" ry="4.5" fill="rgba(0,0,0,.22)" filter="url(#${u}bl)"/><g class="rb-float">
+    ${el(31, 36, 10, 10)}${el(89, 36, 10, 10)}<circle cx="31" cy="36" r="4.6" fill="${c.c1}" opacity=".75"/><circle cx="89" cy="36" r="4.6" fill="${c.c1}" opacity=".75"/>
+    ${el(60, 104, 33, 31)}${el(60, 56, 37, 29)}
+    <g class="rb-eyes"><path d="M41 58 Q47 49 53 58" stroke="#3b2a55" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M67 58 Q73 49 79 58" stroke="#3b2a55" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+    <ellipse cx="38" cy="68" rx="6" ry="3.6" fill="${c.c1}" opacity=".5"/><ellipse cx="82" cy="68" rx="6" ry="3.6" fill="${c.c1}" opacity=".5"/>
+    <path class="rb-mouth" d="M54 67 Q57 72 60 68 Q63 72 66 67" stroke="#3b2a55" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="rb-chest" d="M60 118 C46 108 49 96 55 97 C58 97 60 99 60 101 C60 99 62 97 65 97 C71 96 74 108 60 118Z" fill="${c.c1}"/>
+    ${el(25, 104, 8, 15, 12)}<g class="rb-arm-r">${el(95, 100, 8, 15, -14)}</g>${el(47, 138, 11, 6)}${el(73, 138, 11, 6)}</g>`,
+  orb: (c, u, el) => `<ellipse cx="60" cy="144" rx="24" ry="3.6" fill="rgba(0,0,0,.2)" filter="url(#${u}bl)"/><g class="rb-float">
+    <line x1="60" y1="60" x2="60" y2="42" stroke="#7b88a3" stroke-width="3" stroke-linecap="round"/><circle class="rb-ant" cx="60" cy="38" r="5.5" fill="${c.c3}" filter="url(#${u}g)"/><circle cx="58.6" cy="36.4" r="1.8" fill="#fff" opacity=".85"/>
+    <g transform="rotate(-10 60 98)"><ellipse cx="60" cy="98" rx="50" ry="11" fill="none" stroke="${c.c1}" stroke-width="5.5" opacity=".9"/></g>
+    ${el(60, 96, 33, 33)}
+    <g transform="rotate(-10 60 98)"><path d="M10 98 A50 11 0 0 0 110 98" fill="none" stroke="${c.c1}" stroke-width="5.5"/><path d="M10 98 A50 11 0 0 0 110 98" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" transform="translate(0 -1.8)"/></g>
+    <circle cx="60" cy="92" r="17" fill="url(#${u}vis)"/><g class="rb-eyes"><circle cx="60" cy="92" r="10.5" fill="${c.eye}" filter="url(#${u}g)"/><circle cx="60" cy="92" r="4.8" fill="#0a1020"/><circle cx="55.5" cy="87.5" r="2.6" fill="#fff" opacity=".9"/></g>
+    <path d="M46 82 Q60 74 74 82" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${el(13, 112, 6, 7)}<g class="rb-arm-r">${el(107, 112, 6, 7)}</g></g>`,
+  owl: (c, u, el) => `<ellipse cx="60" cy="146" rx="30" ry="4.5" fill="rgba(0,0,0,.24)" filter="url(#${u}bl)"/><g class="rb-float">
+    <path d="M30 38 L36 20 L50 34Z" fill="${c.c1}"/><path d="M90 38 L84 20 L70 34Z" fill="${c.c1}"/>
+    ${el(60, 102, 33, 37)}<ellipse cx="60" cy="110" rx="21" ry="24" fill="#fffaf0" opacity=".92"/>
+    <path d="M49 108 q6 5 11 0 q5 5 11 0 M49 119 q6 5 11 0 q5 5 11 0" stroke="#d6c4a8" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${el(60, 56, 38, 30)}
+    <circle cx="44" cy="56" r="15" fill="#fff" stroke="${c.c1}" stroke-width="3"/><circle cx="76" cy="56" r="15" fill="#fff" stroke="${c.c1}" stroke-width="3"/>
+    <g class="rb-eyes"><circle cx="44" cy="57" r="8.5" fill="${c.eye}" filter="url(#${u}g)"/><circle cx="76" cy="57" r="8.5" fill="${c.eye}" filter="url(#${u}g)"/><circle cx="44" cy="57" r="4.2" fill="#1b1630"/><circle cx="76" cy="57" r="4.2" fill="#1b1630"/><circle cx="41.6" cy="54.2" r="2" fill="#fff"/><circle cx="73.6" cy="54.2" r="2" fill="#fff"/></g>
+    <path class="rb-mouth" d="M55 65 L65 65 L60 73Z" fill="#f59e0b" stroke="#d97706" stroke-width="1" stroke-linejoin="round"/>
+    <circle class="rb-chest" cx="60" cy="96" r="4.6" fill="${c.c3}" filter="url(#${u}g)"/>
+    <g>${el(21, 100, 9, 22, 10)}</g><g class="rb-arm-r">${el(99, 96, 9, 22, -14)}</g>
+    <ellipse cx="48" cy="140" rx="10" ry="5" fill="#f59e0b"/><ellipse cx="72" cy="140" rx="10" ry="5" fill="#f59e0b"/></g>`,
+  engi: (c, u, el) => `<ellipse cx="60" cy="146" rx="32" ry="4.5" fill="rgba(0,0,0,.28)" filter="url(#${u}bl)"/><g class="rb-float">
+    <rect x="38" y="84" width="44" height="40" rx="12" fill="${c.c1}"/><rect x="38" y="84" width="44" height="40" rx="12" fill="url(#${u}gl)"/><rect x="38" y="84" width="44" height="40" rx="12" fill="url(#${u}sh)"/>
+    <rect x="47" y="94" width="26" height="17" rx="5" fill="#1d2a2e"/><path d="M51 107 A9 9 0 0 1 69 107" stroke="${c.eye}" stroke-width="2.4" fill="none" stroke-linecap="round" filter="url(#${u}g)"/><line class="rb-chest" x1="60" y1="107" x2="64" y2="100" stroke="${c.c3}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="60" cy="132" r="13" fill="#2f343d"/><circle cx="60" cy="132" r="13" fill="url(#${u}gl)" opacity=".4"/><circle cx="60" cy="132" r="5.5" fill="#9aa3b0"/><circle cx="60" cy="132" r="2" fill="#2f343d"/>
+    ${el(60, 56, 30, 24)}<rect x="38" y="47" width="44" height="21" rx="10" fill="url(#${u}vis)"/>
+    <g class="rb-eyes"><rect x="44" y="54" width="32" height="7" rx="3.5" fill="${c.eye}" filter="url(#${u}g)"/><rect x="48" y="55.2" width="14" height="2" rx="1" fill="#fff" opacity=".8"/></g>
+    <path d="M27 50 Q27 20 60 20 Q93 20 93 50 Z" fill="${c.c1}"/><path d="M27 50 Q27 20 60 20 Q93 20 93 50 Z" fill="url(#${u}gl)"/><path d="M27 50 Q27 20 60 20 Q93 20 93 50 Z" fill="url(#${u}sh)" opacity=".6"/>
+    <rect x="22" y="46" width="76" height="8" rx="4" fill="#f59e0b"/><rect x="22" y="46" width="76" height="8" rx="4" fill="url(#${u}gl)" opacity=".5"/><rect x="54" y="14" width="12" height="10" rx="4" fill="#f59e0b"/>
+    <rect x="22" y="90" width="9" height="26" rx="4.5" fill="#8b95a5"/><circle cx="26.5" cy="119" r="5" fill="${c.c3}"/><g class="rb-arm-r"><rect x="89" y="90" width="9" height="26" rx="4.5" fill="#8b95a5"/><circle cx="93.5" cy="119" r="5" fill="${c.c3}"/></g></g>`
 };
 function robotSvgKind(c) {
   const u = "k" + Math.random().toString(36).slice(2, 7), base = c.base || c.c2 || "#eef1f6", edge = c.edge || "#aab6c8";
@@ -4908,10 +4944,10 @@ function robotSvg(c) {
     <rect x="39" y="133" width="17" height="11" rx="5.5" fill="${c.c3}"/><rect x="64" y="133" width="17" height="11" rx="5.5" fill="${c.c3}"/></g></svg>`;
 }
 const RB_PRESETS = [
-  { id: "r-mallow", name: "মার্শমেলো", cfg: { kind: "soft", c2: "#eef1f6", c3: "#f87171" }, tap: ["🤗 আমি মার্শমেলো! আজ কতটুকু পড়লে?"] },
-  { id: "r-pearl", name: "পার্ল", cfg: { kind: "egg", c2: "#f1e8da", eye: "#60a5fa", c3: "#38bdf8" }, tap: ["✨ চোখ বড় করে দেখো — আজ নতুন কিছু শেখার দিন!"] },
-  { id: "r-tilly", name: "টিলি", cfg: { kind: "pet", c1: "#5eead4", c2: "#f3f6fa", eye: "#22d3ee" }, tap: ["👋 হাই! আমি টিলি, তোমার ডেস্কের বন্ধু।"] },
-  { id: "r-boxy", name: "বক্সি", cfg: { kind: "boxy", c1: "#f5b82e", eye: "#a7f3d0", c3: "#ef4444" }, tap: ["🔧 ছোট ছোট স্টেপে বড় সাফল্য আসে!"] },
+  { id: "r-cloudy", name: "ক্লাউডি", cfg: { kind: "cloud", base: "#f8eeff", edge: "#c4a6ee", c1: "#f472b6", c3: "#f472b6" }, tap: ["☁️ হাই! আমি ক্লাউডি — আজ একটু একটু করে এগোই?"] },
+  { id: "r-orby", name: "অরবি", cfg: { kind: "orb", base: "#e3f4ff", edge: "#7fb2dc", c1: "#38bdf8", c3: "#fbbf24", eye: "#22d3ee" }, tap: ["🔭 আমি সব দেখতে পাই — চলো আজকের লক্ষ্য ঠিক করি!"] },
+  { id: "r-owly", name: "পেঁচি", cfg: { kind: "owl", base: "#f1e7d6", edge: "#b39a78", c1: "#6366f1", c3: "#fbbf24", eye: "#fbbf24" }, tap: ["🦉 জ্ঞানের পাখি বলছে — রিভিশন করো, ভুলবে না!"] },
+  { id: "r-engi", name: "ইঞ্জি", cfg: { kind: "engi", base: "#eef1f6", edge: "#aeb8c8", c1: "#fbbf24", c3: "#ef4444", eye: "#34d399" }, tap: ["🛠 ভিত মজবুত হলে বিল্ডিং মজবুত — আজ কনসেপ্ট পাকা করো!"] },
   { id: "r-robi", name: "রোবি", cfg: { c1: "#60a5fa", c2: "#3b82f6", c3: "#fbbf24", eye: "#67e8f9", eyes: "round", head: "square", ant: "ball" }, tap: ["আমি রোবি, তোমার পড়ার সঙ্গী! 🤖"] },
   { id: "r-spark", name: "স্পার্ক", cfg: { c1: "#fbbf24", c2: "#f59e0b", c3: "#ef4444", eye: "#fff7ed", eyes: "visor", head: "round", ant: "bolt", chestBolt: true }, tap: ["⚡ এনার্জি ফুল! পড়া চালিয়ে যাও!"] },
   { id: "r-minty", name: "মিন্টি", cfg: { c1: "#34d399", c2: "#10b981", c3: "#fde047", eye: "#ecfdf5", eyes: "happy", head: "square", ant: "double" }, tap: ["🌿 শান্ত মনে পড়লে বেশি মনে থাকে।"] },
@@ -5006,13 +5042,13 @@ function mascotStart(course, cl) {
 
 // ================= 🤖 রোবটের মেনু · ভয়েস · টাইমার · নোট =================
 RB_MSG.hi.push("আমাকে ট্যাপ করো, ক্লাস PDF নোট সব এক জায়গায় পাবে! 👆");
-const RB_VOICE = { "r-mallow": [.9, .9], "r-pearl": [1.25, 1], "r-tilly": [1.4, 1.05], "r-boxy": [.75, .95], "r-robi": [1.15, 1], "r-spark": [1.35, 1.1], "r-minty": [1, .95], "r-candy": [1.55, 1.05], "r-cosmo": [.8, .95] };
+const RB_VOICE = { "r-cloudy": [1.35, 1], "r-orby": [1.15, 1], "r-owly": [.85, .92], "r-engi": [.75, .95], "r-robi": [1.15, 1], "r-spark": [1.35, 1.1], "r-minty": [1, .95], "r-candy": [1.55, 1.05], "r-cosmo": [.8, .95] };
 let rbVoiceOn = true; try { rbVoiceOn = lsGet("hsc_rbt_voice") !== "0"; } catch {}
 let rbVoices = [], rbRec = null, rbView = "main", rbUrls = [], rbNoteT = 0;
 function rbLoadVoices() { try { rbVoices = window.speechSynthesis ? speechSynthesis.getVoices() || [] : []; } catch { rbVoices = []; } }
 if (window.speechSynthesis) { rbLoadVoices(); try { speechSynthesis.addEventListener("voiceschanged", rbLoadVoices); } catch {} }
 let rbAC = null, rbSrc = null, rbTtsOff = 0, rbSpkId = 0; const rbTtsCache = new Map();
-const RB_GV = { "r-mallow": "Achird", "r-pearl": "Sulafat", "r-tilly": "Aoede", "r-boxy": "Orus", "r-robi": "Puck", "r-spark": "Fenrir", "r-minty": "Leda", "r-candy": "Zephyr", "r-cosmo": "Charon" };
+const RB_GV = { "r-cloudy": "Aoede", "r-orby": "Sulafat", "r-owly": "Achird", "r-engi": "Orus", "r-robi": "Puck", "r-spark": "Fenrir", "r-minty": "Leda", "r-candy": "Zephyr", "r-cosmo": "Charon" };
 function rbStopAudio() { rbSpkId++; try { if (window.rbClipA) { window.rbClipA.pause(); window.rbClipA = null; } } catch {} try { if (rbSrc) { rbSrc.onended = null; rbSrc.stop(); } } catch {} rbSrc = null; if (mascot) mascot.el.classList.remove("talking"); }
 function rbPickVoice() {
   const bn = rbVoices.filter(x => /^bn/i.test(x.lang)); if (!bn.length) return null;
