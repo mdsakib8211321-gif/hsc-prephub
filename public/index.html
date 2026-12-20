@@ -1380,7 +1380,7 @@ header>.row:last-child{overflow-x:auto;scrollbar-width:none}header>.row:last-chi
 .stack:has(>#vp)>#vp{border-radius:14px}
 /* YouTube: iframe ২x বড় করে স্কেল ডাউন — YouTube বেশি রেজোলিউশন বেছে নেয় */
 .vp,.vp-stage{overflow:hidden}.vp-stage{position:absolute;inset:0}
-.vp-stage iframe#ytMount{position:absolute!important;left:0;top:0;width:200%!important;height:200%!important;transform:scale(.5);transform-origin:0 0;border:0}
+.vp-stage iframe#ytMount{position:absolute!important;inset:0;width:100%!important;height:100%!important;border:0}
 /* YouTube-স্টাইল কন্ট্রোল */
 .vp-controls{background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0))!important;padding:30px 12px 8px!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
 .vp-controls .vp-btn{background:transparent!important;border:0!important;box-shadow:none!important;width:40px;height:40px;min-width:0;padding:0!important;border-radius:50%!important;display:inline-grid;place-items:center;color:#fff!important}
@@ -1425,6 +1425,46 @@ html[data-theme="dark"][data-color="glass"] .stu-stat{background:rgba(10,18,45,.
 html[data-theme="dark"][data-color="glass"] .stu-stat :is(b,span,div,small){color:#eaf2ff!important}
 html[data-theme="dark"][data-color="glass"] .stu-stat small{color:#cfdcf0!important}
 html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){color:#eaf2ff!important}
+/* ===== v10: নতুন ডিজাইন সিস্টেম (সব থিমে একই পরিষ্কার লুক) ===== */
+.vp.vp-yt .watermark{display:block!important;pointer-events:none}
+.vp-yt-fs{position:absolute;right:12px;bottom:58px;z-index:9;width:38px;height:38px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.15rem;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.vp.vp-yt{background:#000}
+:root:root:root:root:root{--bg:#f3f5fa;--card:#ffffff;--ink:#0f172a;--muted:#4b5a70;--line:#e3e8f1;--r:16px}
+:root:root:root:root:root[data-theme="dark"]{--bg:#0d1322;--card:#161e33;--ink:#edf2fb;--muted:#a5b3cb;--line:#26324f}
+:root:root:root:root:root body{background:var(--bg)!important;background-image:none!important;color:var(--ink)}
+:root:root:root:root:root :is(.bg-blobs,.water-fx,.floaters){display:none!important}
+:root:root:root:root:root header{background:var(--card)!important;border-bottom:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(15,23,42,.05)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;position:sticky;top:0;z-index:50}
+:root:root:root:root:root header strong{color:var(--ink)!important}
+:root:root:root:root:root :is(.card,.modal,.toast,.rbt-menu){background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px -16px rgba(15,23,42,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--ink)}
+:root:root:root:root:root .modal{box-shadow:0 30px 70px -24px rgba(0,0,0,.55)!important;border-radius:20px!important}
+:root:root:root:root:root #modalBackdrop{background:rgba(8,12,24,.6)!important;backdrop-filter:blur(3px)}
+:root:root:root:root:root :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important}
+:root:root:root:root:root .card .card{background:var(--bg)!important;box-shadow:none!important}
+:root:root:root:root:root :is(h1,h2,h3,h4){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+:root:root:root:root:root :is(.muted,.small,small,label){color:var(--muted)!important;-webkit-text-fill-color:currentColor}
+:root:root:root:root:root :is(.hero,.admin-hero,.stu-banner){background:var(--card)!important;border:1px solid var(--line)!important;position:relative;overflow:hidden;padding-top:22px!important;color:var(--ink)!important}
+:root:root:root:root:root :is(.hero,.admin-hero,.stu-banner)::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--primary),#22d3ee,#a78bfa)}
+:root:root:root:root:root :is(.hero,.admin-hero,.stu-banner) :is(h1,h2,p,b,span,div):not(button *){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;background:none!important;text-shadow:none!important}
+:root:root:root:root:root :is(.hero,.admin-hero,.stu-banner) p{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+:root:root:root:root:root .stu-stat{background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+:root:root:root:root:root .stu-stat :is(b,span,div,small):not(button *){color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+:root:root:root:root:root .stu-stat small{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+:root:root:root:root:root :is(input,select,textarea){background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--ink)!important;box-shadow:none!important;backdrop-filter:none!important}
+:root:root:root:root:root :is(input,select,textarea):focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)!important}
+:root:root:root:root:root button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not(.rbm-b):not(.rbm-item):not(.cb):not(.modal-x):not(.chat-fab):not(.vp-yt-fs):not(.auth-tabs button){background:var(--primary)!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(15,23,42,.2),0 6px 14px -8px var(--primary)!important;font-weight:700}
+:root:root:root:root:root :is(button.secondary,button.ghost){background:var(--card)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700}
+:root:root:root:root:root button.danger{border-radius:12px!important}
+:root:root:root:root:root header .ghost{border-radius:999px!important}
+:root:root:root:root:root #navStudentBtn.active,:root:root:root:root:root #navAdminBtn.active,:root:root:root:root:root header .ghost.active{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+:root:root:root:root:root .tabs{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important;border-radius:14px!important;padding:4px!important;box-shadow:none!important}
+:root:root:root:root:root .tabs button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;border-radius:10px!important;font-weight:700}
+:root:root:root:root:root .tabs button.active{background:var(--card)!important;color:var(--primary)!important;box-shadow:0 1px 3px rgba(15,23,42,.15)!important}
+:root:root:root:root:root :is(.cchip,.pill){background:color-mix(in srgb,var(--primary) 10%,var(--card))!important;color:var(--primary)!important;border:0!important;border-radius:999px!important;font-weight:700}
+:root:root:root:root:root :is(.mat-item,.item,.notice,.stu-chapter,.stu-class){background:var(--card)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important}
+:root:root:root:root:root .cb.me{background:#d9fdd3!important;color:#111!important}
+:root:root:root:root:root[data-theme="dark"] .cb.me{background:#005c4b!important;color:#e9edef!important}
+:root:root:root:root:root .cb.them{background:var(--bg)!important;color:var(--ink)!important}
+.chat-fab{background:var(--primary)!important;color:#fff!important;box-shadow:0 8px 20px -6px var(--primary)!important}
 </style>
 </head>
 <body>
@@ -2820,7 +2860,7 @@ function vpQualityMenu() {
 function initYouTubePlayer() {
   if (!window.YT?.Player || !$('ytMount') || ytPlayerInstance || activeVideoContext?.type !== 'yt') return;
   const ctx = activeVideoContext; vpQTries = 0; vpUserQ = null;
-  const vars = { controls: 0, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 1, fs: 0, iv_load_policy: 3, autoplay: 1, enablejsapi: 1, vq: 'large' };
+  const vars = { controls: 1, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 0, fs: 0, iv_load_policy: 3, autoplay: 1, enablejsapi: 1, cc_load_policy: 0 };
   if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
   ytPlayerInstance = new YT.Player('ytMount', {
     host: 'https://www.youtube-nocookie.com',
@@ -3016,7 +3056,8 @@ window.openClassPlayer = function(cid, chid, clid) {
   if (!$('vp')) { openModal(vpShellMarkup(currentStudent?.email || ''), true); bindShell(); }
   const vp = $('vp'), stage = $('studentPlayerShell');
   vp.classList.toggle('no-pip', type !== 'local');
-  vp.classList.toggle('vp-embed', type === 'embed');
+  vp.classList.toggle('vp-embed', type === 'embed' || type === 'yt'); vp.classList.toggle('vp-yt', type === 'yt');
+  if (type === 'yt' && !$('vpYtFs')) { const fb = document.createElement('button'); fb.id = 'vpYtFs'; fb.type = 'button'; fb.className = 'vp-yt-fs'; fb.setAttribute('aria-label', 'ফুলস্ক্রিন'); fb.innerHTML = '⛶'; fb.onclick = () => { const b = $('vpFsBtn'); if (b) b.click(); }; vp.appendChild(fb); }
   vp.classList.remove('buffering');
   $('vpTitle').textContent = cl.title;
   $('vpSub').textContent = `${c.title} · ${ch.title}`;
