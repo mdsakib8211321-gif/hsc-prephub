@@ -1465,6 +1465,62 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
 :root:root:root:root:root[data-theme="dark"] .cb.me{background:#005c4b!important;color:#e9edef!important}
 :root:root:root:root:root .cb.them{background:var(--bg)!important;color:var(--ink)!important}
 .chat-fab{background:var(--primary)!important;color:#fff!important;box-shadow:0 8px 20px -6px var(--primary)!important}
+/* ===== v11: হালকা গ্লাস + গোছানো ড্যাশবোর্ড/কোর্স/ল্যান্ডস্কেপ ===== */
+.vp-yt-fs{display:none!important}
+.vp-blk{position:absolute;z-index:8;display:none}
+.vp.vp-yt .vp-blk{display:block}
+.vp-blk-t{left:0;top:0;height:64px;width:calc(100% - 125px)}
+.vp-blk-b{right:58px;bottom:0;width:104px;height:46px}
+@media (min-width:701px){.vp-blk-t{width:100%;height:60px}}
+:root:root:root:root:root body{background:radial-gradient(60% 40% at 8% 0%,rgba(99,102,241,.16),transparent 62%),radial-gradient(50% 40% at 100% 8%,rgba(34,211,238,.15),transparent 62%),radial-gradient(50% 40% at 50% 100%,rgba(167,139,250,.12),transparent 65%),var(--bg)!important;background-attachment:scroll!important}
+:root:root:root:root:root header{background:color-mix(in srgb,var(--card) 76%,transparent)!important;backdrop-filter:blur(14px) saturate(170%)!important;-webkit-backdrop-filter:blur(14px) saturate(170%)!important}
+:root:root:root:root:root .tabs{background:color-mix(in srgb,var(--card) 72%,transparent)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)!important}
+:root:root:root:root:root .card{background:color-mix(in srgb,var(--card) 90%,transparent)!important;border-color:color-mix(in srgb,#fff 45%,var(--line))!important}
+:root:root:root:root:root[data-theme="dark"] .card{border-color:var(--line)!important}
+:root:root:root:root:root :is(.hero,.stu-banner,.admin-hero){background:color-mix(in srgb,var(--card) 84%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root:root:root:root .modal{background:color-mix(in srgb,var(--card) 94%,transparent)!important;backdrop-filter:blur(18px) saturate(150%)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important}
+:root:root:root:root:root .card .card{background:color-mix(in srgb,var(--bg) 70%,transparent)!important}
+/* ড্যাশবোর্ড */
+:root:root:root:root:root .stu-stats{grid-template-columns:repeat(2,1fr)!important;gap:10px!important;margin-top:14px!important}
+:root:root:root:root:root .stu-stat{padding:12px!important;display:flex;align-items:center;gap:10px}
+:root:root:root:root:root .stu-stat .si{font-size:1.6rem;flex:none}
+:root:root:root:root:root .stu-stat b{font-size:1.35rem;line-height:1.1}
+:root:root:root:root:root .stu-stat small{font-size:.78rem}
+:root:root:root:root:root #adminView .grid:has(>.card .stat){grid-template-columns:repeat(2,1fr)!important;gap:10px!important}
+:root:root:root:root:root #adminView .grid>.card:has(.stat){padding:14px!important}
+:root:root:root:root:root .stat{font-size:1.6rem!important;line-height:1.1}
+/* কোর্স কার্ড */
+:root:root:root:root:root :has(>.cv-card){display:grid!important;grid-template-columns:1fr;gap:14px}
+:root:root:root:root:root .cv-card{display:flex!important;flex-direction:column;padding:0!important;overflow:hidden;border-radius:18px!important}
+:root:root:root:root:root .cv-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#0b1020}
+:root:root:root:root:root .cv-media img,:root:root:root:root:root .cv-thumb{width:100%!important;height:100%!important;object-fit:cover;display:block}
+:root:root:root:root:root .cv-price,:root:root:root:root:root .cv-badge{position:absolute!important;top:10px;border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+:root:root:root:root:root .cv-price{left:10px}:root:root:root:root:root .cv-badge{right:10px}
+:root:root:root:root:root .cv-body{padding:14px 16px 6px!important;flex:1}
+:root:root:root:root:root .cv-body h3{font-size:1.05rem!important;margin:0 0 4px}
+:root:root:root:root:root .cv-body p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 8px}
+:root:root:root:root:root .cm-chips{display:flex;flex-wrap:wrap;gap:6px}
+:root:root:root:root:root .cv-foot{padding:10px 16px 16px!important}
+:root:root:root:root:root .cv-foot button{width:100%}
+@media (min-width:700px){:root:root:root:root:root :has(>.cv-card){grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1000px){:root:root:root:root:root :has(>.cv-card){grid-template-columns:repeat(3,1fr)}}
+/* ল্যান্ডস্কেপ ফোন: ছোট ও ঘন লেআউট */
+@media (orientation:landscape) and (max-height:560px){
+ :root:root:root:root:root header{padding:5px 12px!important}
+ :root:root:root:root:root header .sm,:root:root:root:root:root #bellBtn,:root:root:root:root:root #soundBtn,:root:root:root:root:root #themeBtn,:root:root:root:root:root #rotBtn{height:34px!important;min-height:0!important}
+ :root:root:root:root:root :is(.hero,.stu-banner,.admin-hero){padding:12px 18px!important;padding-top:16px!important}
+ :root:root:root:root:root :is(.hero,.admin-hero) h1{font-size:1.15rem!important}
+ :root:root:root:root:root :is(.hero,.admin-hero) p{font-size:.82rem!important;margin:4px 0 0}
+ :root:root:root:root:root .card{padding:12px!important;border-radius:14px!important}
+ :root:root:root:root:root .stu-stats{grid-template-columns:repeat(4,1fr)!important}
+ :root:root:root:root:root .stu-stat{padding:8px!important}.stu-stat b{font-size:1.1rem!important}.stu-stat small{font-size:.68rem!important}
+ :root:root:root:root:root #adminView .grid:has(>.card .stat){grid-template-columns:repeat(4,1fr)!important}
+ :root:root:root:root:root :has(>.cv-card){grid-template-columns:repeat(3,1fr)!important;gap:10px}
+ :root:root:root:root:root .cv-body{padding:10px 12px 4px!important}.cv-foot{padding:8px 12px 12px!important}
+ :root:root:root:root:root .cv-body h3{font-size:.92rem!important}.cv-body p{display:none}
+ :root:root:root:root:root .tabs button{padding:7px 12px!important;font-size:.82rem!important}
+ :root:root:root:root:root h2{font-size:1.1rem!important}.wrap>*+*{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -2860,7 +2916,7 @@ function vpQualityMenu() {
 function initYouTubePlayer() {
   if (!window.YT?.Player || !$('ytMount') || ytPlayerInstance || activeVideoContext?.type !== 'yt') return;
   const ctx = activeVideoContext; vpQTries = 0; vpUserQ = null;
-  const vars = { controls: 1, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 0, fs: 0, iv_load_policy: 3, autoplay: 1, enablejsapi: 1, cc_load_policy: 0 };
+  const vars = { controls: 1, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 0, fs: 1, iv_load_policy: 3, autoplay: 1, enablejsapi: 1, cc_load_policy: 0 };
   if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
   ytPlayerInstance = new YT.Player('ytMount', {
     host: 'https://www.youtube-nocookie.com',
@@ -3057,7 +3113,7 @@ window.openClassPlayer = function(cid, chid, clid) {
   const vp = $('vp'), stage = $('studentPlayerShell');
   vp.classList.toggle('no-pip', type !== 'local');
   vp.classList.toggle('vp-embed', type === 'embed' || type === 'yt'); vp.classList.toggle('vp-yt', type === 'yt');
-  if (type === 'yt' && !$('vpYtFs')) { const fb = document.createElement('button'); fb.id = 'vpYtFs'; fb.type = 'button'; fb.className = 'vp-yt-fs'; fb.setAttribute('aria-label', 'ফুলস্ক্রিন'); fb.innerHTML = '⛶'; fb.onclick = () => { const b = $('vpFsBtn'); if (b) b.click(); }; vp.appendChild(fb); }
+  if (type === 'yt' && !$('vpBlkT')) vp.insertAdjacentHTML('beforeend', '<div id="vpBlkT" class="vp-blk vp-blk-t"></div><div id="vpBlkB" class="vp-blk vp-blk-b"></div>');
   vp.classList.remove('buffering');
   $('vpTitle').textContent = cl.title;
   $('vpSub').textContent = `${c.title} · ${ch.title}`;
@@ -5392,7 +5448,8 @@ setInterval(nfScan, 3000); setTimeout(nfScan, 1500);
 
 (function() {
   const s = document.getElementById("navStudentBtn"), a = document.getElementById("navAdminBtn"); if (!s || !a) return;
-  const f = () => { const sm = innerWidth <= 480; s.textContent = sm ? "Student" : "Student Panel"; a.textContent = sm ? "Admin" : "Admin Panel"; };
+  const tt = document.querySelector("header strong"); if (tt && !tt.dataset.full) tt.dataset.full = tt.textContent;
+  const f = () => { const sm = innerWidth <= 480; if (tt) tt.textContent = sm ? "🚀" : tt.dataset.full; s.textContent = sm ? "Student" : "Student Panel"; a.textContent = sm ? "Admin" : "Admin Panel"; };
   f(); addEventListener("resize", f);
 })();
 // ---- অ্যাডমিন: রোবট ট্যাব ----
