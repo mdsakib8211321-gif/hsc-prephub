@@ -322,6 +322,7 @@ function viewFor(role, me) {
   }
   const lockCopy = (c) => { const x = JSON.parse(JSON.stringify(c)); x.materials = arr(x.materials).map((m) => (m.locked || (me && arr(m.lockedFor).includes(me.id)) ? { id: m.id, type: m.type, title: m.title, locked: true, url: "", desc: "" } : (delete m.lockedFor, m))); return x; };
   const approved = new Set(me ? state.payments.filter((p) => p.studentId === me.id && p.status === "Approved").map((p) => p.courseId) : []);
+  for (const c of state.courses) if (c.isCombo && approved.has(c.id)) arr(c.comboIds).forEach((id) => approved.add(id));   // kombo kinle bhetorer course-o khola
   const draftIds = new Set(state.courses.filter((c) => c.draft === true).map((c) => c.id));   // draft course student-ke pathano hoy na
   const courses = state.courses.filter((c) => c.draft !== true).map((c) => {
     if (Number(c.price) <= 0 || approved.has(c.id)) return arr(c.materials).some((m) => m.locked || arr(m.lockedFor).length) ? lockCopy(c) : c;
@@ -503,7 +504,7 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   const oldNoticeIds = new Set(state.notices.map((n) => n.id)), oldMsg = new Map(state.messages.map((m) => [m.id, m.reply || ""]));
 
   if (can("courses")) {
-    state.courses = (await walkMedia(arr(inc.courses).filter(isObj))).map((c) => { c.materials = cleanMaterials(c.materials); c.robotId = str(c.robotId, 64); return c; });   // async kaj age, tarpor sob sync
+    state.courses = (await walkMedia(arr(inc.courses).filter(isObj))).map((c) => { c.materials = cleanMaterials(c.materials); c.robotId = str(c.robotId, 64); c.category = str(c.category, 40).trim(); c.isCombo = c.isCombo === true; c.comboIds = c.isCombo ? arr(c.comboIds).map((x) => str(x, 64)).filter(Boolean).slice(0, 40) : []; return c; });   // async kaj age, tarpor sob sync
     state.robots = (await walkMedia(arr(inc.robots).filter(isObj))).slice(0, 30).map(cleanRobot).filter(Boolean);
     state.robotVoices = (await walkMedia(arr(inc.robotVoices).filter(isObj).slice(0, 60))).map((v) => ({ id: str(v.id, 64) || uid(), robotId: str(v.robotId, 64), name: str(v.name, 60), url: /^\/media\//.test(str(v.url, 300)) ? str(v.url, 300) : "" })).filter((v) => v.robotId && v.url).slice(0, 60);
     state.hiddenRobots = arr(inc.hiddenRobots).map((x) => str(x, 40)).filter(Boolean).slice(0, 60);
