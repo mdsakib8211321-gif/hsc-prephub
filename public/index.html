@@ -1549,6 +1549,28 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
 :root:root:root:root:root .auth-tabs button.ghost.on{background:var(--primary)!important;color:#fff!important;box-shadow:0 4px 12px -4px var(--primary)!important}
 :root:root:root:root:root :is(.hero,.stu-banner,.admin-hero)::after{display:none!important}
 :root:root:root:root:root .auth-tabs{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;border:0!important}
+/* ===== v13: ক্যাটাগরি সারি ===== */
+.cv-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;margin-bottom:4px}.cv-cats::-webkit-scrollbar{display:none}
+.cv-cats button{flex:none;white-space:nowrap;padding:7px 14px;font-size:.82rem}
+:root:root:root:root:root .cv-cats button{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;font-weight:700}
+:root:root:root:root:root .cv-cats button.on{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+.cv-section{margin:0 0 14px}.cv-section[hidden]{display:none!important}
+.cv-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 2px 8px}.cv-sec-head h3{margin:0;font-size:1.02rem}.cv-sec-head small{font-size:.74rem;white-space:nowrap}
+.acc-click{cursor:pointer;user-select:none}
+:root:root:root:root:root .cv-row{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;grid-template-columns:none!important;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.cv-row>.cv-card{flex:0 0 78%;max-width:320px;scroll-snap-align:start}
+@media (min-width:700px){.cv-row>.cv-card{flex-basis:300px}}
+.cv-stack{display:flex;flex-direction:column;gap:12px}.cv-section.is-closed .cv-stack{display:none}
+.combo-list{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;padding:2px}
+/* আমার এনরোলড: ছোট ও ঘন কার্ড */
+:root:root:root:root:root .ce-head{display:flex!important;flex-direction:row!important;align-items:center;gap:12px}
+:root:root:root:root:root .ce-media{flex:0 0 84px!important;width:84px!important;height:84px!important;aspect-ratio:1!important;border-radius:12px;overflow:hidden;position:relative}
+:root:root:root:root:root .ce-media img,:root:root:root:root:root .ce-thumb{width:100%!important;height:100%!important;object-fit:cover}
+:root:root:root:root:root .ce-ring{width:34px!important;height:34px!important;right:4px!important;bottom:4px!important;font-size:.6rem}
+:root:root:root:root:root .ce-info{flex:1;min-width:0}
+:root:root:root:root:root .ce-info h3{font-size:.98rem!important;margin:0 0 4px}
+:root:root:root:root:root .ce-desc{display:none!important}
+:root:root:root:root:root .ce-card{padding:12px!important}
 </style>
 </head>
 <body>
@@ -1690,6 +1712,9 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
             <div class="thumb-row"><input id="newCourseThumb" placeholder="URL বসান অথবা ছবি আপলোড করুন" oninput="updateThumbPrev('newCourseThumb')"><button type="button" class="secondary" id="newCourseThumbBtn" onclick="pickThumb('newCourseThumb')">📷 আপলোড</button></div>
             <img class="thumb-prev" id="newCourseThumbPrev" alt="" hidden></div>
           <div class="field"><label>কোর্সের বিবরণ</label><textarea id="newCourseDesc" placeholder="কোর্স সম্পর্কে লিখুন..."></textarea></div>
+          <div class="field"><label>🗂 ক্যাটাগরি (ঐচ্ছিক)</label><input id="newCourseCat" list="catList" placeholder="যেমন: HSC ২০২৭, ভর্তি প্রস্তুতি"><datalist id="catList"></datalist></div>
+          <label class="perm-chip"><input type="checkbox" id="newCourseCombo" onchange="document.getElementById('newComboBox').classList.toggle('hidden',!this.checked)"> 🎁 এটি কম্বো প্যাকেজ (একাধিক কোর্স একসাথে)</label>
+          <div class="field hidden" id="newComboBox"><label>কম্বোতে কোন কোন কোর্স?</label><div class="combo-list" id="newComboList"></div></div>
           <div class="field"><label>🤖 এই কোর্সের মিনি রোবট (ভিডিও খুললে স্টুডেন্টের স্ক্রিনে থাকবে)</label><select id="newCourseRobot"></select></div>
           <label class="perm-chip draft-chip"><input type="checkbox" id="newCourseDraft"> 📝 ড্রাফট হিসেবে সেভ করুন (ছাত্ররা দেখবে না)</label>
           <button onclick="addCourse()">কোর্স যোগ করুন</button>
@@ -2445,7 +2470,8 @@ window.studentTab = function(tab, btn) {
 function isCourseUnlocked(student, course) {
   if (!course || Number(course.price) <= 0) return true;
   if (!student) return false;
-  return db.payments.some(p => p.studentId === student.id && p.courseId === course.id && p.status === "Approved");
+  const ok = id => db.payments.some(p => p.studentId === student.id && p.courseId === id && p.status === "Approved");
+  return ok(course.id) || db.courses.some(c => c.isCombo && (c.comboIds || []).includes(course.id) && ok(c.id));   // কম্বো কিনলে ভেতরের কোর্সও খোলা
 }
 
 const pubCourses = () => db.courses.filter(c => c.draft !== true);
@@ -2494,7 +2520,7 @@ function renderAllCourses() {
     let btn = !unlocked && pay?.status !== "Pending" ? `<button onclick="openPayModal('${c.id}')">🛒 কোর্স কিনুন (${money(c.price)})</button>` : unlocked ? `<button class="secondary" onclick="openMyCourse('${c.id}')">▶ কোর্সটি দেখুন</button>` : `<button class="secondary" disabled>ভেরিফিকেশন চলছে</button>`;
     const pr = unlocked ? courseProgress(c) : null;
     return `
-      <div class="card cv-card tone${i % 6}" style="--i:${i}">
+      <div data-cat="${esc(c.category || "")}" data-combo="${c.isCombo ? 1 : 0}" class="card cv-card tone${i % 6}" style="--i:${i}">
         <div class="cv-media">
           ${cthumb(c, "cv-thumb")}
           <span class="cv-price">${priceLabel(c)}</span>
@@ -2503,7 +2529,7 @@ function renderAllCourses() {
         <div class="cv-body">
           <h3>${esc(c.title)}</h3>
           <p class="muted small">${esc(c.desc)}</p>
-          <div class="cm-chips"><span class="cchip">📁 ${cnt.ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${cnt.cl}টি ক্লাস</span>${(c.materials || []).length ? `<span class="cchip">📎 ${c.materials.length}টি ম্যাটেরিয়াল</span>` : ""}</div>
+          <div class="cm-chips">${c.isCombo ? comboChipsHtml(c) : `<span class="cchip">📁 ${cnt.ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${cnt.cl}টি ক্লাস</span>`}${(c.materials || []).length ? `<span class="cchip">📎 ${c.materials.length}টি ম্যাটেরিয়াল</span>` : ""}</div>
           ${pr && pr.total ? `<div class="prog"><div class="prog-bar"><span style="width:${pr.pct}%"></span></div><div class="muted small">${pr.pct}% সম্পন্ন</div></div>` : ""}
         </div>
         <div class="cv-foot">${btn}</div>
@@ -2525,14 +2551,14 @@ window.toggleStuChapter = function(cid, chid) {
   renderMyEnrolledCourses();
 };
 window.openMyCourse = function(cid) {
-  stuOpen.course = cid; stuOpen.chapter[cid] = null; accAnim = cid;
+  stuOpen.course = (db.courses.find(x => x.id === cid) || {}).isCombo ? null : cid; stuOpen.chapter[cid] = null; accAnim = cid;
   window.studentTab('myCourses', document.querySelectorAll('#studentTabs button')[1]);
 };
 
 function renderMyEnrolledCourses() {
   try { updateStudentBanner(); } catch (_) {}
   const el = document.getElementById("tab-myCourses");
-  const myCourses = pubCourses().filter(c => isCourseUnlocked(currentStudent, c));
+  const myCourses = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c));
   if (!myCourses.length) {
     el.innerHTML = '<div class="empty">আপনার কোনো এনরোলড কোর্স নেই। "সব কোর্স ও ভর্তি" থেকে কোর্স কিনুন।</div>';
     return;
@@ -2542,7 +2568,7 @@ function renderMyEnrolledCourses() {
     const pr = courseProgress(c), nx = nextClassFor(c);
     const chs = c.chapters || [];
     return `
-    <div class="card ce-card tone${i % 6} ${open ? "acc-open" : ""} ${accAnim === c.id ? "acc-new" : ""}" style="--i:${i}">
+    <div data-cat="${esc(c.category || "")}" class="card ce-card tone${i % 6} ${open ? "acc-open" : ""} ${accAnim === c.id ? "acc-new" : ""}" style="--i:${i}">
       <div class="ce-head acc-head" onclick="toggleStuCourse('${c.id}')">
         <div class="ce-media">
           ${cthumb(c, "ce-thumb")}
@@ -3681,13 +3707,15 @@ window.addCourse = function() {
   const thumb = document.getElementById("newCourseThumb").value.trim();
   const desc = document.getElementById("newCourseDesc").value.trim();
   if (!title) { toast("কোর্সের নাম দিন", "err"); return; }
-  const nc = { id: uid(), title, desc, price, thumb, chapters: [], materials: [], robotId: (document.getElementById("newCourseRobot") || {}).value || "", draft: !!(document.getElementById("newCourseDraft") && document.getElementById("newCourseDraft").checked) };
+  const isCombo = !!(document.getElementById("newCourseCombo") || {}).checked;
+  const nc = { id: uid(), title, desc, price, thumb, chapters: [], materials: [], category: ((document.getElementById("newCourseCat") || {}).value || "").trim().slice(0, 40), isCombo, comboIds: isCombo ? [...document.querySelectorAll("#newComboList input:checked")].map(i => i.value) : [], robotId: (document.getElementById("newCourseRobot") || {}).value || "", draft: !!(document.getElementById("newCourseDraft") && document.getElementById("newCourseDraft").checked) };
   db.courses.push(nc); adminOpen.course = nc.id; adminOpen.chapter[nc.id] = null;
   saveDB(); toast("কোর্স যোগ হয়েছে", "ok"); renderAdminCourses();
   document.getElementById("newCourseTitle").value = "";
   document.getElementById("newCoursePrice").value = "";
   document.getElementById("newCourseThumb").value = ""; updateThumbPrev("newCourseThumb");
-  document.getElementById("newCourseDesc").value = ""; if (document.getElementById("newCourseDraft")) document.getElementById("newCourseDraft").checked = false;
+  document.getElementById("newCourseDesc").value = ""; ["newCourseCat"].forEach(i => { const e = document.getElementById(i); if (e) e.value = ""; }); { const cb = document.getElementById("newCourseCombo"); if (cb) { cb.checked = false; document.getElementById("newComboBox").classList.add("hidden"); } }
+  if (document.getElementById("newCourseDraft")) document.getElementById("newCourseDraft").checked = false;
 };
 
 // একসময়ে একটি কোর্স এবং ওই কোর্সের একটি চ্যাপ্টার খোলা থাকে, বাকি সব ছোট (minimize) থাকে।
@@ -3713,14 +3741,14 @@ function renderAdminCourses() {
     const chs = c.chapters || [];
     const clsCount = chs.reduce((n, ch) => n + (ch.classes || []).length, 0);
     return `
-    <div class="card cm-card tone${ci % 6} ${c.draft ? "is-draft" : ""} ${isOpen ? "acc-open" : ""} ${accAnim === c.id ? "acc-new" : ""}" data-id="${c.id}" style="--i:${ci}">
+    <div data-cat="${esc(c.category || "")}" data-combo="${c.isCombo ? 1 : 0}" class="card cm-card tone${ci % 6} ${c.draft ? "is-draft" : ""} ${isOpen ? "acc-open" : ""} ${accAnim === c.id ? "acc-new" : ""}" data-id="${c.id}" style="--i:${ci}">
       <div class="cm-head acc-head" onclick="toggleCourseOpen('${c.id}')">
         <span class="drag-h" data-kind="course" data-cid="${c.id}" tabindex="0" role="button" aria-label="টেনে সাজান" title="টেনে সাজান (কিবোর্ডে ↑ ↓)" onclick="event.stopPropagation()">⠿</span>
         <span class="cm-num">${ci + 1}</span>
         ${cthumb(c, "cm-thumb")}
         <div class="cm-info">
           <h3><span class="chev">▶</span> ${esc(c.title)}</h3>
-          <div class="cm-chips"><span class="cchip price">${priceLabel(c)}</span><span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${clsCount}টি ক্লাস</span>${c.draft ? '<span class="cchip draft">📝 ড্রাফট · ছাত্ররা দেখবে না</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}${(c.materials || []).length ? '<span class="cchip">📎 ' + c.materials.length + 'টি ম্যাটেরিয়াল</span>' : ''}${(robotFor(c) || null) ? '<span class="cchip">🤖 ' + esc(robotFor(c).name) + '</span>' : ''}</div>
+          <div class="cm-chips"><span class="cchip price">${priceLabel(c)}</span>${c.isCombo ? '<span class="cchip">🎁 কম্বো</span>' : ""}${c.category ? `<span class="cchip">🗂 ${esc(c.category)}</span>` : ""}<span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${clsCount}টি ক্লাস</span>${c.draft ? '<span class="cchip draft">📝 ড্রাফট · ছাত্ররা দেখবে না</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}${(c.materials || []).length ? '<span class="cchip">📎 ' + c.materials.length + 'টি ম্যাটেরিয়াল</span>' : ''}${(robotFor(c) || null) ? '<span class="cchip">🤖 ' + esc(robotFor(c).name) + '</span>' : ''}</div>
         </div>
       </div>
       ${isOpen ? `<div class="cm-body">
@@ -5488,6 +5516,72 @@ setInterval(nfScan, 3000); setTimeout(nfScan, 1500);
   const f = () => { const sm = innerWidth <= 480; if (tt) tt.textContent = sm ? "🚀" : tt.dataset.full; s.textContent = sm ? "Student" : "Student Panel"; a.textContent = sm ? "Admin" : "Admin Panel"; };
   f(); addEventListener("resize", f);
 })();
+// ================= 🗂 ক্যাটাগরি + 🎁 কম্বো =================
+const courseCats = () => { const seen = []; db.courses.forEach(c => { const k = (c.category || "").trim(); if (k && !seen.includes(k)) seen.push(k); }); return seen; };
+function comboListHtml(sel, excl) { return db.courses.filter(c => !c.isCombo && c.id !== excl).map(c => `<label class="perm-chip"><input type="checkbox" value="${esc(c.id)}" ${(sel || []).includes(c.id) ? "checked" : ""}> ${esc(c.title)}</label>`).join("") || '<div class="muted small">আগে সাধারণ কোর্স যোগ করুন।</div>'; }
+function comboFieldHtml(c) {
+  return `<div class="field"><label>🗂 ক্যাটাগরি</label><input id="ecCat" list="catList" value="${esc(c.category || "")}" placeholder="যেমন: HSC ২০২৭"></div>
+      <label class="perm-chip"><input type="checkbox" id="ecCombo" ${c.isCombo ? "checked" : ""} onchange="document.getElementById('ecComboBox').classList.toggle('hidden',!this.checked)"> 🎁 কম্বো প্যাকেজ</label>
+      <div class="field ${c.isCombo ? "" : "hidden"}" id="ecComboBox"><label>কম্বোতে কোন কোর্স?</label><div class="combo-list" id="ecComboList">${comboListHtml(c.comboIds, c.id)}</div></div>`;
+}
+function comboChipsHtml(c) {
+  const items = (c.comboIds || []).map(id => db.courses.find(x => x.id === id)).filter(Boolean), sum = items.reduce((n, x) => n + Number(x.price || 0), 0), save = Math.max(0, sum - Number(c.price || 0));
+  return `<span class="cchip">🎁 ${items.length}টি কোর্স একসাথে</span>${save > 0 ? `<span class="cchip ok">💰 সাশ্রয় ${money(save)}</span>` : ""}<span class="cchip" style="flex-basis:100%;white-space:normal">📚 ${items.map(x => esc(x.title)).join(" • ")}</span>`;
+}
+function catRefresh() {
+  const dl = document.getElementById("catList"); if (dl) dl.innerHTML = courseCats().map(x => `<option value="${esc(x)}">`).join("");
+  const nl = document.getElementById("newComboList"); if (nl) { const sel = [...nl.querySelectorAll("input:checked")].map(i => i.value); nl.innerHTML = comboListHtml(sel); }
+  adminCatBar();
+}
+function applyAdminCat() {
+  const cur = window._adminCat || "";
+  document.querySelectorAll("#adminCourseList .cm-card").forEach(el => { const cat = el.dataset.cat || "", combo = el.dataset.combo === "1"; el.style.display = (!cur || (cur === "__combo" ? combo : cur === "__none" ? (!cat && !combo) : cat === cur)) ? "" : "none"; });
+}
+function adminCatBar() {
+  const host = document.getElementById("adminCourseList"); if (!host) return; let bar = document.getElementById("adminCatBar");
+  const cats = courseCats(), hasCombo = db.courses.some(c => c.isCombo), cur = window._adminCat || "";
+  if (!cats.length && !hasCombo) { if (bar) bar.remove(); window._adminCat = ""; return; }
+  if (!bar) { bar = document.createElement("div"); bar.id = "adminCatBar"; bar.className = "cv-cats"; host.parentNode.insertBefore(bar, host); bar.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; window._adminCat = b.dataset.k; adminCatBar(); }; }
+  const n = k => db.courses.filter(c => k === "__combo" ? c.isCombo : k === "__none" ? (!c.category && !c.isCombo) : c.category === k).length;
+  const items = [["", "সব (" + db.courses.length + ")"]].concat(hasCombo ? [["__combo", "🎁 কম্বো (" + n("__combo") + ")"]] : []).concat(cats.map(k => [k, k + " (" + n(k) + ")"])).concat(n("__none") ? [["__none", "অন্যান্য (" + n("__none") + ")"]] : []);
+  bar.innerHTML = items.map(([k, l]) => `<button type="button" class="secondary ${cur === k ? "on" : ""}" data-k="${esc(k)}">${esc(l)}</button>`).join("");
+  applyAdminCat();
+}
+function groupCourseCards(el) {
+  const grid = el && el.querySelector(".cv-grid"); if (!grid) return;
+  const cards = [...grid.children], cats = []; cards.forEach(c => { const k = c.dataset.cat || ""; if (k && !cats.includes(k)) cats.push(k); });
+  const combos = cards.filter(c => c.dataset.combo === "1"), singles = cards.filter(c => c.dataset.combo !== "1");
+  if (!cats.length && !combos.length) return;
+  const secs = []; if (combos.length) secs.push({ k: "__combo", t: "🎁 কম্বো অফার", l: "কম্বো", cards: combos });
+  cats.forEach(k => { const cs = singles.filter(c => c.dataset.cat === k); if (cs.length) secs.push({ k, t: "🗂 " + k, l: k, cards: cs }); });
+  const rest = singles.filter(c => !c.dataset.cat); if (rest.length) secs.push({ k: "__none", t: "📚 অন্যান্য কোর্স", l: "অন্যান্য", cards: rest });
+  const cur = window._stuCat || "";
+  el.innerHTML = `<div class="cv-cats"><button type="button" data-k="" class="secondary ${cur === "" ? "on" : ""}">সব</button>${secs.map(s => `<button type="button" data-k="${esc(s.k)}" class="secondary ${cur === s.k ? "on" : ""}">${esc(s.l)} (${s.cards.length})</button>`).join("")}</div>`
+    + secs.map(s => `<section class="cv-section" data-k="${esc(s.k)}" ${cur && cur !== s.k ? "hidden" : ""}><div class="cv-sec-head"><h3>${esc(s.t)}</h3><small class="muted">${s.cards.length}টি • পাশে স্লাইড করুন ›</small></div><div class="cv-row"></div></section>`).join("");
+  el.querySelectorAll(".cv-section").forEach((sec, i) => { const row = sec.querySelector(".cv-row"); secs[i].cards.forEach(c => row.appendChild(c)); });
+  el.querySelector(".cv-cats").onclick = e => {
+    const b = e.target.closest("button[data-k]"); if (!b) return; window._stuCat = b.dataset.k;
+    el.querySelectorAll(".cv-cats button").forEach(x => x.classList.toggle("on", x === b));
+    el.querySelectorAll(".cv-section").forEach(sec => { sec.hidden = !!window._stuCat && sec.dataset.k !== window._stuCat; });
+  };
+}
+function groupMyCards(el) {
+  const list = el && el.querySelector(".cm-list"); if (!list) return;
+  const cards = [...list.children], cats = []; cards.forEach(c => { const k = c.dataset.cat || ""; if (k && !cats.includes(k)) cats.push(k); });
+  if (!cats.length) return;
+  const secs = cats.map(k => ({ k, cards: cards.filter(c => c.dataset.cat === k) })), rest = cards.filter(c => !c.dataset.cat); if (rest.length) secs.push({ k: "", cards: rest });
+  const closed = window._myClosed || (window._myClosed = {});
+  list.innerHTML = secs.map(s => `<section class="cv-section ${closed[s.k] ? "is-closed" : ""}" data-k="${esc(s.k)}"><div class="cv-sec-head acc-click" onclick="toggleMySec(this)"><h3>${s.k ? "🗂 " + esc(s.k) : "📚 অন্যান্য"}</h3><small class="muted">${s.cards.length}টি কোর্স • <span class="tg">${closed[s.k] ? "খুলুন ▾" : "বন্ধ ▴"}</span></small></div><div class="cv-stack"></div></section>`).join("");
+  list.querySelectorAll(".cv-section").forEach((sec, i) => { const st = sec.querySelector(".cv-stack"); secs[i].cards.forEach(c => st.appendChild(c)); });
+}
+window.toggleMySec = function(hd) { const sec = hd.parentElement; sec.classList.toggle("is-closed"); (window._myClosed = window._myClosed || {})[sec.dataset.k] = sec.classList.contains("is-closed"); hd.querySelector(".tg").textContent = sec.classList.contains("is-closed") ? "খুলুন ▾" : "বন্ধ ▴"; };
+(function() {
+  const a = renderAllCourses, b = renderMyEnrolledCourses, c = renderAdminCourses;
+  renderAllCourses = function() { a.apply(this, arguments); try { groupCourseCards(document.getElementById("tab-courses")); } catch (e) { console.error(e); } };
+  renderMyEnrolledCourses = function() { b.apply(this, arguments); try { groupMyCards(document.getElementById("tab-myCourses")); } catch (e) { console.error(e); } };
+  renderAdminCourses = function() { c.apply(this, arguments); try { catRefresh(); } catch (e) { console.error(e); } };
+})();
+
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
 function robotOptionsHtml(sel) {
@@ -5943,6 +6037,7 @@ window.openCourseEdit = function(cid) {
         <img class="thumb-prev" id="ecThumbPrev" alt="" src="${esc(c.thumb || "")}" ${c.thumb ? "" : "hidden"} onerror="this.hidden=true"></div>
       <div class="field"><label>কোর্সের বিবরণ</label><textarea id="ecDesc">${esc(c.desc || "")}</textarea></div>
       <div class="field"><label>🤖 এই কোর্সের মিনি রোবট</label><select id="ecRobot">${robotOptionsHtml(c.robotId || "")}</select></div>
+      ${comboFieldHtml(c)}
       <label class="perm-chip draft-chip"><input type="checkbox" id="ecDraft" ${c.draft ? "checked" : ""}> 📝 ড্রাফট (ছাত্ররা দেখবে না)</label>
       <p class="muted small">ফি বদলালে যারা আগে কিনে ফেলেছে তাদের কোনো সমস্যা হবে না, নতুন ফি শুধু নতুন কেনার ক্ষেত্রে। ফি ০ করলে কোর্সটি সবার জন্য ফ্রি হয়ে যাবে।</p>
       <div class="row" style="justify-content:flex-end">
@@ -5967,6 +6062,9 @@ window.saveCourseEdit = function(cid) {
   c.desc = document.getElementById("ecDesc").value.trim();
   c.draft = !!document.getElementById("ecDraft").checked;
   c.robotId = document.getElementById("ecRobot").value;
+  c.category = (document.getElementById("ecCat").value || "").trim().slice(0, 40);
+  c.isCombo = !!document.getElementById("ecCombo").checked;
+  c.comboIds = c.isCombo ? [...document.querySelectorAll("#ecComboList input:checked")].map(i => i.value) : [];
   db.payments.forEach(p => { if (p.courseId === c.id) p.courseTitle = c.title; });   // পেমেন্ট তালিকায়ও নতুন নাম দেখাবে
   saveDB(); closeModal(); renderAdminCourses(); toast("কোর্স আপডেট হয়েছে", "ok");
 };
