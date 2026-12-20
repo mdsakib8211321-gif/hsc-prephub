@@ -1409,6 +1409,22 @@ header>.row:last-child{overflow-x:auto;scrollbar-width:none}header>.row:last-chi
 .wrap>*+*{margin-top:12px}
 h1,h2,h3{letter-spacing:-.01em;line-height:1.25}
 .cchip{font-size:.78rem}
+/* ===== v9 ===== */
+.vp-controls .vp-btn::before,.vp-controls .vp-btn::after{display:none!important}
+.vp-controls .vp-btn{display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:2px;width:38px;height:38px;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-image:none!important}
+.vp-controls .vp-btn[data-act="back"],.vp-controls .vp-btn[data-act="fwd"]{width:auto;padding:0 6px!important}
+.vp-controls .vp-btn span{font-size:.62rem;font-weight:700}
+.vp-controls .vp-btn svg{width:20px;height:20px}
+.vp.is-fs .vp-top{background:linear-gradient(rgba(0,0,0,.96),rgba(0,0,0,.72) 60%,transparent)!important;padding:10px 18px 28px!important}
+.chat-fab{bottom:14px!important;left:10px!important;width:44px!important;height:44px!important;font-size:1.15rem!important}
+.rb-img{max-width:88px;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));animation:rbFloatImg 3.2s ease-in-out infinite}
+@keyframes rbFloatImg{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+body:has(.vp:not(.paused)) .rbt{opacity:.35;transition:opacity .3s}
+body:has(.vp:not(.paused)) .rbt:hover,body:has(.vp:not(.paused)) .rbt:active{opacity:1}
+html[data-theme="dark"][data-color="glass"] .stu-stat{background:rgba(10,18,45,.4)!important}
+html[data-theme="dark"][data-color="glass"] .stu-stat :is(b,span,div,small){color:#eaf2ff!important}
+html[data-theme="dark"][data-color="glass"] .stu-stat small{color:#cfdcf0!important}
+html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){color:#eaf2ff!important}
 </style>
 </head>
 <body>
@@ -2784,6 +2800,8 @@ document.addEventListener('fullscreenchange', syncFs);
 document.addEventListener('webkitfullscreenchange', syncFs);
 
 // ---------- YouTube ----------
+let vpQTries = 0, vpUserQ = null;
+function vpQEnforce(q) { if (vpUserQ) return; if (['tiny', 'small', 'medium'].includes(q) && vpQTries < 8) { vpQTries++; try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); ytPlayerInstance.setPlaybackQuality('large'); } catch {} } }
 function vpQualityMenu() {
   const ctl = document.getElementById('vpControls'), vp = document.getElementById('vp'); if (!ctl || !vp || document.getElementById('vpQBtn') || !ytPlayerInstance) return;
   const NM = { highres: '4K', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
@@ -2793,7 +2811,7 @@ function vpQualityMenu() {
     const order = ['hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'], list = lv.length ? order.filter(q => lv.includes(q)) : ['hd1080', 'hd720', 'large', 'medium'];
     pop.innerHTML = '<div style="font-size:.72rem;opacity:.7;padding:2px 6px">কোয়ালিটি</div>' + ['auto'].concat(list).map(q => `<button type="button" data-q="${q}" style="text-align:left;padding:7px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff">${q === 'auto' ? 'অটো' : NM[q]}</button>`).join(''); };
   b.addEventListener('click', e => { e.stopPropagation(); fill(); pop.style.display = pop.style.display === 'flex' ? 'none' : 'flex'; });
-  pop.addEventListener('click', e => { const x = e.target.closest('button[data-q]'); if (!x) return; e.stopPropagation(); const q = x.dataset.q;
+  pop.addEventListener('click', e => { const x = e.target.closest('button[data-q]'); if (!x) return; e.stopPropagation(); const q = x.dataset.q; vpUserQ = q;
     try { if (q === 'auto') { ytPlayerInstance.setPlaybackQualityRange('small', 'highres'); ytPlayerInstance.setPlaybackQuality('default'); } else { ytPlayerInstance.setPlaybackQualityRange(q, q); ytPlayerInstance.setPlaybackQuality(q); } } catch {}
     pop.style.display = 'none'; setTimeout(() => window.vpQLabel && vpQLabel(), 1200); });
   const grp = ctl.querySelector('.vp-row .vp-grp:last-child'), fsb = grp && grp.querySelector('[data-act="fs"]'); if (grp) grp.insertBefore(b, fsb || null); else ctl.appendChild(b); vp.appendChild(pop);
@@ -2801,7 +2819,7 @@ function vpQualityMenu() {
 }
 function initYouTubePlayer() {
   if (!window.YT?.Player || !$('ytMount') || ytPlayerInstance || activeVideoContext?.type !== 'yt') return;
-  const ctx = activeVideoContext;
+  const ctx = activeVideoContext; vpQTries = 0; vpUserQ = null;
   const vars = { controls: 0, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 1, fs: 0, iv_load_policy: 3, autoplay: 1, enablejsapi: 1, vq: 'large' };
   if (/^https?:$/.test(location.protocol)) vars.origin = location.origin;
   ytPlayerInstance = new YT.Player('ytMount', {
@@ -2809,6 +2827,7 @@ function initYouTubePlayer() {
     videoId: ctx.videoId,
     playerVars: vars,
     events: {
+      onPlaybackQualityChange: (e) => { if (e.target !== ytPlayerInstance) return; vpQEnforce(e.data); window.vpQLabel && vpQLabel(); },
       onReady: (e) => {
         if (e.target !== ytPlayerInstance) return;
         ytReady = true;
@@ -4897,7 +4916,7 @@ function rbLoadVoices() { try { rbVoices = window.speechSynthesis ? speechSynthe
 if (window.speechSynthesis) { rbLoadVoices(); try { speechSynthesis.addEventListener("voiceschanged", rbLoadVoices); } catch {} }
 let rbAC = null, rbSrc = null, rbTtsOff = 0, rbSpkId = 0; const rbTtsCache = new Map();
 const RB_GV = { "r-mallow": "Achird", "r-pearl": "Sulafat", "r-tilly": "Aoede", "r-boxy": "Orus", "r-robi": "Puck", "r-spark": "Fenrir", "r-minty": "Leda", "r-candy": "Zephyr", "r-cosmo": "Charon" };
-function rbStopAudio() { rbSpkId++; try { if (rbSrc) { rbSrc.onended = null; rbSrc.stop(); } } catch {} rbSrc = null; if (mascot) mascot.el.classList.remove("talking"); }
+function rbStopAudio() { rbSpkId++; try { if (window.rbClipA) { window.rbClipA.pause(); window.rbClipA = null; } } catch {} try { if (rbSrc) { rbSrc.onended = null; rbSrc.stop(); } } catch {} rbSrc = null; if (mascot) mascot.el.classList.remove("talking"); }
 function rbPickVoice() {
   const bn = rbVoices.filter(x => /^bn/i.test(x.lang)); if (!bn.length) return null;
   const sc = v => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/female|nabanita|tanishaa|ananya|bangla|বাংলা/i.test(v.name) ? 1 : 0);
@@ -4945,6 +4964,11 @@ function rbSpeak(text) {
   const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/[<>]/g, "").trim(); if (!clean) return;
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
   rbStopAudio(); const my = rbSpkId;
+  const clips = ((typeof db !== "undefined" && db && db.robotVoices) || []).filter(v => v.robotId === mascot.rid && v.url);
+  if (clips.length) {
+    const a = new Audio(clips[Math.floor(Math.random() * clips.length)].url), el = mascot.el; window.rbClipA = a; el.classList.add("talking");
+    a.onended = a.onerror = () => el.classList.remove("talking"); a.play().catch(() => el.classList.remove("talking")); return;
+  }
   if (typeof studentToken === "string" && studentToken && Date.now() > rbTtsOff) {
     rbSpeakRobot(clean, my).catch(() => { rbTtsOff = Date.now() + 300000; if (my === rbSpkId && window.speechSynthesis) rbSpeakBrowser(clean); }); return;
   }
@@ -5325,6 +5349,11 @@ window.nfGo = function(i) {
 window.nfClear = function() { lsSet("hsc_nf_log_" + nfWho(), "[]"); closeModal(); nfBadge(); };
 setInterval(nfScan, 3000); setTimeout(nfScan, 1500);
 
+(function() {
+  const s = document.getElementById("navStudentBtn"), a = document.getElementById("navAdminBtn"); if (!s || !a) return;
+  const f = () => { const sm = innerWidth <= 480; s.textContent = sm ? "Student" : "Student Panel"; a.textContent = sm ? "Admin" : "Admin Panel"; };
+  f(); addEventListener("resize", f);
+})();
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
 function robotOptionsHtml(sel) {
@@ -5345,12 +5374,27 @@ function renderAdminRobots() {
   const grid = document.getElementById("robotPresetGrid"), list = document.getElementById("adminRobotList"); if (!grid || !list) return;
   const card = (r, custom) => `<div class="rb-card card"><div class="rb-prev">${robotArt(r)}</div><b>${esc(r.name)}</b>
     <div class="cm-chips"><span class="cchip">${custom ? "কাস্টম" : "প্রিসেট"}</span><span class="cchip ${rbUsage(r.id) ? "ok" : ""}">${rbUsage(r.id)}টি কোর্সে</span></div>
-    <div class="row" style="justify-content:center"><button class="secondary sm" onclick="applyRobotAll('${r.id}')">সব কোর্সে বসান</button>${custom ? `<button class="secondary sm" onclick="editRobot('${r.id}')">✏️</button><button class="danger sm" onclick="deleteRobot('${r.id}')">🗑</button>` : `<button class="danger sm" onclick="deletePresetRobot('${r.id}')">🗑 মুছুন</button>`}</div></div>`;
+    <div class="row" style="justify-content:center"><button class="secondary sm" onclick="applyRobotAll('${r.id}')">সব কোর্সে বসান</button><button class="secondary sm" onclick="rbVoiceAdmin('${r.id}')">🎙 ভয়েস (${(db.robotVoices || []).filter(v => v.robotId === r.id).length})</button>${custom ? `<button class="secondary sm" onclick="editRobot('${r.id}')">✏️</button><button class="danger sm" onclick="deleteRobot('${r.id}')">🗑</button>` : `<button class="danger sm" onclick="deletePresetRobot('${r.id}')">🗑 মুছুন</button>`}</div></div>`;
   grid.innerHTML = rbVisible().map(r => card(r, false)).join("") + `<div class="rb-card card"><div class="rb-prev" style="font-size:3rem">🚫</div><b>কোনোটা নয়</b><div class="cm-chips"><span class="cchip">${rbUsage("")}টি কোর্সে</span></div><button class="secondary sm" onclick="applyRobotAll('')">সব কোর্স থেকে সরান</button></div>`;
   const mine = (db.robots || []).filter(r => r.img);
   if (db.hiddenRobots && db.hiddenRobots.length) grid.insertAdjacentHTML("beforeend", `<div class="rb-card card"><div class="rb-prev" style="font-size:2.4rem">↩</div><b>মুছে ফেলা রোবট (${db.hiddenRobots.length}টি)</b><button class="secondary sm" onclick="restorePresetRobots()">সব ফিরিয়ে আনুন</button></div>`);
   list.innerHTML = mine.length ? `<h3 style="margin:0">🎨 আপনার বানানো রোবট (${mine.length}টি)</h3><div class="rb-grid">${mine.map(r => card(allRobots().find(x => x.id === r.id) || r, true)).join("")}</div>` : '<div class="empty">এখনো কোনো কাস্টম রোবট নেই। উপরের ফর্মে নিজের ছবি দিয়ে বানান।</div>';
 }
+window.rbVoiceAdmin = function(rid) {
+  const r = allRobots().find(x => x.id === rid) || RB_PRESETS.find(x => x.id === rid), list = (db.robotVoices || []).filter(v => v.robotId === rid);
+  openModal(`<div class="stack"><div class="fp-head"><h3 style="margin:0">🎙 ${esc(r ? r.name : "")} — ভয়েস ক্লিপ</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="muted small">MP3 / WAV / OGG / M4A (প্রতিটি ১.৫ MB পর্যন্ত, সর্বোচ্চ ৫টি)। ক্লিপ থাকলে রোবট কথা বলার সময় এগুলো থেকে একটা বাজাবে। না থাকলে আগের AI / ব্রাউজার ভয়েস।</div>
+    ${list.length ? list.map(v => `<div class="nf-item"><div style="flex:1;min-width:0"><b>${esc(v.name)}</b><audio controls preload="none" src="${esc(v.url)}" style="width:100%;margin-top:6px"></audio></div><button class="danger sm" onclick="rbVoiceDel('${v.id}','${rid}')">🗑</button></div>`).join("") : '<div class="empty">এখনো কোনো ক্লিপ নেই।</div>'}
+    <label class="secondary sm" style="text-align:center;cursor:pointer;padding:12px;border-radius:16px">➕ ভয়েস ক্লিপ যোগ করুন<input type="file" accept="audio/*" hidden onchange="rbVoiceAdd('${rid}',this)"></label></div>`);
+};
+window.rbVoiceAdd = function(rid, inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (!/^audio\//.test(f.type)) return toast("শুধু অডিও ফাইল দিন", "err");
+  if (f.size > 1.5 * 1048576) return toast("ক্লিপ ১.৫ MB এর মধ্যে হতে হবে", "err");
+  if ((db.robotVoices || []).filter(v => v.robotId === rid).length >= 5) return toast("একটি রোবটে সর্বোচ্চ ৫টি ক্লিপ", "err");
+  const rd = new FileReader(); rd.onload = () => { db.robotVoices = db.robotVoices || []; db.robotVoices.push({ id: uid(), robotId: rid, name: f.name.slice(0, 50), url: rd.result }); saveDB(); renderAdminRobots(); window.rbVoiceAdmin(rid); }; rd.readAsDataURL(f);
+};
+window.rbVoiceDel = function(id, rid) { db.robotVoices = (db.robotVoices || []).filter(v => v.id !== id); saveDB(); renderAdminRobots(); window.rbVoiceAdmin(rid); };
 window.deletePresetRobot = function(id) {
   const r = RB_PRESETS.find(x => x.id === id); if (!r || !confirm("“" + r.name + "” রোবট স্থায়ীভাবে মুছবেন? সব কোর্স থেকেও সরে যাবে।")) return;
   db.hiddenRobots = (db.hiddenRobots || []).concat(id); db.courses.forEach(c => { if (c.robotId === id) c.robotId = ""; });
@@ -5550,9 +5594,8 @@ window.openAiGen = function(o) {
         <div class="field" id="aiScopeBox"><label>কোথা থেকে?</label><select id="aiScope" onchange="aiTypeChange()">${scopeOpts}</select></div>
       </div>
       <div class="muted small">AI কী থেকে বানাবে সেটা বেছে নিন:</div>
-      <input id="aiEmbUrl" class="hidden" placeholder="https://… (YouTube / PDF / যেকোনো লিংক — কুইজের সাথে স্টুডেন্ট দেখবে)">
       <div class="ai-src">
-        <label class="perm-chip" id="aiEmbLbl"><input type="checkbox" id="aiEmbChk" onchange="document.getElementById('aiEmbUrl').classList.toggle('hidden',!this.checked)"> 🔗 এমবেড লিংক</label>
+        <label class="perm-chip" id="aiEmbLbl"><input type="checkbox" id="aiEmbChk" checked> 🔗 এমবেড লিংক (কোর্স থেকে অটো)</label>
         <label class="perm-chip" id="aiVidLbl"><input type="checkbox" id="aiVid" onchange="aiWarnUpdate()"> ▶️ YouTube ভিডিও</label>
         <label class="perm-chip" id="aiPdfLbl"><input type="checkbox" id="aiPdf" onchange="aiWarnUpdate()"> <span id="aiPdfTxt">📄 PDF</span></label>
       </div>
@@ -5605,7 +5648,7 @@ window.aiGenerate = async function() {
   const ctx = aiCtx; if (!ctx) return;
   const type = document.getElementById("aiType").value, info = aiScopeInfo();
   const s1 = document.getElementById("aiStep1"), s2 = document.getElementById("aiStep2");
-  ctx.embUrl = ((document.getElementById("aiEmbChk") || {}).checked ? ((document.getElementById("aiEmbUrl") || {}).value || "").trim() : ""); ctx.useVid = !!(document.getElementById("aiVid") || {}).checked; ctx.usePdf = !!(document.getElementById("aiPdf") || {}).checked;
+  ctx.embAuto = !!(document.getElementById("aiEmbChk") || {}).checked; ctx.useVid = !!(document.getElementById("aiVid") || {}).checked; ctx.usePdf = !!(document.getElementById("aiPdf") || {}).checked;
   const common = { courseId: ctx.cid, count: Number(document.getElementById("aiCount").value), notes: document.getElementById("aiNotes").value.trim(), useVideo: !!document.getElementById("aiVid").checked, usePdf: !!document.getElementById("aiPdf").checked };
   let path, body;
   if (type === "quiz") { path = "/api/admin/ai-quiz"; body = { ...common, chapterId: ctx.chid, classId: ctx.clid, difficulty: document.getElementById("aiDiff").value }; }
@@ -5695,13 +5738,15 @@ function renderAiList() {
 window.aiDel = function(i) { if (!aiCtx) return; aiCtx.qs.splice(i, 1); renderAiList(); };
 window.aiSetCorrect = function(i, k) { if (!aiCtx || !aiCtx.qs[i]) return; aiCtx.qs[i].correct = k; renderAiList(); if (window.sfx) sfx("pop"); };
 function aiEmbedFor(ctx) {
-  if (/^https?:\/\//i.test(ctx.embUrl || "")) return ctx.embUrl.slice(0, 500);
   try {
-    const c = db.courses.find(x => x.id === ctx.cid), ch = c && (c.chapters || []).find(x => x.id === ctx.chid), cl = ch && (ch.classes || []).find(x => x.id === ctx.clid);
-    if (cl) {
-      if (ctx.useVid && aiYt(cl.videoSource)) return String(cl.videoSource).trim();
-      if (ctx.usePdf) { const p = (cl.pdfs || []).find(u => /^\/media\//.test(String(u))); if (p) return String(p); }
-    } else if (ctx.matId && ctx.usePdf) { const m = (c.materials || []).find(x => x.id === ctx.matId); if (m && /^(https?:\/\/|\/media\/)/.test(m.url || "")) return m.url; }
+    const c = db.courses.find(x => x.id === ctx.cid); if (!c) return "";
+    const ch = (c.chapters || []).find(x => x.id === ctx.chid), cl = ch && (ch.classes || []).find(x => x.id === ctx.clid);
+    const ytOf = k => aiYt(k.videoSource) ? String(k.videoSource).trim() : "", pdfOf = k => { const p = (k.pdfs || []).find(u => /^\/media\//.test(String(u))); return p ? String(p) : ""; };
+    if (ctx.embAuto || ctx.useVid || ctx.usePdf) {
+      if (cl) { const e = (ctx.usePdf && !ctx.useVid && !ctx.embAuto) ? pdfOf(cl) : (ytOf(cl) || pdfOf(cl)); if (e) return e; }
+      if (ctx.matId) { const m = (c.materials || []).find(x => x.id === ctx.matId); if (m && /^(https?:\/\/|\/media\/)/.test(m.url || "")) return m.url; }
+      if (!cl && ctx.embAuto) for (const k1 of c.chapters || []) for (const k of k1.classes || []) { const e = ytOf(k) || pdfOf(k); if (e) return e; }
+    }
   } catch (_) {}
   return "";
 }
