@@ -64,13 +64,13 @@ function defaults() {
         pdfs: ["https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"], isFree: true }] }]
     }],
     notices: [{ id: "n1", title: "স্বাগতম", body: "HSC PrepHub এ আপনাকে স্বাগতম।", date: new Date().toISOString() }],
-    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [], robots: [], hiddenRobots: [],
+    payments: [], messages: [], quizzes: [], quizResults: [], coupons: [], progress: [], games: [], robots: [], hiddenRobots: [], robotVoices: [],
     numbers: { bkash: "01700000000", nagad: "01800000000" }
   };
 }
 function normalizeState(d) {
   if (!isObj(d)) d = defaults();
-  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "games", "robots"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
+  ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "games", "robots", "robotVoices"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
   if (!isObj(d.numbers)) d.numbers = { bkash: "", nagad: "" };
   if (!d.adminUser) d.adminUser = "BILLU";
   if (!isHex64(d.adminPassHash) && !String(d.adminPassHash || "").startsWith("fb_")) d.adminPassHash = DEFAULT_ADMIN_HASH;
@@ -99,7 +99,7 @@ function enqueue(fn) {
 }
 
 // Prottek dhoroner data nijer collection-e: ekta item = ekta document (_id = item.id).
-const COLS = ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "admins", "games", "robots"];
+const COLS = ["students", "courses", "notices", "payments", "messages", "quizzes", "quizResults", "coupons", "progress", "admins", "games", "robots", "robotVoices"];
 const lastSaved = {};      // collection -> Map(id -> json)  (last DB-te ja likha ache)
 let lastSettings = "";
 
@@ -259,9 +259,11 @@ const THEMES = ["violet", "ocean", "emerald", "rose", "sunset", "slate", "glass"
 
 /* ---------- media (base64 video -> file) ---------- */
 const EXT = { "video/mp4": "mp4", "video/webm": "webm", "video/ogg": "ogv", "video/quicktime": "mov", "video/x-matroska": "mkv",
-  "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" };
+  "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp",
+  "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/webm": "weba", "audio/mp4": "m4a", "audio/aac": "aac", "audio/x-m4a": "m4a" };
 const MIME = { mp4: "video/mp4", webm: "video/webm", ogv: "video/ogg", mov: "video/quicktime", mkv: "video/x-matroska",
-  pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", gif: "image/gif", webp: "image/webp" };
+  pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", gif: "image/gif", webp: "image/webp",
+  mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", weba: "audio/webm", m4a: "audio/mp4", aac: "audio/aac" };
 async function externalize(v) {
   if (typeof v !== "string" || !v.startsWith("data:")) return v;
   const m = /^data:([\w.+-]+\/[\w.+-]+)(?:;[^,]*)?;base64,/i.exec(v);
@@ -330,7 +332,7 @@ function viewFor(role, me) {
   });
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
-    adminUser: "", hiddenRobots: arr(state.hiddenRobots), courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
+    adminUser: "", hiddenRobots: arr(state.hiddenRobots), robotVoices: arr(state.robotVoices), courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
     students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => (m.toAll ? m.from === "admin" : me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
@@ -503,6 +505,7 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   if (can("courses")) {
     state.courses = (await walkMedia(arr(inc.courses).filter(isObj))).map((c) => { c.materials = cleanMaterials(c.materials); c.robotId = str(c.robotId, 64); return c; });   // async kaj age, tarpor sob sync
     state.robots = (await walkMedia(arr(inc.robots).filter(isObj))).slice(0, 30).map(cleanRobot).filter(Boolean);
+    state.robotVoices = (await walkMedia(arr(inc.robotVoices).filter(isObj).slice(0, 60))).map((v) => ({ id: str(v.id, 64) || uid(), robotId: str(v.robotId, 64), name: str(v.name, 60), url: /^\/media\//.test(str(v.url, 300)) ? str(v.url, 300) : "" })).filter((v) => v.robotId && v.url).slice(0, 60);
     state.hiddenRobots = arr(inc.hiddenRobots).map((x) => str(x, 40)).filter(Boolean).slice(0, 60);
   }
   if (can("notices")) state.notices = arr(inc.notices).filter(isObj).map((n) => { if (!n.id) n.id = uid(); return n; });
