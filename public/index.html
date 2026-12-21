@@ -3502,7 +3502,7 @@ window.startQuiz = function(qid) {
   openModal(`
     <div class="stack">
       <h3 style="margin:0">${esc(qz.title)}</h3>
-      ${embedHtml(qz.embed)}
+      ${/– AI /.test(qz.title) ? "" : embedHtml(qz.embed)}
       <div class="stack">
         ${qz.questions.map((qu, qi) => `
           <div class="card" style="padding:12px">
@@ -6045,7 +6045,7 @@ window.aiSave = function() {
   const title = (document.getElementById("aiTitle").value || "").trim() || ctx.classTitle + " – AI";
   const n = ctx.qs.length;
   if (ctx.type === "quiz") {
-    db.quizzes.push({ id: uid(), courseId: ctx.cid, title, embed: aiEmbedFor(ctx), questions: ctx.qs.map(q => ({ q: q.q, options: q.options.slice(), correct: q.correct, explanation: String(q.explanation || "").slice(0, 300) })) });
+    db.quizzes.push({ id: uid(), courseId: ctx.cid, title, embed: "", questions: ctx.qs.map(q => ({ q: q.q, options: q.options.slice(), correct: q.correct, explanation: String(q.explanation || "").slice(0, 300) })) });
     saveDB(); aiCtx = null; closeModal(); toast("🎉 " + n + "টি প্রশ্নের কুইজ যোগ হয়েছে। ‘MCQ কুইজ’ ট্যাবে দেখুন", "ok");
     try { renderAdminQuizzes(); } catch (_) {}
   } else {
