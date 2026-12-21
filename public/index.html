@@ -1613,6 +1613,29 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
 :root:root:root:root:root .ce-info h3{line-height:1.3}
 :root:root:root:root:root .tabs button{background-image:none!important}
 :root:root:root:root:root #studentArea>*+*{margin-top:14px}
+
+/* ===== v-fix: প্লেয়ার, চিপ, হেডার, রং ===== */
+body.stu-notdash #studentView > .hero, body.stu-notdash #studentArea > .stu-banner { display: none !important; }
+.cv-cats { flex-wrap: wrap !important; overflow: visible !important; row-gap: 8px; }
+.vp-embed .vp-mask, .vp.vp-embed .vp-mask { display: none !important; }
+.vp-menu { max-height: calc(100% - 78px); overflow-y: auto; }
+#vpQPop { max-height: calc(100% - 70px); overflow-y: auto; }
+@media (max-width: 700px) {
+  .vp-menu { left: 10px !important; right: 10px !important; bottom: 62px !important; display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; }
+  .vp-menu.hidden { display: none !important; }
+  .vp-menu button, :root:root:root:root:root .vp-menu button.secondary { padding: 8px 4px !important; text-align: center !important; font-size: .78rem !important; }
+  .vp .vp-btn { min-width: 30px; height: 34px; padding: 0 4px; }
+  .vp svg { width: 20px; height: 20px; }
+  .vp-vol, .vp-theater-btn, .vp-pip-btn { display: none !important; }
+  .vp-row { flex-wrap: nowrap; gap: 0; }
+  .vp-grp { flex-wrap: nowrap; gap: 0; }
+  .vp-controls { padding: 24px 8px 6px; }
+  #vpQPop { left: 10px !important; right: 10px !important; bottom: 56px !important; flex-direction: row !important; flex-wrap: wrap; }
+}
+/* রং: ট্যাব ও ক্যাটাগরি চিপ বেশি স্পষ্ট */
+:root:root:root:root:root .cv-cats button.on, :root:root:root:root:root .tabs button.active { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 4px 12px rgba(37,99,235,.35) !important; }
+[data-theme="dark"] .tabs button:not(.active):not(#a):not(#b):not(#c):not(#d):not(#e) { color: #cbd5e1 !important; }
+[data-theme="dark"] .cv-cats button:not(.on):not(#a):not(#b):not(#c):not(#d):not(#e) { background: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
 </style>
 </head>
 <body>
@@ -2491,6 +2514,7 @@ function flashFresh(el) {
 }
 window.studentTab = function(tab, btn) {
   curStudentTab = tab;
+  document.body.classList.toggle("stu-notdash", tab !== "dashboard");
   try { updateStudentBanner(); } catch (_) {}
   ["dashboard", "courses", "myCourses", "quizzes", "notices", "payments", "contact", "games"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
@@ -3003,6 +3027,16 @@ document.addEventListener('webkitfullscreenchange', syncFs);
 // ---------- YouTube ----------
 let vpQTries = 0, vpUserQ = null;
 function vpQEnforce(q) { if (vpUserQ) return; if (['tiny', 'small', 'medium'].includes(q) && vpQTries < 8) { vpQTries++; try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); ytPlayerInstance.setPlaybackQuality('large'); } catch {} } }
+function vpNativeYT() {
+  const ctx = activeVideoContext, vp = $('vp'), stage = $('studentPlayerShell'); if (!ctx || !ctx.videoId || !vp || !stage) return;
+  let t = 0; try { t = Math.floor(ytPlayerInstance.getCurrentTime() || 0); } catch {}
+  try { ytPlayerInstance.destroy(); } catch {}
+  ytPlayerInstance = null;
+  vp.classList.add('vp-embed'); vp.classList.remove('vp-yt');
+  stage.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ctx.videoId) + '?controls=1&fs=1&rel=0&modestbranding=1&playsinline=1&autoplay=1&start=' + t + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0"></iframe>';
+  setPlayerStatus('');
+  toast('▶ YouTube নিজস্ব প্লেয়ার চালু: ⚙ থেকে কোয়ালিটি, ⛶ থেকে ফুলস্ক্রিন', 'ok');
+}
 function vpQualityMenu() {
   const ctl = document.getElementById('vpControls'), vp = document.getElementById('vp'); if (!ctl || !vp || document.getElementById('vpQBtn') || !ytPlayerInstance) return;
   const NM = { highres: '4K', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
@@ -3010,9 +3044,9 @@ function vpQualityMenu() {
   const pop = document.createElement('div'); pop.id = 'vpQPop'; pop.style.cssText = 'position:absolute;right:10px;bottom:58px;z-index:30;background:rgba(15,23,42,.94);color:#fff;border-radius:16px;padding:8px;display:none;flex-direction:column;gap:4px;min-width:120px;box-shadow:0 12px 30px rgba(0,0,0,.5)';
   const fill = () => { let lv = []; try { lv = ytPlayerInstance.getAvailableQualityLevels() || []; } catch {}
     const order = ['hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'], list = lv.length ? order.filter(q => lv.includes(q)) : ['hd1080', 'hd720', 'large', 'medium'];
-    pop.innerHTML = '<div style="font-size:.72rem;opacity:.7;padding:2px 6px">কোয়ালিটি</div>' + ['auto'].concat(list).map(q => `<button type="button" data-q="${q}" style="text-align:left;padding:7px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff">${q === 'auto' ? 'অটো' : NM[q]}</button>`).join(''); };
+    pop.innerHTML = '<div style="font-size:.72rem;opacity:.7;padding:2px 6px">কোয়ালিটি</div>' + ['auto'].concat(list).map(q => `<button type="button" data-q="${q}" style="text-align:left;padding:7px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff">${q === 'auto' ? 'অটো' : NM[q]}</button>`).join('') + '<button type="button" data-native="1" style="text-align:left;padding:7px 10px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:700">▶ YouTube প্লেয়ারে খুলুন<br><small style="font-weight:400">সব কোয়ালিটি + ফুলস্ক্রিন</small></button>'; };
   b.addEventListener('click', e => { e.stopPropagation(); fill(); pop.style.display = pop.style.display === 'flex' ? 'none' : 'flex'; });
-  pop.addEventListener('click', e => { const x = e.target.closest('button[data-q]'); if (!x) return; e.stopPropagation(); const q = x.dataset.q; vpUserQ = q;
+  pop.addEventListener('click', e => { const nb = e.target.closest('button[data-native]'); if (nb) { e.stopPropagation(); pop.style.display = 'none'; vpNativeYT(); return; } const x = e.target.closest('button[data-q]'); if (!x) return; e.stopPropagation(); const q = x.dataset.q; vpUserQ = q;
     try { if (q === 'auto') { ytPlayerInstance.setPlaybackQualityRange('small', 'highres'); ytPlayerInstance.setPlaybackQuality('default'); } else { ytPlayerInstance.setPlaybackQualityRange(q, q); ytPlayerInstance.setPlaybackQuality(q); } } catch {}
     pop.style.display = 'none'; setTimeout(() => window.vpQLabel && vpQLabel(), 1200); });
   const grp = ctl.querySelector('.vp-row .vp-grp:last-child'), fsb = grp && grp.querySelector('[data-act="fs"]'); if (grp) grp.insertBefore(b, fsb || null); else ctl.appendChild(b); vp.appendChild(pop);
@@ -4136,11 +4170,36 @@ function quizPool() {
   });
   return out;
 }
+function courseGameItems(type, qs) {
+  const ok = qs.filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2 && x.options[x.correct]);
+  if (type === "speed" || type === "ladder" || type === "fill") return ok.map(x => ({ q: x.q, options: x.options.slice(0, 4), correct: x.correct }));
+  if (type === "typing") return ok.map(x => ({ q: x.q, answers: [String(x.options[x.correct])], hint: "" }));
+  if (type === "flash") return ok.map(x => ({ a: x.q, b: String(x.options[x.correct]) }));
+  if (type === "tf") {
+    const out = [];
+    ok.forEach(x => {
+      const right = String(x.options[x.correct]), wrong = x.options.find((o, i) => i !== x.correct);
+      out.push({ s: x.q + " — " + right, ok: true, why: "সঠিক উত্তর: " + right });
+      if (wrong != null) out.push({ s: x.q + " — " + wrong, ok: false, why: "সঠিক উত্তর: " + right });
+    });
+    return out;
+  }
+  return [];
+}
 function gameSets(type) {
-  const min = G_TYPES[type].min;
-  const sets = (db.games || []).filter(g => g.type === type && g.draft !== true && Array.isArray(g.items) && g.items.length >= min).map(g => ({ id: g.id, title: g.title, items: g.items }));
-  if (type === "speed") { const qp = quizPool(); if (qp.length >= 5) sets.push({ id: "quizpool", title: "📚 আমার কুইজের প্রশ্ন", items: qp }); }
-  return sets.concat(G_BUILTIN[type]);
+  const min = G_TYPES[type].min, unlocked = c => !c || isCourseUnlocked(currentStudent, c);
+  const cname = id => { const c = db.courses.find(x => x.id === id); return c ? c.title : ""; };
+  // অ্যাডমিনের বানানো গেম: কোর্সের সাথে জোড়া থাকলে সেই কোর্স আনলক থাকলেই দেখাবে
+  const sets = (db.games || []).filter(g => g.type === type && g.draft !== true && Array.isArray(g.items) && g.items.length >= min && unlocked(db.courses.find(c => c.id === g.courseId)))
+    .map(g => ({ id: g.id, title: (g.courseId && cname(g.courseId) ? "🎓 " + cname(g.courseId) + " – " : "") + g.title, items: g.items }));
+  // কোর্সের MCQ কুইজ থেকে নিজে-নিজে বানানো সেট
+  db.courses.forEach(course => {
+    if (course.draft || course.isCombo || !unlocked(course)) return;
+    const qs = []; db.quizzes.filter(q => q.courseId === course.id).forEach(q => (q.questions || []).forEach(x => qs.push(x)));
+    const items = courseGameItems(type, qs);
+    if (items.length >= min) sets.push({ id: "course:" + course.id, title: "🎓 " + course.title + " (কুইজ থেকে)", items });
+  });
+  return sets;
 }
 
 // ---- run control (timer/listener safe cleanup) ----
@@ -4192,8 +4251,8 @@ function renderGamesHub() {
         <div class="gm-ico">${T.icon}</div>
         <h3>${T.name}</h3><p class="muted small">${T.desc}</p>
         ${best ? `<div class="cm-chips"><span class="cchip">🏆 সেরা স্কোর: ${best}</span></div>` : ""}
-        <select class="gm-select" id="gmSet_${t}">${sets.map(s => `<option value="${esc(s.id)}">${esc(s.title)} (${s.items.length})</option>`).join("")}</select>
-        <button onclick="gmPlay('${t}')">▶ খেলুন</button>
+        ${sets.length ? `<select class="gm-select" id="gmSet_${t}">${sets.map(s => `<option value="${esc(s.id)}">${esc(s.title)} (${s.items.length})</option>`).join("")}</select>
+        <button onclick="gmPlay('${t}')">▶ খেলুন</button>` : `<p class="muted small">এই গেমের জন্য এখনো কোনো কোর্সের সেট নেই।</p>`}
       </div>`;
     }).join("")}</div>
   </div>`;
@@ -5637,12 +5696,13 @@ function renderDashboard() {
   try { updateStudentBanner(); } catch (_) {}
   const el = document.getElementById("dashExtra"); if (!el || !currentStudent) return;
   const my = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c)), info = my.map(c => ({ c, pr: courseProgress(c), nx: nextClassFor(c) }));
-  const pick = info.find(x => x.nx && x.pr.total && x.pr.done > 0 && x.pr.pct < 100) || info.find(x => x.nx && x.pr.total);
-  const cont = pick ? `<div class="card dash-cont"><div class="muted small">▶ চালিয়ে যান</div><h3>${esc(pick.c.title)}</h3><div class="muted small">পরের ক্লাস: ${esc(pick.nx.cls.title)}</div><div class="prog-bar"><span style="width:${pick.pr.pct}%"></span></div><div class="row between"><small class="muted">${pick.pr.done}/${pick.pr.total} ক্লাস • ${pick.pr.pct}%</small><button onclick="openClassPlayer('${pick.c.id}','${pick.nx.chapter.id}','${pick.nx.cls.id}')">▶ শুরু করুন</button></div></div>`
+  const lastId = (() => { try { return myProgress()?.last?.courseId; } catch (_) { return null; } })();
+  const pick = info.find(x => x.c.id === lastId && x.nx && x.pr.total) || info.find(x => x.nx && x.pr.total && x.pr.done > 0 && x.pr.pct < 100) || info.find(x => x.nx && x.pr.total);
+  const cont = pick ? `<div class="card dash-cont"><div class="muted small">▶ চালিয়ে যান</div><h3>${esc(pick.c.title)}</h3><div class="muted small">পরের ক্লাস: ${esc(pick.nx.cls.title)}</div><div class="prog-bar"><span style="width:${pick.pr.pct}%"></span></div><div class="row between"><small class="muted">${pick.pr.done}/${pick.pr.total} ক্লাস • ${pick.pr.pct}%</small><button onclick="openClassPlayer('${pick.c.id}','${pick.nx.chapter.id}','${pick.nx.cls.id}')">▶ ${pick.pr.done ? "চালিয়ে যান" : "শুরু করুন"}</button></div></div>`
     : `<div class="card dash-cont"><h3>🚀 শুরু করুন</h3><p class="muted" style="margin:0 0 10px">এখনো কোনো কোর্সে এনরোল করেননি। ফ্রি কোর্স থেকেও শুরু করতে পারেন।</p><button onclick="goTab('courses')">🛍 কোর্স দেখুন</button></div>`;
-  const prog = info.slice(0, 4).map(x => `<div class="dash-row" onclick="openMyCourse('${x.c.id}')"><div class="row between"><b>${esc(x.c.title)}</b><small class="muted">${x.pr.pct}%</small></div><div class="prog-bar"><span style="width:${x.pr.pct}%"></span></div></div>`).join("");
+  const prog = info.slice().sort((a, b) => b.pr.pct - a.pr.pct).map(x => `<div class="dash-row" onclick="openMyCourse('${x.c.id}')"><div class="row between"><b>${esc(x.c.title)}</b><small class="muted">${x.pr.pct}%</small></div><div class="prog-bar"><span style="width:${x.pr.pct}%"></span></div></div>`).join("");
   const tiles = [["courses", "🛍", "সব কোর্স"], ["myCourses", "🎓", "আমার কোর্স"], ["quizzes", "📝", "MCQ পরীক্ষা"], ["notices", "📢", "নোটিশ"], ["games", "🎮", "গেম"], ["contact", "✉️", "যোগাযোগ"]].map(([t, i, l]) => `<button type="button" class="secondary dash-tile" onclick="goTab('${t}')"><span>${i}</span>${l}</button>`).join("");
-  el.innerHTML = cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}${my.length > 4 ? `<button class="ghost sm" onclick="goTab('myCourses')">সব ${my.length}টি কোর্স দেখুন →</button>` : ""}</div>` : "") + `<div class="dash-tiles">${tiles}</div>`;
+  el.innerHTML = cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}</div>` : "") + `<div class="dash-tiles">${tiles}</div>`;
 }
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
@@ -6051,7 +6111,7 @@ window.aiSave = function() {
   } else {
     const items = ctx.qs.map(q => { const c = JSON.parse(JSON.stringify(q)); delete c.explanation; return c; });
     const dEl = document.getElementById("aiDraft");
-    db.games.push({ id: uid(), type: ctx.type, title, items, draft: !!(dEl && dEl.checked) });
+    db.games.push({ id: uid(), type: ctx.type, title, items, courseId: ctx.cid, draft: !!(dEl && dEl.checked) });
     saveDB(); aiCtx = null; closeModal(); toast("🎮 " + n + "টি আইটেমের গেম সেট যোগ হয়েছে। ‘গেম’ ট্যাবে দেখুন", "ok");
     try { renderAdminGames(); } catch (_) {}
   }
