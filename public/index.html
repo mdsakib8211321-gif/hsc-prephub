@@ -1451,7 +1451,7 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
 :root:root:root:root:root .stu-stat small{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
 :root:root:root:root:root :is(input,select,textarea){background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--ink)!important;box-shadow:none!important;backdrop-filter:none!important}
 :root:root:root:root:root :is(input,select,textarea):focus{border-color:var(--primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)!important}
-:root:root:root:root:root button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not(.rbm-b):not(.rbm-item):not(.cb):not(.modal-x):not(.chat-fab):not(.vp-yt-fs):not(.auth-tabs button){background:var(--primary)!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(15,23,42,.2),0 6px 14px -8px var(--primary)!important;font-weight:700}
+:root:root:root:root:root button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not(.rbm-b):not(.rbm-item):not(.cb):not(.modal-x):not(.chat-fab):not(.vp-yt-fs):not(.auth-tabs button):not(.tabs button){background:var(--primary)!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(15,23,42,.2),0 6px 14px -8px var(--primary)!important;font-weight:700}
 :root:root:root:root:root :is(button.secondary,button.ghost){background:var(--card)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700}
 :root:root:root:root:root button.danger{border-radius:12px!important}
 :root:root:root:root:root header .ghost{border-radius:999px!important}
@@ -1571,6 +1571,48 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
 :root:root:root:root:root .ce-info h3{font-size:.98rem!important;margin:0 0 4px}
 :root:root:root:root:root .ce-desc{display:none!important}
 :root:root:root:root:root .ce-card{padding:12px!important}
+/* ===== v14: ড্যাশবোর্ড, ভার্টিক্যাল কোর্স লিস্ট, প্লেয়ার ঠিক ===== */
+.vp-mask{display:none!important}
+:root:root:root:root:root .vp-stage iframe#ytMount{top:-12%!important;height:124%!important}
+@media (orientation:landscape) and (max-height:560px){:root:root:root:root:root .vp-stage iframe#ytMount{top:-6%!important;height:112%!important}}
+:root:root:root:root:root .vp-controls :is(.vp-pip-btn,.vp-theater-btn){display:none!important}
+.vp-menu{bottom:64px!important}
+:root:root:root:root:root .vp-menu button.secondary{background:transparent!important;color:#fff!important;border:0!important;border-radius:8px!important;text-align:left;padding:8px 14px;font-weight:600;box-shadow:none!important;white-space:nowrap}
+:root:root:root:root:root .vp-menu button.secondary:hover{background:rgba(255,255,255,.16)!important}
+/* ড্যাশবোর্ড */
+#tab-dashboard{display:flex;flex-direction:column;gap:14px}
+:root:root:root:root:root #tab-dashboard .stu-stats{grid-template-columns:repeat(2,1fr)!important;gap:12px!important;margin:0!important}
+:root:root:root:root:root #tab-dashboard .stu-stat{padding:16px!important;flex-direction:column;align-items:flex-start!important;gap:6px!important;border-radius:14px!important}
+:root:root:root:root:root #tab-dashboard .stu-stat .si{font-size:1.7rem}
+:root:root:root:root:root #tab-dashboard .stu-stat b{font-size:2rem!important;line-height:1}
+:root:root:root:root:root #tab-dashboard .stu-stat small{font-size:.84rem!important}
+#dashExtra{display:flex;flex-direction:column;gap:14px}
+.dash-cont h3{margin:4px 0 6px;font-size:1.15rem}.dash-cont .prog-bar{margin:10px 0 8px}
+.dash-row{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.dash-row:first-of-type{border-top:0}
+.dash-row .prog-bar{margin-top:6px}
+.dash-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+:root:root:root:root:root .dash-tile{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:14px 6px!important;font-size:.84rem;border-radius:14px!important}
+.dash-tile span{font-size:1.5rem}
+/* কোর্স লিস্ট: উপর-নিচে, ছোট কার্ড */
+:root:root:root:root:root .cv-row{display:grid!important;grid-template-columns:1fr!important;gap:10px;overflow:visible!important;padding:0 0 4px!important}
+:root:root:root:root:root .cv-row>.cv-card{flex:none!important;max-width:none!important;display:grid!important;grid-template-columns:112px 1fr;grid-template-areas:"m b" "m f";border-radius:14px!important}
+:root:root:root:root:root .cv-row>.cv-card .cv-media{grid-area:m;aspect-ratio:auto!important;height:100%;min-height:130px}
+:root:root:root:root:root .cv-row>.cv-card .cv-body{grid-area:b;padding:10px 12px 2px!important}
+:root:root:root:root:root .cv-row>.cv-card .cv-body p{display:none}
+:root:root:root:root:root .cv-row>.cv-card .cv-body h3{font-size:.95rem!important;margin:0 0 6px}
+:root:root:root:root:root .cv-row>.cv-card .cv-foot{grid-area:f;padding:4px 12px 10px!important;align-self:end}
+:root:root:root:root:root .cv-row>.cv-card .cv-foot button{padding:9px 10px;font-size:.84rem}
+:root:root:root:root:root .cv-row>.cv-card :is(.cv-price,.cv-badge){font-size:.66rem!important;padding:2px 8px!important}
+:root:root:root:root:root .cv-row>.cv-card .cv-badge{top:auto!important;bottom:6px!important;left:6px!important;right:auto!important}
+@media (min-width:760px){:root:root:root:root:root .cv-row{grid-template-columns:repeat(2,1fr)!important}}
+@media (min-width:1100px){:root:root:root:root:root .cv-row{grid-template-columns:repeat(3,1fr)!important}}
+/* আমার এনরোলড: আরও গোছানো */
+:root:root:root:root:root .ce-card{border-radius:14px!important;overflow:hidden}
+:root:root:root:root:root .ce-card .prog-bar{height:6px;border-radius:99px}
+:root:root:root:root:root .ce-go{margin-top:8px;padding:8px 14px!important;font-size:.82rem}
+:root:root:root:root:root .ce-info h3{line-height:1.3}
+:root:root:root:root:root .tabs button{background-image:none!important}
+:root:root:root:root:root #studentArea>*+*{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1633,16 +1675,11 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
           </div>
           <button class="ghost sm" onclick="logoutStudent()">লগ আউট</button>
         </div>
-        <div class="stu-stats">
-          <div class="stu-stat" style="--i:0"><span class="si">📚</span><b id="stEnrolled">0</b><small>এনরোলড কোর্স</small></div>
-          <div class="stu-stat" style="--i:1"><span class="si">✅</span><b id="stDone">0</b><small>সম্পন্ন ক্লাস</small></div>
-          <div class="stu-stat" style="--i:2"><span class="si">📈</span><b id="stPct" class="pc">0</b><small>গড় অগ্রগতি</small></div>
-          <div class="stu-stat" style="--i:3"><span class="si">🛍</span><b id="stAll">0</b><small>মোট কোর্স</small></div>
-        </div>
       </div>
 
       <div class="tabs" id="studentTabs">
-        <button class="active" onclick="studentTab('courses', this)">🛍 সব কোর্স ও ভর্তি</button>
+        <button class="active" onclick="studentTab('dashboard', this)">🏠 ড্যাশবোর্ড</button>
+        <button onclick="studentTab('courses', this)">🛍 সব কোর্স ও ভর্তি</button>
         <button onclick="studentTab('myCourses', this)">🎓 আমার এনরোলড কোর্স</button>
         <button onclick="studentTab('quizzes', this)">📝 MCQ পরীক্ষা ও সার্টিফিকেট</button>
         <button onclick="studentTab('notices', this)">📢 নোটিশ</button>
@@ -1651,7 +1688,13 @@ html[data-theme="dark"][data-color="glass"] :is(button.secondary,button.ghost){c
         <button onclick="studentTab('games', this)">🎮 গেম</button>
       </div>
 
-      <div id="tab-courses"></div>
+      <div id="tab-dashboard"><div class="stu-stats">
+          <div class="stu-stat" style="--i:0"><span class="si">📚</span><b id="stEnrolled">0</b><small>এনরোলড কোর্স</small></div>
+          <div class="stu-stat" style="--i:1"><span class="si">✅</span><b id="stDone">0</b><small>সম্পন্ন ক্লাস</small></div>
+          <div class="stu-stat" style="--i:2"><span class="si">📈</span><b id="stPct" class="pc">0</b><small>গড় অগ্রগতি</small></div>
+          <div class="stu-stat" style="--i:3"><span class="si">🛍</span><b id="stAll">0</b><small>মোট কোর্স</small></div>
+        </div><div id="dashExtra"></div></div>
+      <div id="tab-courses" class="hidden"></div>
       <div id="tab-myCourses" class="hidden"></div>
       <div id="tab-quizzes" class="hidden"></div>
       <div id="tab-notices" class="hidden"></div>
@@ -1979,7 +2022,7 @@ function readPermChips(idPrefix) {
 }
 let adminToken = lsGet(LS_ADMIN), studentToken = lsGet(LS_STUDENT);
 let serverRev = 0, loaded = false, dirty = false, pushing = false, pushTimer = null, forceReplace = false;
-let adminRendered = false, curAdminTab = "manage", curStudentTab = "courses";
+let adminRendered = false, curAdminTab = "manage", curStudentTab = "dashboard";
 const syncedIds = new Set();
 let tempQuizQuestions = [];
 
@@ -2314,6 +2357,7 @@ window.closeModal = function() {
   document.getElementById("modalBox").innerHTML = "";
   try {
     if (currentStudent && !document.getElementById("studentView").classList.contains("hidden")) {
+      if (curStudentTab === "dashboard") renderDashboard();
       if (curStudentTab === "myCourses") renderMyEnrolledCourses();
       if (curStudentTab === "courses") renderAllCourses();
     }
@@ -2436,7 +2480,7 @@ function renderStudent() {
   area.classList.toggle("hidden", !currentStudent);
   if (!currentStudent) return;
   document.getElementById("welcome").textContent = "স্বাগতম, " + currentStudent.name;
-  window.studentTab('courses', document.querySelector("#studentTabs button"));
+  window.studentTab('dashboard', document.querySelector("#studentTabs button"));
 }
 
 let lastStudentTabShown = null, lastAdminTabShown = null;
@@ -2448,13 +2492,14 @@ function flashFresh(el) {
 window.studentTab = function(tab, btn) {
   curStudentTab = tab;
   try { updateStudentBanner(); } catch (_) {}
-  ["courses", "myCourses", "quizzes", "notices", "payments", "contact", "games"].forEach(t => {
+  ["dashboard", "courses", "myCourses", "quizzes", "notices", "payments", "contact", "games"].forEach(t => {
     document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
   });
   if (btn) {
     document.querySelectorAll("#studentTabs button").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
   }
+  if (tab === "dashboard") renderDashboard();
   if (tab === "courses") renderAllCourses();
   if (tab === "myCourses") renderMyEnrolledCourses();
   if (tab === "quizzes") renderStudentQuizzes();
@@ -2468,12 +2513,16 @@ window.studentTab = function(tab, btn) {
 };
 
 function isCourseUnlocked(student, course) {
-  if (!course || Number(course.price) <= 0) return true;
-  if (!student) return false;
+  if (!course) return true;
+  if (!student) return false;   // ফ্রি কোর্সও এনরোল করতে হবে
   const ok = id => db.payments.some(p => p.studentId === student.id && p.courseId === id && p.status === "Approved");
-  return ok(course.id) || db.courses.some(c => c.isCombo && (c.comboIds || []).includes(course.id) && ok(c.id));   // কম্বো কিনলে ভেতরের কোর্সও খোলা
+  return ok(course.id) || db.courses.some(c => c.isCombo && (c.comboIds || []).includes(course.id) && ok(c.id));
 }
-
+window.enrollFree = function(cid) {
+  const c = db.courses.find(x => x.id === cid); if (!c || Number(c.price) > 0 || !currentStudent) return;
+  if (!isCourseUnlocked(currentStudent, c)) db.payments.push({ id: uid(), studentId: currentStudent.id, studentName: currentStudent.name, email: currentStudent.email, courseId: cid, courseTitle: c.title, method: "free", transaction: "FREE-ENROLL", amount: 0, status: "Approved", date: new Date().toISOString() });
+  saveDB(); toast("✅ ফ্রি কোর্সে এনরোল হয়েছে", "ok"); renderAllCourses(); try { updateStudentBanner(); } catch (_) {}
+};
 const pubCourses = () => db.courses.filter(c => c.draft !== true);
 function countTo(el, to) {
   if (!el || el.dataset.v === String(to)) return;
@@ -2516,8 +2565,8 @@ function renderAllCourses() {
     const unlocked = isCourseUnlocked(currentStudent, c);
     const pay = db.payments.slice().reverse().find(p => p.studentId === currentStudent?.id && p.courseId === c.id);
     const cnt = courseCounts(c);
-    let badge = unlocked ? `<span class="pill unlocked">🔓 আনলকড</span>` : pay?.status === "Pending" ? `<span class="pill pending">⏳ পেন্ডিং (১২ ঘণ্টা)</span>` : `<span class="pill locked">🔒 লকড</span>`;
-    let btn = !unlocked && pay?.status !== "Pending" ? `<button onclick="openPayModal('${c.id}')">🛒 কোর্স কিনুন (${money(c.price)})</button>` : unlocked ? `<button class="secondary" onclick="openMyCourse('${c.id}')">▶ কোর্সটি দেখুন</button>` : `<button class="secondary" disabled>ভেরিফিকেশন চলছে</button>`;
+    let badge = unlocked ? `<span class="pill unlocked">🔓 আনলকড</span>` : pay?.status === "Pending" ? `<span class="pill pending">⏳ পেন্ডিং (১২ ঘণ্টা)</span>` : `${Number(c.price) <= 0 ? '<span class="pill unlocked">🆓 ফ্রি</span>' : '<span class="pill locked">🔒 লকড</span>'}`;
+    let btn = !unlocked && pay?.status !== "Pending" ? `<button onclick="${Number(c.price) <= 0 ? "enrollFree" : "openPayModal"}('${c.id}')">${Number(c.price) <= 0 ? "➕ ফ্রি এনরোল করুন" : "🛒 কোর্স কিনুন (" + money(c.price) + ")"}</button>` : unlocked ? `<button class="secondary" onclick="openMyCourse('${c.id}')">▶ কোর্সটি দেখুন</button>` : `<button class="secondary" disabled>ভেরিফিকেশন চলছে</button>`;
     const pr = unlocked ? courseProgress(c) : null;
     return `
       <div data-cat="${esc(c.category || "")}" data-combo="${c.isCombo ? 1 : 0}" class="card cv-card tone${i % 6}" style="--i:${i}">
@@ -2552,7 +2601,7 @@ window.toggleStuChapter = function(cid, chid) {
 };
 window.openMyCourse = function(cid) {
   stuOpen.course = (db.courses.find(x => x.id === cid) || {}).isCombo ? null : cid; stuOpen.chapter[cid] = null; accAnim = cid;
-  window.studentTab('myCourses', document.querySelectorAll('#studentTabs button')[1]);
+  window.studentTab('myCourses', document.querySelector('#studentTabs button[onclick*="myCourses"]'));
 };
 
 function renderMyEnrolledCourses() {
@@ -2580,6 +2629,7 @@ function renderMyEnrolledCourses() {
           <div class="cm-chips"><span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${pr.total}টি ক্লাস</span><span class="cchip ok">✅ ${pr.done} সম্পন্ন</span>${(c.materials || []).length ? `<span class="cchip">📎 ${c.materials.length}টি ম্যাটেরিয়াল</span>` : ""}</div>
           <div class="prog"><div class="prog-bar"><span style="width:${pr.pct}%"></span></div>
             <div class="muted small" style="margin-top:4px">${pr.done}/${pr.total} ক্লাস সম্পন্ন</div></div>
+          ${nx ? `<button class="sm ce-go" onclick="event.stopPropagation();openClassPlayer('${c.id}','${nx.chapter.id}','${nx.cls.id}')">▶ ${pr.done ? "চালিয়ে যান" : "শুরু করুন"}</button>` : (pr.total ? '<span class="cchip ok">🎉 সম্পন্ন</span>' : "")}
         </div>
       </div>
       ${open ? `<div class="ce-body">
@@ -3058,7 +3108,7 @@ function vpShellMarkup(wm) {
       <div class="vp-flash" id="vpFlash"></div>
       <div class="vp-big">${ICON.play}</div>
       <div class="vp-top"><span id="vpTopTitle"></span></div>
-      <div class="vp-menu hidden" id="vpMenu">${VP_SPEEDS.map(r => `<button data-rate="${r}">${r === 1 ? 'Normal (1x)' : r + 'x'}</button>`).join('')}</div>
+      <div class="vp-menu hidden" id="vpMenu">${VP_SPEEDS.map(r => `<button class="secondary" data-rate="${r}">${r === 1 ? 'Normal (1x)' : r + 'x'}</button>`).join('')}</div>
       <div class="vp-controls" id="vpControls">
         <div class="vp-seekrow">
           <span class="vp-time" id="playerCurrentTime">0:00</span>
@@ -5557,7 +5607,7 @@ function groupCourseCards(el) {
   const rest = singles.filter(c => !c.dataset.cat); if (rest.length) secs.push({ k: "__none", t: "📚 অন্যান্য কোর্স", l: "অন্যান্য", cards: rest });
   const cur = window._stuCat || "";
   el.innerHTML = `<div class="cv-cats"><button type="button" data-k="" class="secondary ${cur === "" ? "on" : ""}">সব</button>${secs.map(s => `<button type="button" data-k="${esc(s.k)}" class="secondary ${cur === s.k ? "on" : ""}">${esc(s.l)} (${s.cards.length})</button>`).join("")}</div>`
-    + secs.map(s => `<section class="cv-section" data-k="${esc(s.k)}" ${cur && cur !== s.k ? "hidden" : ""}><div class="cv-sec-head"><h3>${esc(s.t)}</h3><small class="muted">${s.cards.length}টি • পাশে স্লাইড করুন ›</small></div><div class="cv-row"></div></section>`).join("");
+    + secs.map(s => `<section class="cv-section" data-k="${esc(s.k)}" ${cur && cur !== s.k ? "hidden" : ""}><div class="cv-sec-head"><h3>${esc(s.t)}</h3><small class="muted">${s.cards.length}টি কোর্স</small></div><div class="cv-row"></div></section>`).join("");
   el.querySelectorAll(".cv-section").forEach((sec, i) => { const row = sec.querySelector(".cv-row"); secs[i].cards.forEach(c => row.appendChild(c)); });
   el.querySelector(".cv-cats").onclick = e => {
     const b = e.target.closest("button[data-k]"); if (!b) return; window._stuCat = b.dataset.k;
@@ -5582,6 +5632,18 @@ window.toggleMySec = function(hd) { const sec = hd.parentElement; sec.classList.
   renderAdminCourses = function() { c.apply(this, arguments); try { catRefresh(); } catch (e) { console.error(e); } };
 })();
 
+window.goTab = name => window.studentTab(name, document.querySelector(`#studentTabs button[onclick*="'${name}'"]`));
+function renderDashboard() {
+  try { updateStudentBanner(); } catch (_) {}
+  const el = document.getElementById("dashExtra"); if (!el || !currentStudent) return;
+  const my = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c)), info = my.map(c => ({ c, pr: courseProgress(c), nx: nextClassFor(c) }));
+  const pick = info.find(x => x.nx && x.pr.total && x.pr.done > 0 && x.pr.pct < 100) || info.find(x => x.nx && x.pr.total);
+  const cont = pick ? `<div class="card dash-cont"><div class="muted small">▶ চালিয়ে যান</div><h3>${esc(pick.c.title)}</h3><div class="muted small">পরের ক্লাস: ${esc(pick.nx.cls.title)}</div><div class="prog-bar"><span style="width:${pick.pr.pct}%"></span></div><div class="row between"><small class="muted">${pick.pr.done}/${pick.pr.total} ক্লাস • ${pick.pr.pct}%</small><button onclick="openClassPlayer('${pick.c.id}','${pick.nx.chapter.id}','${pick.nx.cls.id}')">▶ শুরু করুন</button></div></div>`
+    : `<div class="card dash-cont"><h3>🚀 শুরু করুন</h3><p class="muted" style="margin:0 0 10px">এখনো কোনো কোর্সে এনরোল করেননি। ফ্রি কোর্স থেকেও শুরু করতে পারেন।</p><button onclick="goTab('courses')">🛍 কোর্স দেখুন</button></div>`;
+  const prog = info.slice(0, 4).map(x => `<div class="dash-row" onclick="openMyCourse('${x.c.id}')"><div class="row between"><b>${esc(x.c.title)}</b><small class="muted">${x.pr.pct}%</small></div><div class="prog-bar"><span style="width:${x.pr.pct}%"></span></div></div>`).join("");
+  const tiles = [["courses", "🛍", "সব কোর্স"], ["myCourses", "🎓", "আমার কোর্স"], ["quizzes", "📝", "MCQ পরীক্ষা"], ["notices", "📢", "নোটিশ"], ["games", "🎮", "গেম"], ["contact", "✉️", "যোগাযোগ"]].map(([t, i, l]) => `<button type="button" class="secondary dash-tile" onclick="goTab('${t}')"><span>${i}</span>${l}</button>`).join("");
+  el.innerHTML = cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}${my.length > 4 ? `<button class="ghost sm" onclick="goTab('myCourses')">সব ${my.length}টি কোর্স দেখুন →</button>` : ""}</div>` : "") + `<div class="dash-tiles">${tiles}</div>`;
+}
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
 function robotOptionsHtml(sel) {
