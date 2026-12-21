@@ -1339,7 +1339,8 @@ ${spec}
       if (x.studentId !== me.id || !course || course.draft === true) { rejected.push(x.id); continue; }
       let tx = str(x.transaction, 100).trim().toUpperCase();
       let amount = course.price, couponCode = "", discount = 0, status = "Pending";
-      if (x.coupon) {                                   // dam server-i hishab kore, client-er kotha biswas kori na
+      if (Number(course.price) <= 0) { tx = "FREE-ENROLL"; amount = 0; status = "Approved"; }   // free course: nijei enroll
+      if (x.coupon && Number(course.price) > 0) {                                   // dam server-i hishab kore, client-er kotha biswas kori na
         const cr = checkCoupon(x.coupon, course, me.id);
         if (!cr.ok) { rejected.push(x.id); continue; }
         couponCode = cr.code; discount = cr.discount; amount = cr.final;
