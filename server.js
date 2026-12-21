@@ -641,7 +641,7 @@ const resetMailHtml = (name, code) => `<div style="font-family:Arial,sans-serif;
  *   GEMINI_MODEL   = (optional) model-er naam. Na dile ekta talika ekta ekta kore try kora hoy.
  */
 const GEMINI_KEY = String(process.env.GEMINI_API_KEY || "").trim().replace(/^["']+|["']+$/g, "").trim();
-const GEMINI_MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash", "gemini-flash-lite-latest"].filter(Boolean).filter((m, i, a) => a.indexOf(m) === i);
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"].filter(Boolean).filter((m, i, a) => a.indexOf(m) === i);
 const aiHits = new Map();   // admin -> [somoy] (ghonta-e sorboccho 12 bar, jate free quota shesh na hoy)
 function aiLimited(key, max) {
   const now = Date.now(), list = (aiHits.get(key) || []).filter((t) => now - t < 3600000);
@@ -691,7 +691,9 @@ async function geminiGenerate({ yt, media, prompt }) {
   let withVideo = !!yt;
   const fails = [];                       // protita model-er byartha: { model, code, msg, status, reason }
   const build = (v) => [...(v && yt ? [{ file_data: { file_uri: yt } }] : []), ...media, { text: prompt }];
-  for (const model of GEMINI_MODELS) {
+  const queue = GEMINI_MODELS.map((model) => ({ model, round: 1 }));
+  for (const { model, round } of queue) {      // 503 (beshi chap) hole sheshe ar ekbar try hobe
+    if (round === 2) await new Promise((ok) => setTimeout(ok, 3000));
     for (let attempt = 0; attempt < 2; attempt++) {
       let r;
       try {
@@ -699,7 +701,7 @@ async function geminiGenerate({ yt, media, prompt }) {
           { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
       } catch (e) { console.error("gemini request failed:", e.message); fails.push({ model, code: 0, msg: str(e.message, 120), status: "", reason: "" }); break; }
       if (r.status === 400 && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
-      if (r.status >= 300) { const info = geminiErrInfo(r.body); fails.push({ model, code: r.status, ...info }); console.error("gemini", model, r.status, r.body.slice(0, 400)); break; }
+      if (r.status >= 300) { const info = geminiErrInfo(r.body); fails.push({ model, code: r.status, ...info }); console.error("gemini", model, r.status, r.body.slice(0, 400)); if (r.status === 503 && round === 1) queue.push({ model, round: 2 }); break; }
       let j = null; try { j = JSON.parse(r.body); } catch {}
       if (j && j.promptFeedback && j.promptFeedback.blockReason) return { err: "ai_blocked" };
       const cand = j && j.candidates && j.candidates[0];
@@ -1051,7 +1053,7 @@ async function route(req, res) {
     const a = currentAdmin(sess);
     if (aiLimited("aitest|" + (a ? a.id : "owner"), 8)) return json(res, 429, { error: "rate_limited" });
     const raw = String(process.env.GEMINI_API_KEY || "");
-    const out = { ok: true, configured: true, keyLen: GEMINI_KEY.length, keyPrefixOk: /^AIza/.test(GEMINI_KEY), hadSpacesOrQuotes: raw !== GEMINI_KEY, results: [] };
+    const out = { ok: true, configured: true, keyLen: GEMINI_KEY.length, keyPrefixOk: /^(AIza|AQ\.)/.test(GEMINI_KEY), hadSpacesOrQuotes: raw !== GEMINI_KEY, results: [] };
     for (const model of GEMINI_MODELS) {
       try {
         const r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
