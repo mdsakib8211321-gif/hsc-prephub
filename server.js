@@ -418,6 +418,7 @@ function cleanGame(g) {
   const out = { id: str(g.id, 64) || uid(), type: g.type, title: str(g.title, 120).trim(), draft: g.draft === true, items: [] };
   if (!out.title) return null;
   const em = cleanEmbed(g.embed); if (em) out.embed = em;
+  const gcid = str(g.courseId, 64); if (gcid) out.courseId = gcid;   // কোন কোর্সের গেম
   const seen = new Set();
   for (const x of arr(g.items).slice(0, 300)) { const r = gameItem(g.type, x, false); if (r && !seen.has(r.key)) { seen.add(r.key); out.items.push(r.item); } }
   out.items = finalizeGameItems(g.type, out.items);
