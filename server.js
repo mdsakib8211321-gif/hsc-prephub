@@ -700,7 +700,7 @@ async function geminiGenerate({ yt, media, prompt }) {
         r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
           { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
       } catch (e) { console.error("gemini request failed:", e.message); fails.push({ model, code: 0, msg: str(e.message, 120), status: "", reason: "" }); break; }
-      if (r.status === 400 && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
+      if ((r.status === 400 || r.status === 403) && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
       if (r.status >= 300) { const info = geminiErrInfo(r.body); fails.push({ model, code: r.status, ...info }); console.error("gemini", model, r.status, r.body.slice(0, 400)); if (r.status === 503 && round === 1) queue.push({ model, round: 2 }); break; }
       let j = null; try { j = JSON.parse(r.body); } catch {}
       if (j && j.promptFeedback && j.promptFeedback.blockReason) return { err: "ai_blocked" };
