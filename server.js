@@ -723,12 +723,29 @@ async function geminiGenerate({ yt, media, prompt }) {
   return { err, detail };
 }
 const aiStatus = (err) => (err === "ai_quota" ? 429 : err === "ai_blocked" ? 422 : 502);
+async function fetchPdfUrl(u, limit) {
+  try {
+    const g = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u) || /drive\.google\.com\/(?:open|uc)\?[^#]*id=([\w-]+)/.exec(u);
+    if (g) u = "https://drive.google.com/uc?export=download&id=" + g[1];
+    const host = new URL(u).hostname;
+    if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return null;
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+    const res = await fetch(u, { signal: ctl.signal, redirect: "follow" }); clearTimeout(tm);
+    if (!res.ok) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > limit || buf.slice(0, 5).toString() !== "%PDF-") return null;
+    return buf;
+  } catch (e) { console.error("pdf fetch", e.message); return null; }
+}
 async function pdfPartsFrom(urls, maxFiles, budget) {
   const parts = []; let total = 0;
   for (const u of urls) {
     if (parts.length >= maxFiles) break;
-    const m = /^\/media\/([a-f0-9]{32}\.pdf)$/.exec(String(u)); if (!m) continue;
-    const buf = await readMediaBuffer(m[1], budget - total); if (!buf) continue;
+    let buf = null;
+    const m = /^\/media\/([a-f0-9]{32}\.pdf)$/i.exec(String(u));
+    if (m) buf = await readMediaBuffer(m[1].toLowerCase(), budget - total);
+    else if (/^https?:\/\//i.test(String(u))) buf = await fetchPdfUrl(String(u), budget - total);   // বাইরের লিংক (Google Drive সহ)
+    if (!buf) continue;
     total += buf.length; parts.push({ inline_data: { mime_type: "application/pdf", data: buf.toString("base64") } });
   }
   return parts;
