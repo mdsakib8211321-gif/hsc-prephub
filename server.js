@@ -337,7 +337,7 @@ function viewFor(role, me) {
     students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => (m.toAll ? m.from === "admin" : me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
-const pubStudent = (s) => ({ id: s.id, name: s.name, email: s.email, joined: s.joined });
+const pubStudent = (s) => ({ id: s.id, name: s.name, email: s.email, joined: s.joined, emailVerified: s.emailVerified === true });
 
 /* ---------- admin state merge ---------- */
 function mergeShared(serverList, clientList, baseRev, newRev, replace) {
@@ -648,6 +648,7 @@ async function sendMail(to, subject, html) {
 const RESET_TTL = 15 * 60 * 1000;
 const resets = new Map();    // email -> { hash, exp, tries, sent }   (memory-te; 15 minute-er code)
 setInterval(() => { for (const [k, v] of resets) if (v.exp < Date.now()) resets.delete(k); }, 10 * 60 * 1000).unref();
+const emailChanges = new Map();   // studentId -> { email, hash, exp, tries, sent }
 const signups = new Map();   // email -> { hash, name, exp, tries, sent }
 setInterval(() => { for (const [k, v] of signups) if (v.exp < Date.now()) signups.delete(k); }, 10 * 60 * 1000).unref();
 const signupMailHtml = (name, code) => `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:16px">
@@ -1046,7 +1047,7 @@ async function route(req, res) {
     signups.delete(email);
     const pinHash = await hashPin(pass);
     if (state.students.some((x) => x.email === email)) return json(res, 409, { error: "email_exists" });
-    const student = { id: uid(), name: r.name, email, pinHash, joined: new Date().toISOString(), _rev: state.rev + 1 };
+    const student = { id: uid(), name: r.name, email, pinHash, emailVerified: true, joined: new Date().toISOString(), _rev: state.rev + 1 };
     state.students.push(student);
     state.rev += 1;
     await saveState();
@@ -1096,7 +1097,11 @@ async function route(req, res) {
         active: act ? { ip: act.ip || "", dev: devName(act.ua), at: act.at || 0, last: act.last || act.at || 0, geo } : null,
         lastLogin: lastLog ? lastLog.at : 0,
         switches24h: mine.filter((e) => e.at > dayAgo && e.kicked).length,
-        logins24h: mine.filter((e) => e.at > dayAgo).length
+        logins24h: mine.filter((e) => e.at > dayAgo).length,
+        spots7d: (() => { const m = new Map(), wk = Date.now() - 7 * 864e5;   // গত ৭ দিনে কোন কোন ডিভাইস + জায়গা থেকে লগইন
+          for (const e of mine) { if (e.at < wk) continue; const k = (e.dev || "") + "|" + (e.ip || ""); const o = m.get(k) || { dev: e.dev || "", ip: e.ip || "", place: (e.geo && e.geo.place) || "", n: 0, last: 0 }; o.n++; o.last = Math.max(o.last, e.at); m.set(k, o); }
+          return [...m.values()].sort((x, y) => y.last - x.last).slice(0, 6); })(),
+        emailVerified: s.emailVerified === true
       };
     }
     return json(res, 200, { ok: true, summary: out });
@@ -1309,7 +1314,7 @@ ${spec}
     const st = state.students.find((x) => x.email === email);
     if (!st) { resets.delete(email); return json(res, 400, { error: "bad_code" }); }
     resets.delete(email);
-    st.pinHash = await hashPin(pass);
+    st.pinHash = await hashPin(pass); st.emailVerified = true;   // কোড ইমেইলেই এসেছে, তাই ইমেইল আসল
     state.rev += 1; st._rev = state.rev;
     revokeStudent(st.id, "pin_reset");
     fails.delete("stu|" + ip + "|" + email);
@@ -1413,6 +1418,48 @@ ${spec}
     for (const m of state.messages) if (ids.has(m.id) && m.studentId === sess.studentId && !m.toAll && !m.seenS && (m.from === "admin" || m.reply)) { m.seenS = now; m._rev = newRev; changed = true; }
     if (changed) { state.rev = newRev; saveStateSoon(); }
     return json(res, 200, { ok: true });
+  }
+
+  /* ---------- লগইন করা স্টুডেন্টের ইমেইল ভেরিফাই / বদল (কোড দিয়ে) ---------- */
+  if (M === "POST" && (p === "/api/student/email-code" || p === "/api/student/email-verify")) {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "student") return json(res, 401, sessionBody(req));
+    const me = state.students.find((s) => s.id === sess.studentId);
+    if (!me) return json(res, 401, { error: "session" });
+    const b = await readJson(req);
+    const ip = clientIp(req);
+    if (p === "/api/student/email-code") {
+      const email = str(b.email, 200).trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: "invalid_input" });
+      if (!mailReady()) return json(res, 503, { error: "mail_off" });
+      const key = "emc|" + me.id;
+      if (limited(key, 6)) return json(res, 429, { error: "rate_limited" });
+      if (state.students.some((x) => x.email === email && x.id !== me.id)) return json(res, 409, { error: "email_exists" });
+      const old = emailChanges.get(me.id);
+      if (old && old.email === email && Date.now() - old.sent < 60 * 1000) return json(res, 200, { ok: true, wait: true });
+      addFail(key);
+      const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+      emailChanges.set(me.id, { email, hash: sha256("ec:" + code + ":" + email), exp: Date.now() + RESET_TTL, tries: 0, sent: Date.now() });
+      try { await sendMail(email, "ইমেইল ভেরিফিকেশন কোড", signupMailHtml(me.name, code)); }
+      catch (e) { console.error("email change mail failed:", e.message); emailChanges.delete(me.id); return json(res, 502, { error: "mail_failed" }); }
+      return json(res, 200, { ok: true });
+    }
+    const code = str(b.code, 10).trim(), pass = str(b.password, 200);
+    if (!/^\d{6}$/.test(code) || !pass) return json(res, 400, { error: "invalid_input" });
+    const key = "emv|" + me.id;
+    if (limited(key, 10)) return json(res, 429, { error: "rate_limited" });
+    const r = emailChanges.get(me.id);
+    if (!r || r.exp < Date.now()) { addFail(key); return json(res, 400, { error: "bad_code" }); }
+    r.tries += 1;
+    if (r.tries > 5) { emailChanges.delete(me.id); addFail(key); return json(res, 400, { error: "bad_code" }); }
+    if (!safeEq(r.hash, sha256("ec:" + code + ":" + r.email))) { addFail(key); return json(res, 400, { error: "bad_code" }); }
+    if (!(await verifyPin(me.email, me.pinHash, pass))) { addFail(key); return json(res, 401, { error: "bad_password" }); }
+    if (state.students.some((x) => x.email === r.email && x.id !== me.id)) { emailChanges.delete(me.id); return json(res, 409, { error: "email_exists" }); }
+    emailChanges.delete(me.id);
+    me.email = r.email; me.emailVerified = true; me.pinHash = await hashPin(pass);
+    state.rev += 1; me._rev = state.rev;
+    await saveState();
+    return json(res, 200, { ok: true, me: pubStudent(me) });
   }
 
   if (M === "POST" && p === "/api/student/sync") {
