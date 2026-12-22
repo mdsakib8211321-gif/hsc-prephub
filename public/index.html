@@ -2274,7 +2274,7 @@ async function pushAdminState() {
   if (!dirty && !modalOpen()) { adoptState(r.data); refreshViews(); }
 }
 
-function schedulePush() { if (!pushTimer) pushTimer = setTimeout(runPush, 50); }
+function schedulePush() { if (!pushTimer) pushTimer = setTimeout(runPush, 400); }   // পরপর কয়েকটা পরিবর্তন একসাথে একবারে সেভ হবে
 
 async function runPush() {
   pushTimer = null;
@@ -2534,6 +2534,7 @@ window.logoutStudent = function() {
 };
 
 function renderStudent() {
+  setTimeout(() => window.emailPromptCheck && window.emailPromptCheck(), 1200);
   const join = document.getElementById("joinBox");
   const area = document.getElementById("studentArea");
   join.classList.toggle("hidden", !!currentStudent);
@@ -4002,6 +4003,64 @@ window.openForgot = function() {
     </div>
   </div>`);
 };
+/* ---- আসল ইমেইল ভেরিফাই না থাকলে বারবার মনে করানো ---- */
+let emailPromptOff = false, emTimer = null;
+window.emailPromptCheck = function() {
+  if (emailPromptOff || !currentStudent || currentStudent.emailVerified === true) return;
+  if (document.getElementById("emStep1")) return;
+  openModal(`<div class="stack">
+    <div class="fp-head"><h3 style="margin:0">📧 ইমেইল ভেরিফাই করুন</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div id="emStep1" class="stack">
+      <p class="muted small" style="margin:0">আপনার ইমেইলটি ভেরিফাই করা নেই। পাসওয়ার্ড ভুলে গেলে ও গুরুত্বপূর্ণ নোটিশের জন্য <b>আসল ইমেইল</b> দরকার। সঠিক ইমেইল দিন, কোড পাঠানো হবে।</p>
+      <div class="field"><label>ইমেইল</label><input id="emEmail" type="email" value="${esc(currentStudent.email || "")}" autocomplete="email"></div>
+      <div id="emMsg1" class="auth-msg"></div>
+      <button onclick="emSend(this)">📨 কোড পাঠান</button>
+      <div class="fp-links"><button type="button" class="linklike" onclick="closeModal()">পরে করব</button></div>
+    </div>
+    <div id="emStep2" class="stack hidden">
+      <p class="muted small" style="margin:0">ইমেইলে (স্প্যাম ফোল্ডারসহ) আসা ৬ সংখ্যার কোড এবং আপনার বর্তমান পাসওয়ার্ড দিন।</p>
+      <div class="field"><label>৬ সংখ্যার কোড</label><input id="emCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" style="letter-spacing:6px;font-size:1.2rem;text-align:center"></div>
+      <div class="field"><label>বর্তমান পাসওয়ার্ড</label><input id="emPass" type="password" autocomplete="current-password"></div>
+      <div id="emMsg2" class="auth-msg"></div>
+      <button onclick="emVerify(this)">✅ ভেরিফাই করুন</button>
+      <div class="fp-links"><button type="button" class="linklike" onclick="emBack()">← ইমেইল বদলান</button><button type="button" class="linklike" onclick="closeModal()">পরে করব</button></div>
+    </div>
+  </div>`);
+};
+window.emBack = function() { $("emStep2").classList.add("hidden"); $("emStep1").classList.remove("hidden"); };
+window.emSend = async function(btn) {
+  const email = ($("emEmail").value || "").trim().toLowerCase();
+  authMsg("emMsg1", "");
+  if (!EMAIL_RE.test(email)) return authMsg("emMsg1", "সঠিক ইমেইল লিখুন।", "err");
+  btn.disabled = true;
+  let r; try { r = await api("/api/student/email-code", { method: "POST", body: { email } }); } catch { r = null; }
+  btn.disabled = false;
+  if (!r) return authMsg("emMsg1", "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।", "err");
+  if (r.status === 503) { emailPromptOff = true; return authMsg("emMsg1", "ইমেইল সার্ভিস এখন চালু নেই। পরে চেষ্টা করুন।", "err"); }
+  if (r.status === 409) return authMsg("emMsg1", "এই ইমেইল অন্য অ্যাকাউন্টে ব্যবহার হচ্ছে।", "err");
+  if (r.status === 429) return authMsg("emMsg1", "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", "err");
+  if (r.status === 502) return authMsg("emMsg1", "ইমেইল পাঠানো যায়নি। ইমেইলটি ঠিক আছে কিনা দেখুন।", "err");
+  if (!r.ok) return authMsg("emMsg1", "কোড পাঠানো যায়নি। আবার চেষ্টা করুন।", "err");
+  $("emStep1").classList.add("hidden"); $("emStep2").classList.remove("hidden");
+  toast("📨 ইমেইলে কোড পাঠানো হয়েছে", "ok");
+  setTimeout(() => { const c = $("emCode"); if (c) c.focus(); }, 50);
+};
+window.emVerify = async function(btn) {
+  const code = ($("emCode").value || "").trim(), password = $("emPass").value;
+  authMsg("emMsg2", "");
+  if (!/^\d{6}$/.test(code)) return authMsg("emMsg2", "৬ সংখ্যার কোডটি লিখুন।", "err");
+  if (!password) return authMsg("emMsg2", "বর্তমান পাসওয়ার্ড লিখুন।", "err");
+  btn.disabled = true;
+  let r; try { r = await api("/api/student/email-verify", { method: "POST", body: { code, password } }); } catch { r = null; }
+  btn.disabled = false;
+  if (!r) return authMsg("emMsg2", "সার্ভারের সাথে সংযোগ করা যাচ্ছে না।", "err");
+  if (r.status === 401) return authMsg("emMsg2", "পাসওয়ার্ড ভুল হয়েছে।", "err");
+  if (r.status === 429) return authMsg("emMsg2", "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", "err");
+  if (!r.ok) return authMsg("emMsg2", "কোডটি ভুল অথবা মেয়াদ শেষ।", "err");
+  currentStudent.email = r.data.me.email; currentStudent.emailVerified = true;
+  closeModal(); toast("✅ ইমেইল ভেরিফাই হয়েছে", "ok");
+};
+clearInterval(emTimer); emTimer = setInterval(() => window.emailPromptCheck(), 5 * 60 * 1000);   // ভেরিফাই না হলে প্রতি ৫ মিনিটে আবার দেখাবে
 let fpTimer = null;
 window.fpSend = async function(btn) {
   const email = ($("fpEmail").value || "").trim().toLowerCase();
@@ -5862,7 +5921,11 @@ function loginLineHtml(sid) {
   const where = x.active
     ? `<div class="login-line">📱 ${esc(x.active.dev)} · 🌐 ${esc(x.active.ip || "?")}${x.active.geo ? " · 📍 " + geoText(x.active.geo) : ""}</div>`
     : `<div class="login-line muted">${x.lastLogin ? "শেষ লগইন: " + agoBn(x.lastLogin) : "এখনো লগইন করেনি"}</div>`;
-  return `<div class="login-box">${st} ${warn}${where}</div>`;
+  const spots = x.spots7d || [];
+  const ipN = new Set(spots.map(z => z.ip)).size;
+  const spotHtml = spots.length ? `<details class="login-spots"><summary>🗺️ গত ৭ দিনে ${toBn(ipN)}টি আলাদা আইপি/জায়গা${ipN >= 3 ? " ⚠️" : ""}</summary>${spots.map(z => `<div class="login-line muted">📱 ${esc(z.dev)} · 🌐 ${esc(z.ip || "?")}${z.place ? " · 📍 " + esc(z.place) : ""} · ${toBn(z.n)}বার · ${agoBn(z.last)}</div>`).join("")}</details>` : "";
+  const ev = x.emailVerified ? "" : '<span class="pill pending">✉️ ইমেইল ভেরিফাই নয়</span>';
+  return `<div class="login-box">${st} ${warn} ${ev}${where}${spotHtml}</div>`;
 }
 async function loadLoginSummary() {
   if (!adminToken) return;
@@ -6269,6 +6332,7 @@ window.openAddClassModal = function(cid, chid) {
   openModal(`
     <div class="stack">
       <h3 style="margin:0">চ্যাপ্টারে নতুন ক্লাস যোগ করুন</h3>
+      <button type="button" class="secondary" onclick="openBulkClassModal('${cid}', '${chid}')">📋 একসাথে অনেকগুলো ক্লাস যোগ করুন (লিংক পেস্ট)</button>
       <div class="field"><label>ক্লাসের নাম *</label><input id="clTitle" placeholder="লেকচার ১"></div>
       <div class="field"><label>ভিডিও সোর্স মাধ্যম</label>
         <select id="clType" onchange="document.getElementById('ytBox').classList.toggle('hidden', this.value !== 'yt'); document.getElementById('localBox').classList.toggle('hidden', this.value !== 'local'); document.getElementById('embedBox').classList.toggle('hidden', this.value !== 'embed');">
@@ -6303,6 +6367,41 @@ window.openAddClassModal = function(cid, chid) {
       </div>
     </div>
   `);
+};
+
+window.openBulkClassModal = function(cid, chid) {
+  openModal(`<div class="stack">
+    <div class="fp-head"><h3 style="margin:0">📋 একসাথে অনেকগুলো ক্লাস যোগ</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <p class="muted small" style="margin:0">প্রতি লাইনে একটি ক্লাস। ফরম্যাট: <b>নাম | ভিডিও লিংক | PDF লিংক (ঐচ্ছিক)</b><br>শুধু লিংক দিলে নাম নিজে-নিজে "ক্লাস ১, ক্লাস ২…" হবে। YouTube বা অন্য প্লেয়ারের (https://) লিংক চলবে।</p>
+    <textarea id="bulkText" rows="9" placeholder="লেকচার ১ | https://youtu.be/xxxx | https://drive.google.com/...pdf&#10;লেকচার ২ | https://youtu.be/yyyy&#10;https://youtu.be/zzzz"></textarea>
+    <label class="row small" style="cursor:pointer"><input type="checkbox" id="bulkFree"> সবগুলো ফ্রি প্রিভিউ ক্লাস</label>
+    <div id="bulkInfo" class="muted small"></div>
+    <div class="row" style="justify-content:flex-end"><button class="ghost" onclick="closeModal()">বাতিল</button><button onclick="saveBulkClasses('${cid}', '${chid}')">✅ সবগুলো যোগ করুন</button></div>
+  </div>`);
+  const ta = document.getElementById("bulkText");
+  ta.addEventListener("input", () => { const n = parseBulkClasses(ta.value, 0).length; document.getElementById("bulkInfo").textContent = n ? "✔ " + n + "টি ক্লাস যোগ হবে" : ""; });
+};
+function parseBulkClasses(text, startNo) {
+  const out = []; let n = startNo;
+  String(text || "").split(/\r?\n/).forEach(line => {
+    line = line.trim(); if (!line) return;
+    const parts = line.split("|").map(x => x.trim());
+    let title = "", url = "", pdf = "";
+    if (/^https?:\/\//i.test(parts[0])) { url = parts[0]; pdf = parts[1] || ""; }
+    else { title = parts[0]; url = parts[1] || ""; pdf = parts[2] || ""; }
+    if (!/^https?:\/\//i.test(url)) return;
+    n++; if (!title) title = "ক্লাস " + toBn(n);
+    const yt = /(youtube\.com|youtu\.be)/i.test(url);
+    out.push({ id: uid(), title, videoType: yt ? "yt" : "embed", videoSource: url, pdfs: pdf ? pdf.split(",").map(x => x.trim()).filter(Boolean) : [], isFree: false });
+  });
+  return out;
+}
+window.saveBulkClasses = function(cid, chid) {
+  const c = db.courses.find(x => x.id === cid), ch = c && c.chapters.find(x => x.id === chid); if (!ch) return;
+  const list = parseBulkClasses(document.getElementById("bulkText").value, ch.classes.length);
+  if (!list.length) return toast("কোনো সঠিক লাইন পাওয়া যায়নি (লিংক https:// দিয়ে শুরু হতে হবে)", "err");
+  const free = document.getElementById("bulkFree").checked; list.forEach(x => { x.isFree = free; ch.classes.push(x); });
+  saveDB(); closeModal(); toast(list.length + "টি ক্লাস যোগ হয়েছে!", "ok"); renderAdminCourses();
 };
 
 window.saveNewClass = function(cid, chid) {
