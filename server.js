@@ -487,6 +487,13 @@ async function lookupGeo(ip) {
 function activeSessions(studentId) {
   return Object.values(sessions).filter((x) => x.role === "student" && x.studentId === studentId && x.exp > Date.now());
 }
+const LOG_KEEP_MS = 7 * 864e5;   // লগইন ইতিহাস ৭ দিন পর নিজে-নিজে মুছে যাবে
+function purgeLoginLog() {
+  const cut = Date.now() - LOG_KEEP_MS, n = loginLog.length;
+  loginLog = loginLog.filter((e) => e.at >= cut);
+  if (loginLog.length !== n) saveLoginLog();
+}
+setInterval(purgeLoginLog, 60 * 60 * 1000).unref();
 function recordLogin(student, meta, via) {
   const old = activeSessions(student.id).sort((a, b) => (b.last || b.at || 0) - (a.last || a.at || 0))[0];
   const entry = { id: uid(), sid: student.id, at: Date.now(), ip: meta.ip, dev: devName(meta.ua), via, geo: null,
@@ -1563,6 +1570,7 @@ async function init() {
   if (!sdoc) sdoc = await dbh.collection("app").findOne({ _id: "sessions" });   // purono login-o rakho
   try { sessions = sdoc ? JSON.parse(sdoc.json) : {}; } catch { sessions = {}; }
   try { const ldoc = await dbh.collection("app").findOne({ _id: "loginlog" }); loginLog = ldoc ? JSON.parse(ldoc.json) : []; } catch { loginLog = []; }
+  purgeLoginLog();
   ready = true;
   console.log("Database: MongoDB connected");
 }
