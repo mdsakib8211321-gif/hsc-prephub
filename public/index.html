@@ -3038,6 +3038,7 @@ function vpNativeYT() {
   toast('▶ YouTube নিজস্ব প্লেয়ার চালু: ⚙ থেকে কোয়ালিটি, ⛶ থেকে ফুলস্ক্রিন', 'ok');
 }
 function vpQualityMenu() {
+  return;   // কোয়ালিটি বাটন বন্ধ
   const ctl = document.getElementById('vpControls'), vp = document.getElementById('vp'); if (!ctl || !vp || document.getElementById('vpQBtn') || !ytPlayerInstance) return;
   const NM = { highres: '4K', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p', hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
   const b = document.createElement('button'); b.id = 'vpQBtn'; b.type = 'button'; b.className = 'vp-btn'; b.textContent = '⚙'; b.title = 'কোয়ালিটি';
@@ -5870,8 +5871,9 @@ const AI_TYPES = { quiz: ["📝", "MCQ কুইজ"], match: ["🃏", "কা�
 const AI_COUNTS = { quiz: [5, 10, 15, 20, 10], match: [6, 8, 10, 12, 8], speed: [5, 10, 15, 20, 10], hangman: [4, 6, 8, 10, 6], scramble: [4, 6, 8, 10, 6], tf: [6, 10, 15, 20, 12], fill: [5, 8, 10, 15, 8], order: [2, 3, 4, 5, 4], sort: [6, 9, 12, 16, 12], flash: [6, 8, 12, 16, 8], ladder: [8, 10, 12, 15, 10], wsearch: [4, 5, 6, 8, 6], typing: [5, 8, 10, 15, 8] };
 const AI_MCQ = ["quiz", "speed", "fill", "ladder"];
 const aiYt = u => /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{6,15}/.test(String(u || "").trim());
-const aiPdfCount = cl => (cl.pdfs || []).filter(p => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(p))).length;
-const matIsPdf = m => /^\/media\/[a-f0-9]{32}\.pdf$/.test(String(m.url || ""));
+const aiIsPdfUrl = u => /^\/media\/[a-f0-9]{32}\.pdf$/i.test(String(u)) || /^https?:\/\//i.test(String(u));
+const aiPdfCount = cl => (cl.pdfs || []).filter(aiIsPdfUrl).length;
+const matIsPdf = m => (m.type === "pdf" || m.type === "book" || /\.pdf($|\?)/i.test(String(m.url || ""))) && aiIsPdfUrl(m.url || "");
 async function waitSaved() {
   const t0 = Date.now();
   if (dirty && !pushing && !pushTimer) schedulePush();
