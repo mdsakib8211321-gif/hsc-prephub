@@ -1656,6 +1656,38 @@ body.stu-notdash #studentView > .hero, body.stu-notdash #studentArea > .stu-bann
 #cmdOut { min-height: 60px; }
 .cmd-badge { position: fixed; left: 12px; bottom: 80px; z-index: 9999; background: #111827; color: #fff; padding: 8px 14px; border-radius: 999px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 .rbt, #rbtMenu, button[onclick*="robotAdmin"], .field:has(#newCourseRobot), .field:has(#ecRobot) { display: none !important; }
+
+/* ===== পরিষ্কার নেভ ===== */
+#studentTabs, #adminTabs { display: none !important; }
+.mnav { display: flex; gap: 8px; margin: 14px 0 8px; }
+.mnav button { flex: 1 1 0; min-width: 0; padding: 10px 6px; font-size: .88rem; background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
+.mnav button.on { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; }
+.mnav button::before { display: none !important; }
+.subnav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.subnav:empty { display: none; }
+.subnav button { padding: 6px 12px; font-size: .82rem; background: var(--line) !important; color: var(--ink) !important; box-shadow: none !important; border: 0 !important; }
+.subnav button.on { background: var(--primary) !important; color: #fff !important; }
+.hdr-menu { position: fixed; top: 54px; right: 10px; z-index: 10000; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.25); min-width: 190px; }
+.hdr-menu.hidden { display: none; }
+.hdr-menu button { text-align: left; }
+#chatFab { display: none !important; }
+#studentView:has(#studentArea:not(.hidden)) > .hero { display: none !important; }
+/* কোর্স কার্ড: সুন্দর গ্রিড (মোবাইল + ডেস্কটপ) */
+main.wrap { max-width: 1200px !important; margin-left: auto !important; margin-right: auto !important; }
+#tab-courses [class*="grid"] { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; gap: 16px !important; }
+.cv-card { display: flex !important; flex-direction: column !important; overflow: hidden; padding: 0 !important; }
+.cv-card .cv-media { position: relative; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; flex: none !important; }
+.cv-card .cv-media img, .cv-card .cv-media .cv-thumb { width: 100% !important; height: 100% !important; object-fit: cover; }
+.cv-card .cv-body { padding: 12px 14px; flex: 1; }
+.cv-card .cv-foot { padding: 0 14px 14px; }
+.cv-card .cv-foot button { width: 100%; }
+@media (min-width: 900px) { .cm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 14px; align-items: start; } }
+/* স্বচ্ছ/ভেদ-করা-দেখা জায়গা ঠিক */
+.card, .section { background: var(--card) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#modalBackdrop > div { background: var(--card) !important; backdrop-filter: none !important; }
+button.secondary:not(.modal-x):not(.vp-btn), button.ghost:not(.vp-btn) { backdrop-filter: none !important; }
+button.secondary:not(.modal-x):not(.vp-btn):not(.sm-keep) { background: var(--line) !important; }
+.vp.yt-cover #ytMount { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -3134,9 +3166,10 @@ function initYouTubePlayer() {
         if (e.target !== ytPlayerInstance) return;
         const s = e.data;
         $('vp')?.classList.toggle('buffering', s === 3);
+        if (s !== 2) { clearTimeout(window._ytCoverT); $('vp')?.classList.remove('yt-cover'); }
         if (s === 1) { try { ytPlayerInstance.setPlaybackQualityRange('large', 'hd1080'); } catch {} vpQualityMenu(); window.vpQLabel && vpQLabel(); }
         if (s === 1) { ctx.finished = false; setPlayerStatus('চলছে'); try { ytDuration = ytPlayerInstance.getDuration() || ytDuration; } catch {} }
-        if (s === 2) { setPlayerStatus('পজ'); saveVideoPosition(); }
+        if (s === 2) { setPlayerStatus('পজ'); saveVideoPosition(); clearTimeout(window._ytCoverT); window._ytCoverT = setTimeout(() => { try { if (ytPlayerInstance && ytPlayerInstance.getPlayerState() === 2) $('vp')?.classList.add('yt-cover'); } catch {} }, 1200); }
         if (s === 0) { ctx.finished = true; saveVideoPosition(); goToAdjacentClass(1, true); return; }
         updateUI(); showVpControls();
       },
@@ -5828,7 +5861,7 @@ function renderDashboard() {
     : `<div class="card dash-cont"><h3>🚀 শুরু করুন</h3><p class="muted" style="margin:0 0 10px">এখনো কোনো কোর্সে এনরোল করেননি। ফ্রি কোর্স থেকেও শুরু করতে পারেন।</p><button onclick="goTab('courses')">🛍 কোর্স দেখুন</button></div>`;
   const prog = info.slice().sort((a, b) => b.pr.pct - a.pr.pct).map(x => `<div class="dash-row" onclick="openMyCourse('${x.c.id}')"><div class="row between"><b>${esc(x.c.title)}</b><small class="muted">${x.pr.pct}%</small></div><div class="prog-bar"><span style="width:${x.pr.pct}%"></span></div></div>`).join("");
   const tiles = [["courses", "🛍", "সব কোর্স"], ["myCourses", "🎓", "আমার কোর্স"], ["quizzes", "📝", "MCQ পরীক্ষা"], ["notices", "📢", "নোটিশ"], ["games", "🎮", "গেম"], ["contact", "✉️", "যোগাযোগ"]].map(([t, i, l]) => `<button type="button" class="secondary dash-tile" onclick="goTab('${t}')"><span>${i}</span>${l}</button>`).join("");
-  el.innerHTML = `<div class="card cmd-card" onclick="openAiCommand()"><div><b>🤖 AI কমান্ড</b><div class="muted small">বলুন বা লিখুন: “পরের ক্লাস”, “টাইমার ২৫ মিনিট”, “কুইজ”, “আমার অগ্রগতি”…</div></div><button type="button">খুলুন</button></div>` + cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}</div>` : "") + `<div class="dash-tiles">${tiles}</div>`;
+  el.innerHTML = `<div class="card cmd-card" onclick="openAiCommand()"><div><b>🤖 AI কমান্ড</b><div class="muted small">বলুন বা লিখুন: “পরের ক্লাস”, “টাইমার ২৫ মিনিট”, “কুইজ”, “আমার অগ্রগতি”…</div></div><button type="button">খুলুন</button></div>` + cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}</div>` : "") + "";
 }
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
@@ -6354,6 +6387,7 @@ window.openAddClassModal = function(cid, chid) {
       <h3 style="margin:0">চ্যাপ্টারে নতুন ক্লাস যোগ করুন</h3>
       <button type="button" class="secondary" onclick="openBulkClassModal('${cid}', '${chid}')">📋 একসাথে অনেকগুলো ক্লাস যোগ করুন (লিংক পেস্ট)</button>
       <div class="field"><label>ক্লাসের নাম *</label><input id="clTitle" placeholder="লেকচার ১"></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="secondary sm" onclick="setClType('yt')">▶ YouTube লিংক</button><button type="button" class="secondary sm" onclick="setClType('embed')">🔗 এমবেড লিংক</button><button type="button" class="secondary sm" onclick="setClType('local')">📁 ফাইল</button></div>
       <div class="field"><label>ভিডিও সোর্স মাধ্যম</label>
         <select id="clType" onchange="document.getElementById('ytBox').classList.toggle('hidden', this.value !== 'yt'); document.getElementById('localBox').classList.toggle('hidden', this.value !== 'local'); document.getElementById('embedBox').classList.toggle('hidden', this.value !== 'embed');">
           <option value="yt">YouTube লিংক</option>
@@ -6363,11 +6397,11 @@ window.openAddClassModal = function(cid, chid) {
       </div>
       <div id="ytBox" class="field">
         <label>YouTube Video URL</label>
-        <input id="clYtUrl" placeholder="https://www.youtube.com/watch?v=...">
+        <input id="clYtUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=...">
       </div>
       <div id="embedBox" class="field hidden">
         <label>প্লেয়ার/এমবেড লিংক</label>
-        <input id="clEmbedUrl" placeholder="https://example.com/embed/xxxx">
+        <input id="clEmbedUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com/embed/xxxx">
         <small class="muted">যেকোনো ভিডিও প্লেয়ারের embed/iframe লিংক দিন (Google Drive preview, Vimeo embed, নিজের সার্ভারের প্লেয়ার ইত্যাদি)।</small>
       </div>
       <div id="localBox" class="field hidden">
@@ -7109,6 +7143,50 @@ window.runAiCommand = function() {
   if (best) { const nx = nextClassFor(best); closeModal(); if (nx) return openClassPlayer(best.id, nx.chapter.id, nx.cls.id); return go("myCourses", "🎓 " + best.title); }
   cmdOut("বুঝতে পারিনি 😅 “সাহায্য” লিখে দেখুন কী কী বলা যায়।");
 };
+
+/* ---- পরিষ্কার নেভিগেশন: স্টুডেন্ট ৪টি, অ্যাডমিন ৪টি গ্রুপ + সাব-ট্যাব, হেডার মেনু ---- */
+(function() {
+  const q = (sel, root) => (root || document).querySelector(sel);
+  const origBtn = (box, name) => q(`#${box} button[onclick*="'${name}'"]`);
+  const hiddenBtn = b => !b || b.hidden || b.classList.contains("hidden") || b.style.display === "none";
+  function build(boxId, navId, subId, groups, setCur) {
+    const box = document.getElementById(boxId); if (!box || document.getElementById(navId)) return;
+    box.insertAdjacentHTML("beforebegin", `<div class="mnav" id="${navId}"></div><div class="subnav" id="${subId}"></div>`);
+    document.getElementById(navId).onclick = e => { const b = e.target.closest("button[data-g]"); if (!b) return; const g = groups[Number(b.dataset.g)]; const first = g[3].find(n => !hiddenBtn(origBtn(boxId, n))); if (first) { const ob = origBtn(boxId, first); ob && ob.click(); } };
+    document.getElementById(subId).onclick = e => { const b = e.target.closest("button[data-t]"); if (!b) return; const ob = origBtn(boxId, b.dataset.t); ob && ob.click(); };
+    setCur.update = cur => {
+      const nav = document.getElementById(navId), sub = document.getElementById(subId); if (!nav) return;
+      const gi = groups.findIndex(g => g[3].includes(cur));
+      nav.innerHTML = groups.map((g, i) => `<button type="button" data-g="${i}" class="${i === gi ? "on" : ""}"><span>${g[1]}</span> ${g[2]}</button>`).join("");
+      const g = groups[gi]; const names = g ? g[3].filter(n => !hiddenBtn(origBtn(boxId, n))) : [];
+      sub.innerHTML = names.length > 1 ? names.map(n => `<button type="button" data-t="${n}" class="${n === cur ? "on" : ""}">${(g[4] && g[4][n]) || n}</button>`).join("") : "";
+    };
+  }
+  const SG = [["h", "🏠", "হোম", ["dashboard"], {}], ["l", "🎓", "আমার পড়া", ["myCourses"], {}], ["s", "🛍", "কোর্স", ["courses", "payments"], { courses: "🛍 সব কোর্স", payments: "💳 পেমেন্ট হিস্ট্রি" }], ["p", "📝", "অনুশীলন", ["quizzes", "games"], { quizzes: "📝 MCQ ও সার্টিফিকেট", games: "🎮 গেম" }]];
+  const AG = [["c", "📚", "কোর্স", ["manage", "couponAdmin"], { manage: "📚 কোর্স", couponAdmin: "🏷 কুপন" }], ["q", "📝", "অনুশীলন", ["quizAdmin", "gameAdmin"], { quizAdmin: "📝 MCQ + 🤖 AI", gameAdmin: "🎮 গেম" }], ["u", "👥", "শিক্ষার্থী", ["studentList", "paymentAdmin", "messagesAdmin"], { studentList: "👥 তালিকা", paymentAdmin: "💳 পেমেন্ট", messagesAdmin: "✉️ মেসেজ" }], ["n", "⚙️", "নোটিশ ও সেটিংস", ["noticeAdmin", "settingsAdmin"], { noticeAdmin: "📢 নোটিশ", settingsAdmin: "⚙️ সেটিংস" }]];
+  const sCtl = {}, aCtl = {};
+  function init() {
+    build("studentTabs", "mainNav", "subNav", SG, sCtl);
+    build("adminTabs", "adminNav", "adminSub", AG, aCtl);
+    const stu = window.studentTab, adm = window.adminTab;
+    if (stu && !stu._w) { window.studentTab = function(tab) { const r = stu.apply(this, arguments); try { sCtl.update && sCtl.update(tab); } catch {} return r; }; window.studentTab._w = 1; }
+    if (adm && !adm._w) { window.adminTab = function(tab) { const r = adm.apply(this, arguments); try { aCtl.update && aCtl.update(tab); } catch {} return r; }; window.adminTab._w = 1; }
+    sCtl.update && sCtl.update("dashboard"); aCtl.update && aCtl.update("manage");
+    // হেডার ⚙ মেনু
+    const row = q("header .row:last-child"); if (row && !document.getElementById("gearBtn")) {
+      const menu = document.createElement("div"); menu.id = "hdrMenu"; menu.className = "hdr-menu hidden";
+      ["soundBtn", "themeBtn"].forEach(id => { const b = document.getElementById(id); if (b) menu.appendChild(b); });
+      menu.insertAdjacentHTML("beforeend", `<button type="button" class="ghost sm" onclick="goTab('notices')">📢 নোটিশ</button><button type="button" class="ghost sm" onclick="goTab('contact')">✉️ যোগাযোগ (Contact Author)</button><button type="button" class="ghost sm" onclick="window.openStudentChat && openStudentChat()">💬 চ্যাট</button>`);
+      const gear = document.createElement("button"); gear.id = "gearBtn"; gear.type = "button"; gear.className = "ghost sm"; gear.textContent = "⚙"; gear.setAttribute("aria-label", "মেনু");
+      gear.onclick = e => { e.stopPropagation(); menu.classList.toggle("hidden"); };
+      row.insertBefore(gear, document.getElementById("navStudentBtn")); document.body.appendChild(menu);
+      document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== gear) menu.classList.add("hidden"); });
+      menu.addEventListener("click", e => { if (e.target.closest("button")) setTimeout(() => menu.classList.add("hidden"), 50); });
+    }
+  }
+  window.setClType = function(v) { const s = document.getElementById("clType"); if (!s) return; s.value = v; s.dispatchEvent(new Event("change")); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else setTimeout(init, 0);
+})();
 
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
 let ceSliderTimer = null;
