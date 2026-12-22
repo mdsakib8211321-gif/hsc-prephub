@@ -560,11 +560,30 @@ function readJson(req) {
     req.on("error", reject);
   });
 }
+const zlib = require("zlib");
+let indexCache = { key: "", raw: null, gz: null, br: null, etag: "" };
 function serveIndex(req, res) {
-  fs.readFile(INDEX_FILE, (err, buf) => {
-    if (err) return json(res, 500, { error: "index_missing" });
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" });
-    res.end(req.method === "HEAD" ? undefined : buf);
+  fs.stat(INDEX_FILE, (e0, st) => {
+    if (e0) return json(res, 500, { error: "index_missing" });
+    const key = st.mtimeMs + ":" + st.size;
+    const send = () => {
+      const c = indexCache, ae = String(req.headers["accept-encoding"] || "");
+      const h = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff", "ETag": c.etag, "Vary": "Accept-Encoding" };
+      if (req.headers["if-none-match"] === c.etag) { res.writeHead(304, h); return res.end(); }   // বদলায়নি হলে আবার পাঠাবে না
+      let body = c.raw;
+      if (/\bbr\b/.test(ae)) { h["Content-Encoding"] = "br"; body = c.br; }
+      else if (/\bgzip\b/.test(ae)) { h["Content-Encoding"] = "gzip"; body = c.gz; }
+      h["Content-Length"] = body.length;
+      res.writeHead(200, h); res.end(req.method === "HEAD" ? undefined : body);
+    };
+    if (indexCache.key === key) return send();
+    fs.readFile(INDEX_FILE, (err, buf) => {
+      if (err) return json(res, 500, { error: "index_missing" });
+      indexCache = { key, raw: buf, gz: zlib.gzipSync(buf, { level: 9 }),
+        br: zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }),
+        etag: '"' + crypto.createHash("sha1").update(buf).digest("hex").slice(0, 20) + '"' };
+      send();
+    });
   });
 }
 async function serveMedia(req, res, p) {
