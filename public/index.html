@@ -1667,13 +1667,17 @@ body.stu-notdash #studentView > .hero, body.stu-notdash #studentArea > .stu-bann
     <div id="joinBox" class="auth-wrap">
       <div class="card stack auth-card" id="registerCard">
         <h2>✨ নতুন অ্যাকাউন্ট খুলুন</h2>
-        <p class="muted small">নাম, ইমেইল ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট তৈরি করুন। একবার লগইন করলে বারবার লগইন করতে হবে না। তবে একটি অ্যাকাউন্ট একসময়ে একটি ডিভাইসেই চলবে।</p>
+        <p class="muted small">নাম ও ইমেইল দিন, ইমেইলে ৬ সংখ্যার কোড যাবে। কোড দিয়ে পাসওয়ার্ড বানিয়ে লগইন করুন। একটি অ্যাকাউন্ট একসময়ে একটি ডিভাইসেই চলবে।</p>
         <div class="field"><label>আপনার নাম</label><input id="regName" placeholder="পূর্ণ নাম" autocomplete="name"></div>
         <div class="field"><label>ইমেইল</label><input id="regEmail" type="email" placeholder="name@example.com" autocomplete="email"></div>
-        <div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><div class="pw-wrap"><input id="regPass" type="password" placeholder="পাসওয়ার্ড" autocomplete="new-password"><button type="button" class="pw-eye" onclick="togglePw('regPass', this)" aria-label="পাসওয়ার্ড দেখান">👁</button></div></div>
-        <div class="field"><label>পাসওয়ার্ড আবার লিখুন</label><input id="regPass2" type="password" placeholder="আবার লিখুন" autocomplete="new-password"></div>
+<div id="regStep2" class="stack hidden">
+        <div class="field" id="regCodeField"><label>ইমেইলে পাঠানো ৬ সংখ্যার কোড</label><input id="regCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" style="letter-spacing:6px;font-size:1.2rem;text-align:center"></div>
+        <div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><div class="pw-wrap"><input id="regPass" type="password" placeholder="পাসওয়ার্ড" autocomplete="new-password"><button type="button" class="pw-eye" onclick="togglePw('regPass', this)" aria-label="পাসওয়ার্ড দেখান">👁</button></div></div>
+        <div class="field"><label>পাসওয়ার্ড আবার লিখুন</label><input id="regPass2" type="password" placeholder="আবার লিখুন" autocomplete="new-password"></div>
+        <div class="fp-links"><button type="button" class="linklike" id="regResend" onclick="regSendCode(this)">কোড আবার পাঠান</button><button type="button" class="linklike" onclick="regBack()">← ইমেইল বদলান</button></div>
+        </div>
         <div id="regMsg" class="auth-msg"></div>
-        <button id="regBtn" onclick="registerStudent(this)">অ্যাকাউন্ট তৈরি করুন</button>
+        <button id="regBtn" onclick="registerStudent(this)">📨 কোড পাঠান</button>
       </div>
 
       <div class="auth-or"><span>অথবা</span></div>
@@ -2451,24 +2455,56 @@ async function authCall(path, body, btn, msgId) {
   catch { authMsg(msgId, "সার্ভারের সাথে সংযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।", "err"); return null; }
   finally { if (btn) btn.disabled = false; }
 }
-window.registerStudent = async function(btn) {
+let regStage = 1, regNoMail = false, regTimer = null;
+window.regBack = function() {
+  regStage = 1; regNoMail = false; authMsg("regMsg", "");
+  $("regStep2").classList.add("hidden"); $("regName").disabled = false; $("regEmail").disabled = false;
+  $("regBtn").textContent = "📨 কোড পাঠান";
+};
+function regShowStep2() {
+  regStage = 2; $("regStep2").classList.remove("hidden"); $("regName").disabled = true; $("regEmail").disabled = true;
+  $("regCodeField").classList.toggle("hidden", regNoMail);
+  $("regBtn").textContent = "✅ অ্যাকাউন্ট তৈরি করুন";
+  setTimeout(() => { const c = regNoMail ? $("regPass") : $("regCode"); if (c) c.focus(); }, 50);
+}
+function regCountdown() {
+  const rs = $("regResend"); if (!rs) return; let left = 60; rs.disabled = true; clearInterval(regTimer); rs.textContent = "আবার পাঠান (60s)";
+  regTimer = setInterval(() => { left--; if (left <= 0) { clearInterval(regTimer); rs.disabled = false; rs.textContent = "কোড আবার পাঠান"; } else rs.textContent = "আবার পাঠান (" + left + "s)"; }, 1000);
+}
+window.regSendCode = async function(btn) {
   const name = $("regName").value.trim(), email = $("regEmail").value.trim().toLowerCase();
-  const p1 = $("regPass").value, p2 = $("regPass2").value;
   authMsg("regMsg", "");
   if (!name) return authMsg("regMsg", "আপনার নাম লিখুন।", "err");
   if (!EMAIL_RE.test(email)) return authMsg("regMsg", "সঠিক ইমেইল লিখুন।", "err");
-  if (p1.length < 6) return authMsg("regMsg", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।", "err");
-  if (p1 !== p2) return authMsg("regMsg", "দুটি পাসওয়ার্ড মিলছে না।", "err");
-  const r = await authCall("/api/student/register", { name, email, password: p1 }, btn, "regMsg");
+  const r = await authCall("/api/student/signup-code", { name, email }, btn, "regMsg");
   if (!r) return;
-  if (r.status === 409) {
-    authMsg("regMsg", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। নিচের ফর্ম থেকে লগইন করুন।", "err");
-    $("loginEmail").value = email; $("loginPass").focus();
-    return;
-  }
-  if (r.status === 429) return authMsg("regMsg", "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", "err");
-  if (r.status === 400) return authMsg("regMsg", "তথ্য সঠিক নয়। নাম, ইমেইল ও ৬+ অক্ষরের পাসওয়ার্ড দিন।", "err");
-  if (!r.ok) return authMsg("regMsg", "অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।", "err");
+  if (r.status === 409) { authMsg("regMsg", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। নিচের ফর্ম থেকে লগইন করুন।", "err"); $("loginEmail").value = email; return; }
+  if (r.status === 429) return authMsg("regMsg", "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", "err");
+  if (r.status === 400) return authMsg("regMsg", "নাম ও সঠিক ইমেইল দিন।", "err");
+  if (r.status === 502) return authMsg("regMsg", "ইমেইল পাঠানো যায়নি। ইমেইলটি ঠিক আছে কিনা দেখে আবার চেষ্টা করুন।", "err");
+  if (r.status === 503) { regNoMail = true; regShowStep2(); return authMsg("regMsg", "ইমেইল সার্ভিস চালু নেই, তাই সরাসরি পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন।", "err"); }
+  if (!r.ok) return authMsg("regMsg", "কোড পাঠানো যায়নি। আবার চেষ্টা করুন।", "err");
+  regShowStep2(); regCountdown();
+  authMsg("regMsg", "📨 " + email + " এ কোড পাঠানো হয়েছে (স্প্যাম ফোল্ডারও দেখুন)।", "ok");
+  toast("📨 ইমেইলে কোড পাঠানো হয়েছে", "ok");
+};
+window.registerStudent = async function(btn) {
+  if (regStage === 1) return regSendCode(btn);
+  const name = $("regName").value.trim(), email = $("regEmail").value.trim().toLowerCase(), code = ($("regCode").value || "").trim();
+  const p1 = $("regPass").value, p2 = $("regPass2").value;
+  authMsg("regMsg", "");
+  if (!regNoMail && !/^\d{6}$/.test(code)) return authMsg("regMsg", "ইমেইলে আসা ৬ সংখ্যার কোডটি লিখুন।", "err");
+  if (p1.length < 6) return authMsg("regMsg", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।", "err");
+  if (p1 !== p2) return authMsg("regMsg", "দুটি পাসওয়ার্ড মিলছে না।", "err");
+  const r = regNoMail ? await authCall("/api/student/register", { name, email, password: p1 }, btn, "regMsg")
+                      : await authCall("/api/student/signup-verify", { email, code, password: p1 }, btn, "regMsg");
+  if (!r) return;
+  if (r.status === 409) { authMsg("regMsg", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে। নিচের ফর্ম থেকে লগইন করুন।", "err"); $("loginEmail").value = email; return; }
+  if (r.status === 429) return authMsg("regMsg", "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।", "err");
+  if (r.status === 403) { regBack(); return authMsg("regMsg", "ইমেইল কোড দিয়ে ভেরিফাই করা দরকার। আবার কোড পাঠান।", "err"); }
+  if (r.status === 400) return authMsg("regMsg", "কোডটি ভুল অথবা মেয়াদ শেষ। 'কোড আবার পাঠান' চাপুন।", "err");
+  if (!r.ok) return authMsg("regMsg", "অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।", "err");
+  clearInterval(regTimer); regBack(); ["regName", "regEmail", "regCode"].forEach(id => { const e = $(id); if (e) e.value = ""; });
   await finishStudentAuth(r);
 };
 window.loginStudent = async function(btn) {
@@ -2485,7 +2521,7 @@ window.loginStudent = async function(btn) {
   await finishStudentAuth(r);
 };
 // নোট: এখানে $ ব্যবহার করা যাবে না, কারণ $ ফাইলের আরও নিচে বানানো (পেজ লোডের সময় তখনো তৈরি হয় না)
-[["regName", "regBtn"], ["regEmail", "regBtn"], ["regPass", "regBtn"], ["regPass2", "regBtn"]].forEach(([i, b]) => document.getElementById(i)?.addEventListener("keydown", e => { if (e.key === "Enter") registerStudent(document.getElementById(b)); }));
+[["regName", "regBtn"], ["regCode", "regBtn"], ["regEmail", "regBtn"], ["regPass", "regBtn"], ["regPass2", "regBtn"]].forEach(([i, b]) => document.getElementById(i)?.addEventListener("keydown", e => { if (e.key === "Enter") registerStudent(document.getElementById(b)); }));
 [["loginEmail", "loginBtn"], ["loginPass", "loginBtn"]].forEach(([i, b]) => document.getElementById(i)?.addEventListener("keydown", e => { if (e.key === "Enter") loginStudent(document.getElementById(b)); }));
 
 window.logoutStudent = function() {
