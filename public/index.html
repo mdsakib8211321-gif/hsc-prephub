@@ -1636,6 +1636,7 @@ body.stu-notdash #studentView > .hero, body.stu-notdash #studentArea > .stu-bann
 :root:root:root:root:root .cv-cats button.on, :root:root:root:root:root .tabs button.active { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 4px 12px rgba(37,99,235,.35) !important; }
 [data-theme="dark"] .tabs button:not(.active):not(#a):not(#b):not(#c):not(#d):not(#e) { color: #cbd5e1 !important; }
 [data-theme="dark"] .cv-cats button:not(.on):not(#a):not(#b):not(#c):not(#d):not(#e) { background: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
+#vpQBtn, #vpQPop { display: none !important; }
 </style>
 </head>
 <body>
@@ -3508,10 +3509,13 @@ function renderStudentNotices() {
   document.getElementById("tab-notices").innerHTML = list.length ? list.map(n => `<div class="notice"><b>${esc(n.title)}</b><div style="white-space:pre-wrap">${esc(n.body)}</div><div class="muted small" style="margin-top:4px">${fmtDate(n.edited || n.date)}${n.edited ? " (সম্পাদিত)" : ""}</div></div>`).join("") : '<div class="empty">কোনো নোটিশ নেই।</div>';
 }
 
+const quizOpenCourses = new Set();
 function renderStudentQuizzes() {
   const el = document.getElementById("tab-quizzes");
   if (!db.quizzes.length) { el.innerHTML = '<div class="empty">কোনো কুইজ নেই।</div>'; return; }
-  el.innerHTML = db.quizzes.map(q => {
+  const groups = new Map();
+  db.quizzes.forEach(q => { const k = q.courseId && db.courses.find(c => c.id === q.courseId) ? q.courseId : ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+  const quizCard = q => {
     const course = db.courses.find(c => c.id === q.courseId);
     const unlocked = !course || isCourseUnlocked(currentStudent, course);
     const prev = db.quizResults.filter(r => r.studentId === currentStudent.id && r.quizId === q.id).slice(-1)[0];
@@ -3519,16 +3523,22 @@ function renderStudentQuizzes() {
       <div class="card section row between">
         <div>
           <h3 style="margin:0 0 4px">${esc(q.title)}</h3>
-          <div class="muted small">কোর্স: ${esc(course ? course.title : "সাধারণ")} · প্রশ্ন: ${q.questions.length}টি</div>
+          <div class="muted small">প্রশ্ন: ${q.questions.length}টি</div>
           ${prev ? `<div class="small" style="margin-top:4px">স্কোর: <b>${prev.score}/${prev.total} (${prev.percent}%)</b> — <span class="pill ${prev.passed ? "approved" : "rejected"}">${prev.passed ? "উত্তীর্ণ" : "অনুত্তীর্ণ"}</span></div>` : ""}
         </div>
         <div class="row">
           ${unlocked ? `<button class="secondary sm" onclick="startQuiz('${q.id}')">${prev ? "আবার পরীক্ষা দিন" : "পরীক্ষা শুরু করুন"}</button>` : `<span class="pill locked">কোর্স লকড</span>`}
           ${prev && prev.passed ? `<button class="success sm" onclick="generateCertificate('${q.id}')">🎓 সার্টিফিকেট</button>` : ""}
         </div>
-      </div>
-    `;
+      </div>`;
+  };
+  el.innerHTML = [...groups.entries()].map(([cid, list]) => {
+    const course = db.courses.find(c => c.id === cid);
+    return `<details class="card section quiz-group" data-cid="${esc(cid)}" ${quizOpenCourses.has(cid) ? "open" : ""} style="padding:0">
+      <summary style="cursor:pointer;padding:14px 16px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>📚 ${esc(course ? course.title : "সাধারণ")}</span><span class="muted small">${list.length}টি MCQ</span></summary>
+      <div class="stack" style="padding:0 12px 12px">${list.map(quizCard).join("")}</div></details>`;
   }).join("");
+  el.querySelectorAll("details.quiz-group").forEach(d => d.addEventListener("toggle", () => { d.open ? quizOpenCourses.add(d.dataset.cid) : quizOpenCourses.delete(d.dataset.cid); }));
 }
 
 window.startQuiz = function(qid) {
