@@ -648,6 +648,14 @@ async function sendMail(to, subject, html) {
 const RESET_TTL = 15 * 60 * 1000;
 const resets = new Map();    // email -> { hash, exp, tries, sent }   (memory-te; 15 minute-er code)
 setInterval(() => { for (const [k, v] of resets) if (v.exp < Date.now()) resets.delete(k); }, 10 * 60 * 1000).unref();
+const signups = new Map();   // email -> { hash, name, exp, tries, sent }
+setInterval(() => { for (const [k, v] of signups) if (v.exp < Date.now()) signups.delete(k); }, 10 * 60 * 1000).unref();
+const signupMailHtml = (name, code) => `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:16px">
+  <h2 style="margin:0 0 8px;color:#4f46e5">${MAIL.name.replace(/[<>&]/g, "")}</h2>
+  <p>স্বাগতম ${String(name || "").replace(/[<>&]/g, "")},</p>
+  <p>অ্যাকাউন্ট খুলতে আপনার ভেরিফিকেশন কোড:</p>
+  <p style="font-size:34px;font-weight:800;letter-spacing:8px;background:#eef2ff;color:#4338ca;padding:14px;border-radius:12px;text-align:center">${code}</p>
+  <p style="color:#64748b;font-size:13px">কোডটি ১৫ মিনিট কাজ করবে। আপনি অ্যাকাউন্ট খুলতে না চাইলে এই ইমেইল উপেক্ষা করুন।</p></div>`;
 const resetMailHtml = (name, code) => `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;border:1px solid #e5e7eb;border-radius:16px">
   <h2 style="margin:0 0 8px;color:#4f46e5">${MAIL.name.replace(/[<>&]/g, "")}</h2>
   <p>হ্যালো ${String(name || "").replace(/[<>&]/g, "")},</p>
@@ -985,6 +993,7 @@ async function route(req, res) {
     const name = str(b.name, 100).trim();
     const email = str(b.email, 200).trim().toLowerCase();
     const pass = str(b.password, 200);
+    if (mailReady()) return json(res, 403, { error: "verify_required" });   // ইমেইল কোড ছাড়া অ্যাকাউন্ট নয়
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || pass.length < 6) return json(res, 400, { error: "invalid_input" });
     if (limited("new|" + ip, 20)) return json(res, 429, { error: "rate_limited" });
     if (state.students.some((x) => x.email === email)) { addFail("new|" + ip); return json(res, 409, { error: "email_exists" }); }
@@ -992,6 +1001,52 @@ async function route(req, res) {
     if (state.students.some((x) => x.email === email)) return json(res, 409, { error: "email_exists" });   // hash korar somoy onno keu khule thakle
     addFail("new|" + ip);
     const student = { id: uid(), name, email, pinHash, joined: new Date().toISOString(), _rev: state.rev + 1 };
+    state.students.push(student);
+    state.rev += 1;
+    await saveState();
+    const meta = reqMeta(req); recordLogin(student, meta, "register");
+    return json(res, 200, { token: await newSession("student", student.id, null, meta), role: "student", rev: state.rev, me: pubStudent(student), db: viewFor("student", student) });
+  }
+
+  /* ---------- নতুন: অ্যাকাউন্ট খুলতে ইমেইলে ৬ digit কোড → কোড দিন → পাসওয়ার্ড বানান ---------- */
+  if (M === "POST" && p === "/api/student/signup-code") {
+    const ip = clientIp(req);
+    const b = await readJson(req);
+    const name = str(b.name, 100).trim();
+    const email = str(b.email, 200).trim().toLowerCase();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { error: "invalid_input" });
+    if (!mailReady()) return json(res, 503, { error: "mail_off" });
+    const key = "sgi|" + ip;
+    if (limited(key, 8)) return json(res, 429, { error: "rate_limited" });
+    if (state.students.some((x) => x.email === email)) return json(res, 409, { error: "email_exists" });
+    const old = signups.get(email);
+    if (old && Date.now() - old.sent < 60 * 1000) return json(res, 200, { ok: true, wait: true });
+    addFail(key);
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+    signups.set(email, { hash: sha256("su:" + code + ":" + email), name, exp: Date.now() + RESET_TTL, tries: 0, sent: Date.now() });
+    try { await sendMail(email, "অ্যাকাউন্ট ভেরিফিকেশন কোড", signupMailHtml(name, code)); }
+    catch (e) { console.error("signup mail failed:", e.message); signups.delete(email); return json(res, 502, { error: "mail_failed" }); }
+    return json(res, 200, { ok: true });
+  }
+  if (M === "POST" && p === "/api/student/signup-verify") {
+    const ip = clientIp(req);
+    const b = await readJson(req);
+    const email = str(b.email, 200).trim().toLowerCase();
+    const code = str(b.code, 10).trim();
+    const pass = str(b.password, 200);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code) || pass.length < 6) return json(res, 400, { error: "invalid_input" });
+    const key = "sgv|" + ip;
+    if (limited(key, 12)) return json(res, 429, { error: "rate_limited" });
+    const r = signups.get(email);
+    if (!r || r.exp < Date.now()) { addFail(key); return json(res, 400, { error: "bad_code" }); }
+    r.tries += 1;
+    if (r.tries > 5) { signups.delete(email); addFail(key); return json(res, 400, { error: "bad_code" }); }
+    if (!safeEq(r.hash, sha256("su:" + code + ":" + email))) { addFail(key); return json(res, 400, { error: "bad_code" }); }
+    if (state.students.some((x) => x.email === email)) { signups.delete(email); return json(res, 409, { error: "email_exists" }); }
+    signups.delete(email);
+    const pinHash = await hashPin(pass);
+    if (state.students.some((x) => x.email === email)) return json(res, 409, { error: "email_exists" });
+    const student = { id: uid(), name: r.name, email, pinHash, joined: new Date().toISOString(), _rev: state.rev + 1 };
     state.students.push(student);
     state.rev += 1;
     await saveState();
