@@ -1795,6 +1795,28 @@ html[data-theme="dark"] body, body[data-theme="dark"], html[data-theme="dark"] {
 html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !important; background-image: none !important; }
 [data-theme="dark"] :is(.card, .section, .ce-card, .cv-card, .cm-card, .stu-stat, .item, .login-box, .cmd-card, .pay-card, .msg-thread, .vp-list, .tabs, #mainNav, header, .stu-banner, .hero, .gm-card, .game-card) { background: #080808 !important; background-image: none !important; border-color: #1c1c1c !important; box-shadow: none !important; }
 [data-theme="dark"] :is(button.secondary, button.ghost, .cv-cats button:not(.on), .subnav button:not(.on), .mnav button:not(.on)) { background: #101010 !important; border-color: #222 !important; }
+
+/* ===== ফ্ল্যাট ডিজাইন (মকআপের মতো) ===== */
+:root:root:root:root:root:root:root:root:root { --fl-b: #e5e7eb; --fl-n: #f1f2f5; --fl-i: #3C3489; }
+[data-theme="dark"][data-theme="dark"][data-theme="dark"][data-theme="dark"] { --fl-b: #1a2130; --fl-n: #10141d; --fl-i: #6d64d8; }
+:root:root:root:root:root:root:root:root:root body { background: #f6f6f8 !important; background-image: none !important; }
+:root:root:root:root:root:root:root:root:root .card, :root:root:root:root:root:root:root:root:root .section, :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-stat, :root:root:root:root:root:root:root:root:root .dash-row, :root:root:root:root:root:root:root:root:root .ce-card, :root:root:root:root:root:root:root:root:root .cm-card, :root:root:root:root:root:root:root:root:root .msg-thread, :root:root:root:root:root:root:root:root:root .pay-card { background: var(--card) !important; border: 0.5px solid var(--fl-b) !important; border-radius: 12px !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-banner * { color: var(--ink) !important; }
+:root:root:root:root:root:root:root:root:root .stu-banner::before, :root:root:root:root:root:root:root:root:root .stu-banner::after, :root:root:root:root:root:root:root:root:root .card::before, :root:root:root:root:root:root:root:root:root .card::after { display: none !important; }
+:root:root:root:root:root:root:root:root:root .cv-card, :root:root:root:root:root:root:root:root:root .cv-card:hover, :root:root:root:root:root:root:root:root:root #studentArea .cv-card.card:hover { transform: none !important; animation: none !important; box-shadow: none !important; border-radius: 12px !important; }
+:root:root:root:root:root:root:root:root:root .cv-card::before { display: none !important; }
+:root:root:root:root:root:root:root:root:root .cv-card .cv-body h3 { font-weight: 500 !important; }
+:root:root:root:root:root:root:root:root:root .cv-foot button { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; border-radius: 8px !important; font-weight: 400 !important; }
+:root:root:root:root:root:root:root:root:root .dash-cont { background: rgba(83,74,183,.10) !important; border-color: transparent !important; }
+:root:root:root:root:root:root:root:root:root button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not(.modal-x):not(.ce-ar):not(.cv-foot button):not(.mnav button):not(.subnav button):not(.vp-tabs button):not(.vp-close):not(#vpDoneBtn):not(.cv-cats button):not(:disabled) { background: var(--fl-i) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; border-radius: 10px !important; }
+:root:root:root:root:root:root:root:root:root .cv-foot .secondary, :root:root:root:root:root:root:root:root:root .secondary:not(.modal-x):not(.vp-btn), :root:root:root:root:root:root:root:root:root .ghost:not(.vp-btn) { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+:root:root:root:root:root:root:root:root:root .vp-tabs button, :root:root:root:root:root:root:root:root:root .vp-close, :root:root:root:root:root:root:root:root:root #vpDoneBtn, :root:root:root:root:root:root:root:root:root .subnav button { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+:root:root:root:root:root:root:root:root:root .vp-tabs button.on, :root:root:root:root:root:root:root:root:root .subnav button.on { background: var(--fl-i) !important; color: #fff !important; }
+:root:root:root:root:root:root:root:root:root .mnav button.on { background: rgba(83,74,183,.14) !important; color: var(--fl-i) !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root .cv-cats button.on { background: var(--fl-i) !important; color: #fff !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root .streak-pill { background: var(--fl-n); }
+:root:root:root:root:root:root:root:root:root .prog-bar > span { background: #534AB7 !important; }
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] body, :root:root:root:root:root:root:root:root:root body[data-theme="dark"], :root:root:root:root:root:root:root:root:root[data-theme="dark"] { background: #000 !important; }
 </style>
 </head>
 <body>
