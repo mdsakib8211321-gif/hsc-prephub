@@ -1674,7 +1674,17 @@ body.stu-notdash #studentView > .hero, body.stu-notdash #studentArea > .stu-bann
 #studentView:has(#studentArea:not(.hidden)) > .hero { display: none !important; }
 /* কোর্স কার্ড: সুন্দর গ্রিড (মোবাইল + ডেস্কটপ) */
 main.wrap { max-width: 1200px !important; margin-left: auto !important; margin-right: auto !important; }
-#tab-courses [class*="grid"] { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important; gap: 16px !important; }
+#tab-courses [class*="grid"] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; align-items: stretch; }
+@media (min-width: 700px) { #tab-courses [class*="grid"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; } }
+@media (min-width: 1000px) { #tab-courses [class*="grid"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+@media (max-width: 699px) {
+  .cv-card .cv-body { padding: 8px 10px; }
+  .cv-card .cv-body h3 { font-size: .92rem; line-height: 1.25; margin: 0 0 4px; }
+  .cv-card .cv-body > p, .cv-card .cv-body .cm-chips { display: none; }
+  .cv-card .cv-foot { padding: 0 10px 10px; }
+  .cv-card .cv-foot button { font-size: .78rem; padding: 8px 6px; }
+  .cv-card .cv-price, .cv-card .cv-badge .pill { font-size: .7rem; }
+}
 .cv-card { display: flex !important; flex-direction: column !important; overflow: hidden; padding: 0 !important; }
 .cv-card .cv-media { position: relative; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; flex: none !important; }
 .cv-card .cv-media img, .cv-card .cv-media .cv-thumb { width: 100% !important; height: 100% !important; object-fit: cover; }
@@ -1683,10 +1693,8 @@ main.wrap { max-width: 1200px !important; margin-left: auto !important; margin-r
 .cv-card .cv-foot button { width: 100%; }
 @media (min-width: 900px) { .cm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 14px; align-items: start; } }
 /* স্বচ্ছ/ভেদ-করা-দেখা জায়গা ঠিক */
-.card, .section { background: var(--card) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 #modalBackdrop > div { background: var(--card) !important; backdrop-filter: none !important; }
-button.secondary:not(.modal-x):not(.vp-btn), button.ghost:not(.vp-btn) { backdrop-filter: none !important; }
-button.secondary:not(.modal-x):not(.vp-btn):not(.sm-keep) { background: var(--line) !important; }
+.card, .section { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .vp.yt-cover #ytMount { visibility: hidden; }
 </style>
 </head>
@@ -7184,7 +7192,20 @@ window.runAiCommand = function() {
       menu.addEventListener("click", e => { if (e.target.closest("button")) setTimeout(() => menu.classList.add("hidden"), 50); });
     }
   }
-  window.setClType = function(v) { const s = document.getElementById("clType"); if (!s) return; s.value = v; s.dispatchEvent(new Event("change")); };
+  window._lastClType = window._lastClType || "";
+  window.setClType = function(v) { const s = document.getElementById("clType"); if (!s) return; s.value = v; window._lastClType = v; s.dispatchEvent(new Event("change")); };
+  const _openAdd = window.openAddClassModal;
+  if (_openAdd) window.openAddClassModal = function() {
+    const r = _openAdd.apply(this, arguments);
+    setTimeout(() => {
+      const s = document.getElementById("clType"); if (!s) return;
+      if (window._lastClType) { s.value = window._lastClType; s.dispatchEvent(new Event("change")); }
+      s.addEventListener("change", () => { window._lastClType = s.value; });
+      const yt = document.getElementById("clYtUrl"), em = document.getElementById("clEmbedUrl");
+      if (yt) yt.addEventListener("input", () => { if (yt.value && !/(youtube\.com|youtu\.be)/i.test(yt.value) && /^https?:/i.test(yt.value)) { if (em) em.value = yt.value; yt.value = ""; window.setClType("embed"); } });
+    }, 30);
+    return r;
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else setTimeout(init, 0);
 })();
 
