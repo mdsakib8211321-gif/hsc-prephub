@@ -1694,7 +1694,6 @@ main.wrap { max-width: 1200px !important; margin-left: auto !important; margin-r
 /* স্বচ্ছ/ভেদ-করা-দেখা জায়গা ঠিক */
 #modalBackdrop > div { background: var(--card) !important; backdrop-filter: none !important; }
 .card, .section { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-.vp.yt-cover #ytMount { visibility: hidden; }
 
 /* ===== আরও সুন্দর কোর্স কার্ড ও বাটন ===== */
 .cv-card { border-radius: 18px !important; box-shadow: 0 8px 24px rgba(37,99,235,.10) !important; transition: transform .25s ease, box-shadow .25s ease; animation: cvIn .5s ease both; animation-delay: calc(var(--i, 0) * 45ms); }
@@ -1784,6 +1783,18 @@ html[data-theme="dark"] body, body[data-theme="dark"], html[data-theme="dark"] {
 .vp-tabs button.on { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; }
 #vpNote { width: 100%; }
 .cv-card .cv-price { position: absolute; left: 8px; bottom: 8px; top: auto; right: auto; background: #fff; color: #3C3489; padding: 2px 10px; border-radius: 999px; font-size: .78rem; }
+
+/* ===== ফিক্স: গ্লাস বাটন, কালো ডার্ক, আমার কোর্স, স্লাইডার ===== */
+:root:root:root:root:root:root:root:root .vp-tabs button, :root:root:root:root:root:root:root:root .vp-close, :root:root:root:root:root:root:root:root #vpDoneBtn { background: rgba(148,163,184,.16) !important; backdrop-filter: blur(8px); color: var(--ink) !important; border: 1px solid rgba(148,163,184,.32) !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root .vp-tabs button.on { background: rgba(99,102,241,.28) !important; border-color: rgba(99,102,241,.7) !important; }
+#tab-myCourses .cv-row, #tab-myCourses .cv-stack, #tab-myCourses .cv-grid { grid-template-columns: 1fr !important; }
+@media (min-width: 1000px) { #tab-myCourses .cv-row, #tab-myCourses .cv-stack, #tab-myCourses .cv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.ce-ar { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 34px; height: 34px; border-radius: 50% !important; padding: 0 !important; font-size: 1.4rem; line-height: 1; background: rgba(0,0,0,.4) !important; color: #fff !important; border: 0 !important; backdrop-filter: blur(6px); }
+.ce-ar.l { left: 8px; } .ce-ar.r { right: 8px; }
+.ce-dots { z-index: 3; } .ce-dots i { width: 9px; height: 9px; cursor: pointer; }
+html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !important; background-image: none !important; }
+[data-theme="dark"] :is(.card, .section, .ce-card, .cv-card, .cm-card, .stu-stat, .item, .login-box, .cmd-card, .pay-card, .msg-thread, .vp-list, .tabs, #mainNav, header, .stu-banner, .hero, .gm-card, .game-card) { background: #080808 !important; background-image: none !important; border-color: #1c1c1c !important; box-shadow: none !important; }
+[data-theme="dark"] :is(button.secondary, button.ghost, .cv-cats button:not(.on), .subnav button:not(.on), .mnav button:not(.on)) { background: #101010 !important; border-color: #222 !important; }
 </style>
 </head>
 <body>
@@ -7354,20 +7365,22 @@ let ceSliderTimer = null;
       const list = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c));
       clearInterval(ceSliderTimer);
       if (!el || !list.length) return;
+      const many = list.length > 1;
       el.insertAdjacentHTML("afterbegin", `<div class="ce-slider" id="ceSlider" onclick="ceSliderOpen()">
         ${list.map((c, i) => `<div class="ce-slide ${i === 0 ? "on" : ""}" data-cid="${esc(c.id)}">${cthumb(c, "ce-thumb")}<div class="ce-cap"><b>${esc(c.title)}</b><span>${courseProgress(c).pct}% সম্পন্ন · ক্লিক করে খুলুন</span></div></div>`).join("")}
-        ${list.length > 1 ? `<div class="ce-dots">${list.map((c, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>`);
-      if (list.length < 2) return;
-      let idx = 0;
-      ceSliderTimer = setInterval(() => {
-        const box = document.getElementById("ceSlider");
-        if (!box) return clearInterval(ceSliderTimer);
-        if (document.hidden) return;
-        const sl = box.querySelectorAll(".ce-slide"), dt = box.querySelectorAll(".ce-dots i");
-        sl[idx].classList.remove("on"); dt[idx].classList.remove("on");
-        idx = (idx + 1) % sl.length;
-        sl[idx].classList.add("on"); dt[idx].classList.add("on");
-      }, 3000);
+        ${many ? `<button type="button" class="ce-ar l" aria-label="আগের">‹</button><button type="button" class="ce-ar r" aria-label="পরের">›</button><div class="ce-dots">${list.map((c, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>`);
+      if (!many) return;
+      const box = document.getElementById("ceSlider"), sl = [...box.querySelectorAll(".ce-slide")], dt = [...box.querySelectorAll(".ce-dots i")];
+      let idx = 0, moved = false, x0 = 0;
+      const go = n => { sl[idx].classList.remove("on"); dt[idx].classList.remove("on"); idx = (n + sl.length) % sl.length; sl[idx].classList.add("on"); dt[idx].classList.add("on"); };
+      const restart = () => { clearInterval(ceSliderTimer); ceSliderTimer = setInterval(() => { if (!document.getElementById("ceSlider")) return clearInterval(ceSliderTimer); if (!document.hidden) go(idx + 1); }, 3000); };
+      box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; moved = false; }, { passive: true });
+      box.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { moved = true; go(idx + (dx < 0 ? 1 : -1)); restart(); setTimeout(() => { moved = false; }, 350); } }, { passive: true });
+      box.addEventListener("click", e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+      box.querySelector(".ce-ar.l").onclick = e => { e.stopPropagation(); go(idx - 1); restart(); };
+      box.querySelector(".ce-ar.r").onclick = e => { e.stopPropagation(); go(idx + 1); restart(); };
+      dt.forEach((d, n) => { d.onclick = e => { e.stopPropagation(); go(n); restart(); }; });
+      restart();
     } catch (e) { console.error(e); }
   };
 })();
