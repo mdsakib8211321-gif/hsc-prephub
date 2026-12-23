@@ -1660,17 +1660,16 @@ body.stu-notdash #studentView > .hero, body.stu-notdash #studentArea > .stu-bann
 /* ===== পরিষ্কার নেভ ===== */
 #studentTabs, #adminTabs { display: none !important; }
 .mnav { display: flex; gap: 8px; margin: 14px 0 8px; }
-.mnav button { flex: 1 1 0; min-width: 0; padding: 10px 6px; font-size: .88rem; background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
+.mnav button { flex: 1 1 0; min-width: 0; padding: 10px 6px; font-size: .88rem; background: rgba(255,255,255,.45) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink) !important; border: 1px solid rgba(148,163,184,.35) !important; box-shadow: none !important; }
 .mnav button.on { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; }
 .mnav button::before { display: none !important; }
 .subnav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
 .subnav:empty { display: none; }
-.subnav button { padding: 6px 12px; font-size: .82rem; background: var(--line) !important; color: var(--ink) !important; box-shadow: none !important; border: 0 !important; }
+.subnav button { padding: 6px 12px; font-size: .82rem; background: rgba(148,163,184,.18) !important; backdrop-filter: blur(8px); color: var(--ink) !important; box-shadow: none !important; border: 0 !important; }
 .subnav button.on { background: var(--primary) !important; color: #fff !important; }
 .hdr-menu { position: fixed; top: 54px; right: 10px; z-index: 10000; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.25); min-width: 190px; }
 .hdr-menu.hidden { display: none; }
 .hdr-menu button { text-align: left; }
-#chatFab { display: none !important; }
 #studentView:has(#studentArea:not(.hidden)) > .hero { display: none !important; }
 /* কোর্স কার্ড: সুন্দর গ্রিড (মোবাইল + ডেস্কটপ) */
 main.wrap { max-width: 1200px !important; margin-left: auto !important; margin-right: auto !important; }
@@ -1696,6 +1695,26 @@ main.wrap { max-width: 1200px !important; margin-left: auto !important; margin-r
 #modalBackdrop > div { background: var(--card) !important; backdrop-filter: none !important; }
 .card, .section { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 .vp.yt-cover #ytMount { visibility: hidden; }
+
+/* ===== আরও সুন্দর কোর্স কার্ড ও বাটন ===== */
+.cv-card { border-radius: 18px !important; box-shadow: 0 8px 24px rgba(37,99,235,.10) !important; transition: transform .25s ease, box-shadow .25s ease; animation: cvIn .5s ease both; animation-delay: calc(var(--i, 0) * 45ms); }
+.cv-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(124,58,237,.22) !important; }
+.cv-media { overflow: hidden; }
+.cv-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(2,6,23,.45)); pointer-events: none; }
+.cv-media img, .cv-media .cv-thumb { transition: transform .6s ease; }
+.cv-card:hover .cv-media img { transform: scale(1.07); }
+.cv-price, .cv-badge { z-index: 2; font-weight: 800; }
+.cv-body h3 { font-weight: 800; letter-spacing: -.1px; }
+.cv-foot button { border-radius: 12px; font-weight: 700; }
+@keyframes cvIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+button:not(.vp-btn):not(.pw-eye):not(:disabled):active { transform: scale(.97); }
+button { transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
+/* ===== ডার্ক মোড: একদম কালো ===== */
+[data-theme="dark"][data-theme="dark"][data-theme="dark"] { --bg: #000; --bg1: #000; --bg2: #05070d; --bg3: #000; --card: #0a0d14; --line: #1a2130; --ink: #eef2f8; --muted: #9aa7bb; }
+html[data-theme="dark"] body, body[data-theme="dark"], html[data-theme="dark"] { background: #000 !important; background-image: none !important; }
+[data-theme="dark"] .card, [data-theme="dark"] .section, [data-theme="dark"] #modalBackdrop > div { background: #0a0d14 !important; border-color: #1a2130 !important; }
+[data-theme="dark"] header { background: #05070d !important; border-color: #1a2130 !important; }
+[data-theme="dark"] .mnav button:not(.on) { background: rgba(255,255,255,.06) !important; border-color: #1a2130 !important; }
 </style>
 </head>
 <body>
@@ -7180,17 +7199,6 @@ window.runAiCommand = function() {
     if (stu && !stu._w) { window.studentTab = function(tab) { const r = stu.apply(this, arguments); try { sCtl.update && sCtl.update(tab); } catch {} return r; }; window.studentTab._w = 1; }
     if (adm && !adm._w) { window.adminTab = function(tab) { const r = adm.apply(this, arguments); try { aCtl.update && aCtl.update(tab); } catch {} return r; }; window.adminTab._w = 1; }
     sCtl.update && sCtl.update("dashboard"); aCtl.update && aCtl.update("manage");
-    // হেডার ⚙ মেনু
-    const row = q("header .row:last-child"); if (row && !document.getElementById("gearBtn")) {
-      const menu = document.createElement("div"); menu.id = "hdrMenu"; menu.className = "hdr-menu hidden";
-      ["soundBtn", "themeBtn"].forEach(id => { const b = document.getElementById(id); if (b) menu.appendChild(b); });
-      menu.insertAdjacentHTML("beforeend", `<button type="button" class="ghost sm" onclick="goTab('notices')">📢 নোটিশ</button><button type="button" class="ghost sm" onclick="goTab('contact')">✉️ যোগাযোগ (Contact Author)</button><button type="button" class="ghost sm" onclick="window.openStudentChat && openStudentChat()">💬 চ্যাট</button>`);
-      const gear = document.createElement("button"); gear.id = "gearBtn"; gear.type = "button"; gear.className = "ghost sm"; gear.textContent = "⚙"; gear.setAttribute("aria-label", "মেনু");
-      gear.onclick = e => { e.stopPropagation(); menu.classList.toggle("hidden"); };
-      row.insertBefore(gear, document.getElementById("navStudentBtn")); document.body.appendChild(menu);
-      document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== gear) menu.classList.add("hidden"); });
-      menu.addEventListener("click", e => { if (e.target.closest("button")) setTimeout(() => menu.classList.add("hidden"), 50); });
-    }
   }
   window._lastClType = window._lastClType || "";
   window.setClType = function(v) { const s = document.getElementById("clType"); if (!s) return; s.value = v; window._lastClType = v; s.dispatchEvent(new Event("change")); };
@@ -7207,6 +7215,27 @@ window.runAiCommand = function() {
     return r;
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else setTimeout(init, 0);
+})();
+
+
+/* ---- 🎤 ভয়েসে বলে লেখা (ক্লাসের নাম / লেকচার তালিকা) ---- */
+(function() {
+  function dictate(target, btn, append) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return toast("এই ব্রাউজারে ভয়েস চলে না। Chrome (Android) ব্যবহার করুন।", "err");
+    const rc = new SR(); rc.lang = "bn-BD"; rc.interimResults = false; btn.textContent = "🔴";
+    rc.onresult = e => { const t = ((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "").trim(); if (!t) return; target.value = append && target.value.trim() ? target.value.replace(/\s+$/, "") + "\n" + t : t; target.dispatchEvent(new Event("input")); };
+    rc.onerror = e => toast(e.error === "not-allowed" ? "মাইক্রোফোনের অনুমতি দিন।" : "ভয়েস ধরতে পারিনি, আবার চেষ্টা করুন।", "err");
+    rc.onend = () => { btn.textContent = "🎤"; };
+    try { rc.start(); } catch { btn.textContent = "🎤"; }
+  }
+  function addMic(id, append) {
+    const el = document.getElementById(id); if (!el || el.dataset.mic) return; el.dataset.mic = 1;
+    const b = document.createElement("button"); b.type = "button"; b.className = "secondary sm"; b.textContent = "🎤"; b.title = "বলে লিখুন";
+    b.style.cssText = "margin-top:6px"; b.onclick = () => dictate(el, b, append);
+    el.insertAdjacentElement("afterend", b);
+  }
+  ["openAddClassModal", "openBulkClassModal"].forEach(n => { const f = window[n]; if (!f) return; window[n] = function() { const r = f.apply(this, arguments); setTimeout(() => { addMic("clTitle", false); addMic("bulkText", true); }, 60); return r; }; });
 })();
 
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
