@@ -1715,6 +1715,75 @@ html[data-theme="dark"] body, body[data-theme="dark"], html[data-theme="dark"] {
 [data-theme="dark"] .card, [data-theme="dark"] .section, [data-theme="dark"] #modalBackdrop > div { background: #0a0d14 !important; border-color: #1a2130 !important; }
 [data-theme="dark"] header { background: #05070d !important; border-color: #1a2130 !important; }
 [data-theme="dark"] .mnav button:not(.on) { background: rgba(255,255,255,.06) !important; border-color: #1a2130 !important; }
+
+/* ===== নেভ বাটন (গ্লাস) — জোরালো ===== */
+:root:root:root:root:root:root:root:root .mnav button { background: rgba(148,163,184,.14) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink) !important; border: 1px solid rgba(148,163,184,.30) !important; box-shadow: none !important; border-radius: 14px !important; font-weight: 700; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; white-space: nowrap; font-size: .82rem !important; padding: 8px 4px !important; }
+:root:root:root:root:root:root:root:root .mnav button.on { background: linear-gradient(135deg, rgba(37,99,235,.92), rgba(124,58,237,.92)) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 16px rgba(79,70,229,.35) !important; }
+:root:root:root:root:root:root:root:root .subnav button { background: rgba(148,163,184,.14) !important; border: 1px solid rgba(148,163,184,.30) !important; color: var(--ink) !important; box-shadow: none !important; border-radius: 999px !important; }
+:root:root:root:root:root:root:root:root .subnav button.on { background: linear-gradient(135deg, rgba(37,99,235,.92), rgba(124,58,237,.92)) !important; color: #fff !important; border-color: transparent !important; }
+/* ===== কোর্স: উপরে ছবি, পাশাপাশি ===== */
+:root:root:root:root:root:root:root:root .cv-row, :root:root:root:root:root:root:root:root .cv-stack, :root:root:root:root:root:root:root:root .cv-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; overflow: visible !important; align-items: stretch; }
+@media (min-width: 700px) { :root:root:root:root:root:root:root:root .cv-row, :root:root:root:root:root:root:root:root .cv-stack, :root:root:root:root:root:root:root:root .cv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; } }
+@media (min-width: 1000px) { :root:root:root:root:root:root:root:root .cv-row, :root:root:root:root:root:root:root:root .cv-stack, :root:root:root:root:root:root:root:root .cv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+:root:root:root:root:root:root:root:root .cv-card, :root:root:root:root:root:root:root:root .cv-row > .cv-card { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; grid-template-areas: none !important; max-width: none !important; flex: none !important; border-radius: 18px !important; }
+:root:root:root:root:root:root:root:root .cv-card .cv-media { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; grid-area: auto !important; min-height: 0 !important; }
+:root:root:root:root:root:root:root:root .cv-card .cv-body, :root:root:root:root:root:root:root:root .cv-card .cv-foot { grid-area: auto !important; }
+@media (max-width: 699px) { .cv-card .cv-body .cm-chips, .cv-card .cv-body > p { display: none !important; } .cv-card .cv-body h3 { font-size: .9rem !important; } }
+/* ===== মেসেজ থ্রেড ===== */
+.msg-thread { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+.msg-thread summary { display: flex; gap: 10px; align-items: center; padding: 10px 12px; cursor: pointer; list-style: none; }
+.msg-thread summary::-webkit-details-marker { display: none; }
+.mt-av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed); flex: none; }
+.mt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mt-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-snip { opacity: .8; }
+.mt-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.mt-badge { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: .75rem; font-weight: 800; }
+.mt-body { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); }
+.mb { max-width: 82%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; word-break: break-word; }
+.mb small { display: block; opacity: .65; font-size: .7rem; margin-top: 3px; }
+.mb.in { align-self: flex-start; background: rgba(148,163,184,.18); border-bottom-left-radius: 4px; }
+.mb.out { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; border-bottom-right-radius: 4px; }
+.mb.out a { color: #fff; }
+.mb-reply { display: flex; gap: 6px; }
+.mb-reply input { flex: 1; }
+.mt-foot { text-align: right; }
+/* ===== পেমেন্ট ===== */
+.pay-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.pay-sum > div { background: linear-gradient(135deg, rgba(37,99,235,.14), rgba(124,58,237,.14)); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+.pay-sum span { display: block; font-size: .72rem; opacity: .75; }
+.pay-sum b { font-size: 1.1rem; }
+.pay-card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid #94a3b8; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.pay-card.ok, .card.pay-ok { border-left-color: #16a34a; }
+.pay-card.wait, .card.pay-wait { border-left-color: #f59e0b; }
+.pay-card.no, .card.pay-no { border-left-color: #ef4444; }
+.pc-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.pc-st { font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.pc-amt { font-size: 1.25rem; font-weight: 800; margin: 4px 0; }
+.pc-amt small { font-size: .75rem; font-weight: 500; opacity: .8; }
+.pc-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .78rem; opacity: .8; }
+.pc-note { margin-top: 6px; font-size: .78rem; background: rgba(245,158,11,.14); padding: 6px 8px; border-radius: 8px; }
+
+/* ===== নিচের মেনু (মোবাইল), স্ট্রিক, স্কেলেটন, ভিডিও ট্যাব ===== */
+@media (max-width: 699px) {
+  #mainNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 4px; background: var(--card); border-top: 1px solid var(--line); }
+  :root:root:root:root:root:root:root:root #mainNav button { flex-direction: column; min-height: 52px; font-size: .72rem !important; border: 0 !important; background: transparent !important; border-radius: 12px !important; gap: 0; box-shadow: none !important; backdrop-filter: none; }
+  :root:root:root:root:root:root:root:root #mainNav button span { font-size: 1.35rem; line-height: 1.2; }
+  :root:root:root:root:root:root:root:root #mainNav button.on { background: rgba(99,102,241,.16) !important; color: var(--primary) !important; box-shadow: none !important; }
+  body { padding-bottom: 72px; }
+  #chatFab { bottom: 84px !important; }
+}
+.streak-pill { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: .85rem; margin-bottom: 10px; background: rgba(148,163,184,.18); }
+.streak-pill.on { background: rgba(245,158,11,.18); color: #b45309; }
+[data-theme="dark"] .streak-pill.on { color: #fbbf24; }
+.skel { height: 90px; border-radius: 14px; margin-bottom: 10px; background: linear-gradient(90deg, rgba(148,163,184,.15) 25%, rgba(148,163,184,.3) 50%, rgba(148,163,184,.15) 75%); background-size: 200% 100%; animation: skl 1.2s linear infinite; }
+.skel.s2 { height: 50px; width: 60%; }
+@keyframes skl { to { background-position: -200% 0; } }
+.vp-tabs { display: flex; gap: 6px; margin: 10px 0; overflow-x: auto; }
+.vp-tabs button { flex: none; padding: 7px 14px; border-radius: 999px; font-size: .85rem; background: rgba(148,163,184,.16) !important; color: var(--ink) !important; border: 1px solid rgba(148,163,184,.3) !important; box-shadow: none !important; }
+.vp-tabs button.on { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; }
+#vpNote { width: 100%; }
+.cv-card .cv-price { position: absolute; left: 8px; bottom: 8px; top: auto; right: auto; background: #fff; color: #3C3489; padding: 2px 10px; border-radius: 999px; font-size: .78rem; }
 </style>
 </head>
 <body>
@@ -1800,7 +1869,7 @@ html[data-theme="dark"] body, body[data-theme="dark"], html[data-theme="dark"] {
           <div class="stu-stat" style="--i:2"><span class="si">📈</span><b id="stPct" class="pc">0</b><small>গড় অগ্রগতি</small></div>
           <div class="stu-stat" style="--i:3"><span class="si">🛍</span><b id="stAll">0</b><small>মোট কোর্স</small></div>
         </div><div id="dashExtra"></div></div>
-      <div id="tab-courses" class="hidden"></div>
+      <div id="tab-courses" class="hidden"><div class="skel"></div><div class="skel s2"></div><div class="skel"></div></div>
       <div id="tab-myCourses" class="hidden"></div>
       <div id="tab-quizzes" class="hidden"></div>
       <div id="tab-notices" class="hidden"></div>
@@ -3290,7 +3359,9 @@ function vpShellMarkup(wm) {
       <button class="vp-close" onclick="closeModal()">✕ বন্ধ করুন · ক্লাস তালিকায় ফিরুন</button>
       <button class="secondary sm" id="vpDoneBtn" onclick="toggleCurrentDone()">✅ ক্লাস সম্পন্ন চিহ্নিত করুন</button>
     </div>
-    <div id="vpPdfs"></div>
+    <div class="vp-tabs" id="vpTabs"><button type="button" class="on" data-t="vpClassList">📚 ক্লাস তালিকা</button><button type="button" data-t="vpPdfs">📄 PDF</button><button type="button" data-t="vpNoteBox">📝 নোট</button></div>
+    <div id="vpPdfs" class="hidden"></div>
+    <div id="vpNoteBox" class="hidden"><textarea id="vpNote" rows="5" placeholder="এই ক্লাসের নোট লিখুন (এই ফোনেই সেভ থাকবে)"></textarea></div>
     <div class="vp-status"><span id="playerStatus">ভিডিও প্রস্তুত</span><span>Space/K = Play·Pause · F = Fullscreen · ←/→ = ৫s · J/L = ১০s · M = Mute</span></div>
     <div id="vpClassList" class="vp-list"></div>
   </div>`;
@@ -3536,8 +3607,22 @@ window.submitPayment = function(cid) {
 };
 
 function renderStudentPayments() {
-  const rows = db.payments.filter(p => p.studentId === currentStudent.id);
-  document.getElementById("tab-payments").innerHTML = `<div class="card"><h3>পেমেন্ট ইতিহাস</h3>${rows.length ? rows.map(p => `<div class="item"><b>${esc(p.courseTitle)}</b> · ${money(p.amount)}<br><small>TrxID: ${esc(p.transaction)}${p.couponCode ? ` · 🎟 ${esc(p.couponCode)} (−${money(p.discount)})` : ""} · স্ট্যাটাস: <span class="pill ${p.status.toLowerCase()}">${p.status}</span></small></div>`).join("") : '<div class="empty">কোনো পেমেন্ট নেই।</div>'}</div>`;
+  const rows = db.payments.filter(p => p.studentId === currentStudent.id).slice().reverse();
+  const ok = rows.filter(p => p.status === "Approved"), wait = rows.filter(p => p.status === "Pending");
+  const total = ok.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+  const ST = { Approved: ["✅", "অনুমোদিত", "ok"], Pending: ["⏳", "যাচাই চলছে", "wait"], Rejected: ["❌", "বাতিল", "no"] };
+  document.getElementById("tab-payments").innerHTML = `
+    <div class="pay-sum">
+      <div><span>মোট পরিশোধ</span><b>${money(total)}</b></div>
+      <div><span>অনুমোদিত</span><b>${ok.length}</b></div>
+      <div><span>অপেক্ষায়</span><b>${wait.length}</b></div></div>
+    ${rows.length ? rows.map(p => { const st = ST[p.status] || ["•", p.status, "wait"]; return `
+      <div class="pay-card ${st[2]}">
+        <div class="pc-top"><b>${esc(p.courseTitle)}</b><span class="pc-st">${st[0]} ${st[1]}</span></div>
+        <div class="pc-amt">${money(p.amount)}${p.couponCode ? ` <small>🎟 ${esc(p.couponCode)} (−${money(p.discount)})</small>` : ""}</div>
+        <div class="pc-meta"><span>TrxID: <code>${esc(p.transaction)}</code></span>${p.date ? `<span>${fmtDT(p.date)}</span>` : ""}</div>
+        ${p.status === "Pending" ? '<div class="pc-note">অ্যাডমিন যাচাই করলে কোর্স আনলক হবে।</div>' : ""}
+      </div>`; }).join("") : '<div class="empty">কোনো পেমেন্ট নেই।</div>'}`;
 }
 
 function renderStudentContact() {
@@ -5888,7 +5973,9 @@ function renderDashboard() {
     : `<div class="card dash-cont"><h3>🚀 শুরু করুন</h3><p class="muted" style="margin:0 0 10px">এখনো কোনো কোর্সে এনরোল করেননি। ফ্রি কোর্স থেকেও শুরু করতে পারেন।</p><button onclick="goTab('courses')">🛍 কোর্স দেখুন</button></div>`;
   const prog = info.slice().sort((a, b) => b.pr.pct - a.pr.pct).map(x => `<div class="dash-row" onclick="openMyCourse('${x.c.id}')"><div class="row between"><b>${esc(x.c.title)}</b><small class="muted">${x.pr.pct}%</small></div><div class="prog-bar"><span style="width:${x.pr.pct}%"></span></div></div>`).join("");
   const tiles = [["courses", "🛍", "সব কোর্স"], ["myCourses", "🎓", "আমার কোর্স"], ["quizzes", "📝", "MCQ পরীক্ষা"], ["notices", "📢", "নোটিশ"], ["games", "🎮", "গেম"], ["contact", "✉️", "যোগাযোগ"]].map(([t, i, l]) => `<button type="button" class="secondary dash-tile" onclick="goTab('${t}')"><span>${i}</span>${l}</button>`).join("");
-  el.innerHTML = `<div class="card cmd-card" onclick="openAiCommand()"><div><b>🤖 AI কমান্ড</b><div class="muted small">বলুন বা লিখুন: “পরের ক্লাস”, “টাইমার ২৫ মিনিট”, “কুইজ”, “আমার অগ্রগতি”…</div></div><button type="button">খুলুন</button></div>` + cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}</div>` : "") + "";
+  const days = new Set(Object.values((myProgress() || {}).done || {}).map(d => String(d).slice(0, 10))); let streak = 0;
+  for (let d = new Date(); ; d.setDate(d.getDate() - 1)) { const k = d.toISOString().slice(0, 10); if (days.has(k)) streak++; else if (streak || d.toDateString() !== new Date().toDateString()) break; }
+  el.innerHTML = `<div class="streak-pill ${streak ? "on" : ""}">🔥 ${streak ? toBn(streak) + " দিনের স্ট্রিক" : "আজ একটা ক্লাস করে স্ট্রিক শুরু করুন"}</div><div class="card cmd-card" onclick="openAiCommand()"><div><b>🤖 AI কমান্ড</b><div class="muted small">বলুন বা লিখুন: “পরের ক্লাস”, “টাইমার ২৫ মিনিট”, “কুইজ”, “আমার অগ্রগতি”…</div></div><button type="button">খুলুন</button></div>` + cont + (prog ? `<div class="card"><h3 style="margin:0 0 10px">📊 আমার অগ্রগতি</h3>${prog}</div>` : "") + "";
 }
 // ---- অ্যাডমিন: রোবট ট্যাব ----
 let rbEditId = null, rbImg = "";
@@ -6869,22 +6956,33 @@ window.deleteMsg = function(mid) {
   saveDB(); renderAdminMessages(); refreshAdminStats(); toast("বার্তা মুছে ফেলা হয়েছে", "ok");
 };
 
+const msgOpen = new Set();
 function renderAdminMessages() {
   fillAdminMsgTargets();
-  const list = db.messages.filter(m => !m.toAll).reverse();
-  document.getElementById("adminMessagesList").innerHTML = list.length ? list.map(m => m.from === "admin" ? `
-    <div class="card item msg-out">
-      <div class="row between"><b>📤 আপনি → ${esc(m.studentName)} (${esc(m.email)})</b><span class="muted small">${fmtDT(m.date)}</span></div>
-      <div style="white-space:pre-wrap;margin-top:4px">${esc(m.message)}</div>
-      <div class="row" style="margin-top:6px"><button class="ghost sm" onclick="deleteMsg('${m.id}')">🗑 মুছুন</button></div>
-    </div>` : `
-    <div class="card item msg-in">
-      <div class="row between"><b>📥 ${esc(m.studentName)} (${esc(m.email)})</b><span class="muted small">${fmtDT(m.date)}</span></div>
-      <div style="white-space:pre-wrap;margin-top:4px">${esc(m.message)}</div>
-      ${m.reply ? `<div style="margin-top:4px"><b style="color:var(--green)">উত্তর:</b> ${esc(m.reply)}</div>` : `<div class="row" style="margin-top:6px"><input id="rep_${m.id}" placeholder="উত্তর লিখুন"><button class="sm" onclick="replyMsg('${m.id}')">রিপ্লাই</button></div>`}
-      <div class="row" style="margin-top:6px"><button class="ghost sm" onclick="deleteMsg('${m.id}')">🗑 মুছুন</button></div>
-    </div>`).join("") : '<div class="empty">কোনো বার্তা নেই।</div>';
+  const box = document.getElementById("adminMessagesList");
+  const by = new Map();
+  db.messages.filter(m => !m.toAll).forEach(m => { const k = m.studentId || m.email; if (!by.has(k)) by.set(k, { k, name: m.studentName, email: m.email, list: [] }); by.get(k).list.push(m); });
+  const threads = [...by.values()].map(t => { t.list.sort((a, b) => new Date(a.date) - new Date(b.date)); t.last = t.list[t.list.length - 1]; t.pending = t.list.filter(m => m.from !== "admin" && !m.reply).length; return t; })
+    .sort((a, b) => (b.pending > 0) - (a.pending > 0) || new Date(b.last.date) - new Date(a.last.date));
+  if (!threads.length) { box.innerHTML = '<div class="empty">কোনো বার্তা নেই।</div>'; return; }
+  const snip = t => { const x = t.last; return esc(String(x.reply && x.from !== "admin" ? "↩ " + x.reply : x.message).slice(0, 60)); };
+  box.innerHTML = threads.map(t => `<details class="msg-thread" data-k="${esc(t.k)}" ${msgOpen.has(t.k) ? "open" : ""}>
+    <summary><span class="mt-av">${esc((t.name || "?").trim().charAt(0).toUpperCase())}</span>
+      <span class="mt-main"><b>${esc(t.name)}</b><small class="muted">${esc(t.email)}</small><small class="mt-snip">${snip(t)}</small></span>
+      <span class="mt-meta">${t.pending ? `<span class="mt-badge">${t.pending}</span>` : ""}<small class="muted">${fmtDT(t.last.date)}</small></span></summary>
+    <div class="mt-body">${t.list.map(m => m.from === "admin"
+      ? `<div class="mb out"><div>${esc(m.message)}</div><small>${fmtDT(m.date)} <a href="#" onclick="deleteMsg('${m.id}');return false">🗑</a></small></div>`
+      : `<div class="mb in"><div>${esc(m.message)}</div><small>${fmtDT(m.date)} <a href="#" onclick="deleteMsg('${m.id}');return false">🗑</a></small></div>` +
+        (m.reply ? `<div class="mb out"><div>${esc(m.reply)}</div><small>আপনার উত্তর</small></div>` : `<div class="mb-reply"><input id="rep_${m.id}" placeholder="উত্তর লিখুন"><button class="sm" onclick="replyMsg('${m.id}')">পাঠান</button></div>`)).join("")}
+      <div class="mt-foot"><button class="ghost sm" onclick="deleteThread('${esc(t.k)}')">🗑 পুরো কথোপকথন মুছুন</button></div></div></details>`).join("");
+  box.querySelectorAll("details.msg-thread").forEach(d => d.addEventListener("toggle", () => { d.open ? msgOpen.add(d.dataset.k) : msgOpen.delete(d.dataset.k); }));
 }
+window.deleteThread = function(k) {
+  const n = db.messages.filter(m => !m.toAll && (m.studentId || m.email) === k).length;
+  if (!n || !confirm(n + "টি বার্তা মুছে ফেলবেন?")) return;
+  db.messages = db.messages.filter(m => m.toAll || (m.studentId || m.email) !== k);
+  saveDB(); renderAdminMessages(); refreshAdminStats(); toast("মুছে ফেলা হয়েছে", "ok");
+};
 
 window.replyMsg = function(mid) {
   const rep = document.getElementById("rep_" + mid)?.value.trim();
@@ -7238,6 +7336,13 @@ window.runAiCommand = function() {
   ["openAddClassModal", "openBulkClassModal"].forEach(n => { const f = window[n]; if (!f) return; window[n] = function() { const r = f.apply(this, arguments); setTimeout(() => { addMic("clTitle", false); addMic("bulkText", true); }, 60); return r; }; });
 })();
 
+/* ---- ভিডিও পেজ ট্যাব + নোট ---- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("#vpTabs button"); if (!b) return;
+  document.querySelectorAll("#vpTabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["vpClassList", "vpPdfs", "vpNoteBox"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", id !== b.dataset.t); });
+  if (b.dataset.t === "vpNoteBox") { const n = document.getElementById("vpNote"), cl = activeVideoContext && activeVideoContext.cl; if (n && cl) { try { n.value = lsGet("hsc_note_" + cl.id) || ""; } catch {} n.oninput = () => { try { lsSet("hsc_note_" + cl.id, n.value); } catch {} }; } }
+});
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
 let ceSliderTimer = null;
 (function() {
