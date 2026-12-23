@@ -487,6 +487,20 @@ async function lookupGeo(ip) {
 function activeSessions(studentId) {
   return Object.values(sessions).filter((x) => x.role === "student" && x.studentId === studentId && x.exp > Date.now());
 }
+/* ডেটাবেস হালকা রাখতে পুরোনো জিনিস নিজে-নিজে মুছে যায় */
+async function pruneOldData() {
+  try {
+    const now = Date.now(), d45 = now - 45 * 864e5, d30 = now - 30 * 864e5;
+    const before = state.messages.length + state.payments.length + state.quizResults.length;
+    state.messages = state.messages.filter((m) => { const t = Date.parse(m.date || ""); return !t || t >= d45; });                    // ৪৫ দিনের পুরোনো মেসেজ
+    state.payments = state.payments.filter((p) => { if (p.status !== "Rejected") return true; const t = Date.parse(p.date || ""); return !t || t >= d30; });   // ৩০ দিনের পুরোনো বাতিল পেমেন্ট
+    const seen = new Map(), keep = [];
+    for (let i = state.quizResults.length - 1; i >= 0; i--) { const r = state.quizResults[i], k = r.studentId + "|" + r.quizId, n = (seen.get(k) || 0) + 1; seen.set(k, n); if (n <= 3) keep.push(r); }   // প্রতি কুইজে শেষ ৩টি ফল
+    state.quizResults = keep.reverse();
+    if (state.messages.length + state.payments.length + state.quizResults.length !== before) { state.rev += 1; await saveState(); console.log("pruneOldData: পুরোনো ডেটা মুছেছে"); }
+  } catch (e) { console.error("prune", e.message); }
+}
+setTimeout(pruneOldData, 20000); setInterval(pruneOldData, 24 * 3600 * 1000).unref();
 const LOG_KEEP_MS = 7 * 864e5;   // লগইন ইতিহাস ৭ দিন পর নিজে-নিজে মুছে যাবে
 function purgeLoginLog() {
   const cut = Date.now() - LOG_KEEP_MS, n = loginLog.length;
