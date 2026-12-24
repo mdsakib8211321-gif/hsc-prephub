@@ -1846,6 +1846,21 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 html:root:root:root:root:root:root:root:root:root:root .mnav button, html:root:root:root:root:root:root:root:root:root:root .subnav button, html:root:root:root:root:root:root:root:root:root:root header button:not(.active), html:root:root:root:root:root:root:root:root:root:root button.ghost, html:root:root:root:root:root:root:root:root:root:root button.secondary:not(.modal-x):not(.vp-btn), html:root:root:root:root:root:root:root:root:root:root button.shutter, html:root:root:root:root:root:root:root:root:root:root .stu-banner button, html:root:root:root:root:root:root:root:root:root:root .admin-hero button, html:root:root:root:root:root:root:root:root:root:root #adminView .row > button.ghost { background: rgba(148,163,184,.14) !important; color: var(--ink) !important; border: 1px solid rgba(148,163,184,.32) !important; box-shadow: none !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 html:root:root:root:root:root:root:root:root:root:root .mnav button.on, html:root:root:root:root:root:root:root:root:root:root .subnav button.on, html:root:root:root:root:root:root:root:root:root:root header button.active { background: rgba(99,102,241,.30) !important; border-color: rgba(99,102,241,.75) !important; color: var(--ink) !important; }
 html:root:root:root:root:root:root:root:root:root:root header button.sm, html:root:root:root:root:root:root:root:root:root:root header button.ghost { -webkit-text-fill-color: currentColor !important; }
+
+/* ===== কোর্স: লাল থিম + কম্বো মোজাইক ===== */
+:root:root:root:root:root:root:root:root:root:root .cv-card, :root:root:root:root:root:root:root:root:root:root .ce-card { border-top: 3px solid #dc2626 !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-price, :root:root:root:root:root:root:root:root:root:root .cchip.price { background: #dc2626 !important; color: #fff !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-foot button, :root:root:root:root:root:root:root:root:root:root .ce-go { background: #dc2626 !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-foot button.secondary, :root:root:root:root:root:root:root:root:root:root .cv-foot .ghost { background: rgba(220,38,38,.12) !important; color: #dc2626 !important; }
+:root:root:root:root:root:root:root:root:root:root .ce-card .prog-bar > span, :root:root:root:root:root:root:root:root:root:root .cv-card .prog-bar > span { background: #dc2626 !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-cats button.on { background: #dc2626 !important; color: #fff !important; }
+.cthumb.mosaic { display: grid; gap: 2px; overflow: hidden; }
+.cthumb.mosaic.m1 { grid-template-columns: 1fr; }
+.cthumb.mosaic.m2 { grid-template-columns: 1fr 1fr; }
+.cthumb.mosaic.m3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.cthumb.mosaic.m3 img:first-child { grid-row: span 2; }
+.cthumb.mosaic.m4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.cthumb.mosaic img { width: 100% !important; height: 100% !important; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -2821,10 +2836,15 @@ function updateStudentBanner() {
 
 // ---------- course card helpers ----------
 function cthumb(c, cls) {
+  if (c.isCombo && !c.thumb) {   // কম্বো: ভেতরের কোর্সগুলোর ছবি একসাথে
+    const imgs = (c.comboIds || []).map(id => db.courses.find(x => x.id === id)).filter(x => x && x.thumb).slice(0, 4);
+    if (imgs.length) return `<div class="cthumb mosaic m${imgs.length} ${cls || ""}">${imgs.map(x => `<img src="${esc(x.thumb)}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>`;
+  }
   return `<div class="cthumb ${cls || ""}"><span class="cthumb-ph">📘</span>${c.thumb ? `<img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>`;
 }
 function priceLabel(c) { return Number(c.price) > 0 ? money(c.price) : "ফ্রি"; }
 function courseCounts(c) {
+  if (c.isCombo) { const t = { ch: 0, cl: 0 }; (c.comboIds || []).forEach(id => { const x = db.courses.find(y => y.id === id); if (x) { const k = courseCounts(x); t.ch += k.ch; t.cl += k.cl; } }); return t; }
   const chs = c.chapters || [];
   return { ch: chs.length, cl: chs.reduce((n, x) => n + (x.classes || []).length, 0) };
 }
@@ -4107,7 +4127,7 @@ function renderAdminCourses() {
         ${cthumb(c, "cm-thumb")}
         <div class="cm-info">
           <h3><span class="chev">▶</span> ${esc(c.title)}</h3>
-          <div class="cm-chips"><span class="cchip price">${priceLabel(c)}</span>${c.isCombo ? '<span class="cchip">🎁 কম্বো</span>' : ""}${c.category ? `<span class="cchip">🗂 ${esc(c.category)}</span>` : ""}<span class="cchip">📁 ${chs.length}টি চ্যাপ্টার</span><span class="cchip">🎬 ${clsCount}টি ক্লাস</span>${c.draft ? '<span class="cchip draft">📝 ড্রাফট · ছাত্ররা দেখবে না</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}${(c.materials || []).length ? '<span class="cchip">📎 ' + c.materials.length + 'টি ম্যাটেরিয়াল</span>' : ''}${(robotFor(c) || null) ? '<span class="cchip">🤖 ' + esc(robotFor(c).name) + '</span>' : ''}</div>
+          <div class="cm-chips"><span class="cchip price">${priceLabel(c)}</span>${c.isCombo ? '<span class="cchip">🎁 কম্বো</span>' : ""}${c.category ? `<span class="cchip">🗂 ${esc(c.category)}</span>` : ""}<span class="cchip">📁 ${courseCounts(c).ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${courseCounts(c).cl}টি ক্লাস</span>${c.draft ? '<span class="cchip draft">📝 ড্রাফট · ছাত্ররা দেখবে না</span>' : '<span class="cchip ok">🌐 পাবলিশড</span>'}${(c.materials || []).length ? '<span class="cchip">📎 ' + c.materials.length + 'টি ম্যাটেরিয়াল</span>' : ''}${(robotFor(c) || null) ? '<span class="cchip">🤖 ' + esc(robotFor(c).name) + '</span>' : ''}</div>
         </div>
       </div>
       ${isOpen ? `<div class="cm-body">
