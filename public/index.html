@@ -7587,5 +7587,33 @@ try {
   
 } catch (e) {}
 </script>
+<style>
+/* ===== course card (red), transparent nav, mature effects ===== */
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card{background:#1f1f1f!important;color:#f5f5f5!important;border:1.5px solid #353535!important;border-top:4px solid #dc2626!important;border-radius:18px!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card :is(h3){color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .muted{color:#a3a3a3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cchip:not(.price){background:#2a2a2a!important;color:#d4d4d4!important;border-color:#3a3a3a!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cthumb:not(.mosaic){background:#f7c1c1!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card.tone1 .cthumb:not(.mosaic){background:#b5d4f4!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card.tone2 .cthumb:not(.mosaic){background:#c0dd97!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card.tone3 .cthumb:not(.mosaic){background:#fac775!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-price{position:absolute!important;left:12px!important;bottom:12px!important;top:auto!important;right:auto!important;z-index:2;background:#dc2626!important;color:#fff!important;border-radius:99px!important;padding:4px 16px!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-badge{position:absolute!important;right:10px!important;top:10px!important;bottom:auto!important;left:auto!important;z-index:2}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .prog-bar>span{background:#dc2626!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-foot button{background:#dc2626!important;color:#fff!important;border:0!important;box-shadow:none!important;width:100%}
+/* transparent buttons */
+:root:root:root:root:root:root:root:root:root:root:root:root :is(.mnav,.subnav,header) button{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root :is(.mnav,.subnav,header) button:is(.on,.active){border:2px solid var(--primary)!important;color:var(--primary)!important}
+/* cut-off last button */
+:root:root:root:root:root:root:root:root:root:root:root:root .mnav:not(.hidden){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .mnav button{width:100%!important;min-width:0!important;white-space:normal!important}
+/* mature effects */
+:root:root:root:root:root:root:root:root:root:root:root:root button .rip{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card,.cv-card button,.theme-swatch,header button,.mnav button,.subnav button),:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card .cv-price,.cv-card .cthumb img){animation:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card,.cv-card .cthumb img,.theme-swatch:hover){transform:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cthumb::after{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card button,.theme-swatch,header button,.mnav button,.subnav button){transition:transform .15s ease,opacity .15s ease!important}
+:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card button,.theme-swatch,header button,.mnav button,.subnav button):active{transform:scale(.97)!important;opacity:.85}
+</style>
 </body>
 </html>
