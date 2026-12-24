@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light">
+<html lang="bn" data-theme="light"><script>try{var _t=localStorage.getItem("hsc_theme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1797,8 +1797,8 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 [data-theme="dark"] :is(button.secondary, button.ghost, .cv-cats button:not(.on), .subnav button:not(.on), .mnav button:not(.on)) { background: #101010 !important; border-color: #222 !important; }
 
 /* ===== ফ্ল্যাট ডিজাইন (মকআপের মতো) ===== */
-:root:root:root:root:root:root:root:root:root { --fl-b: #e5e7eb; --fl-n: #f1f2f5; --fl-i: #3C3489; }
-[data-theme="dark"][data-theme="dark"][data-theme="dark"][data-theme="dark"] { --fl-b: #1a2130; --fl-n: #10141d; --fl-i: #6d64d8; }
+:root:root:root:root:root:root:root:root:root { --fl-b: #e5e7eb; --fl-n: #f1f2f5; --fl-i: #3C3489; --primary: #4f46e5; --primary2: #4f46e5; --accent: #4f46e5; --ca: #4f46e5; --cb: #4f46e5; --cs: rgba(79,70,229,.10); }
+:root:root:root:root:root:root:root:root:root[data-theme="dark"], body[data-theme="dark"] { --fl-b: #1a2130; --fl-n: #10141d; --fl-i: #6d64d8; --primary: #7c75f0; --primary2: #7c75f0; --accent: #7c75f0; --ca: #7c75f0; --cb: #7c75f0; --cs: rgba(124,117,240,.14); }
 :root:root:root:root:root:root:root:root:root body { background: #f6f6f8 !important; background-image: none !important; }
 :root:root:root:root:root:root:root:root:root .card, :root:root:root:root:root:root:root:root:root .section, :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-stat, :root:root:root:root:root:root:root:root:root .dash-row, :root:root:root:root:root:root:root:root:root .ce-card, :root:root:root:root:root:root:root:root:root .cm-card, :root:root:root:root:root:root:root:root:root .msg-thread, :root:root:root:root:root:root:root:root:root .pay-card { background: var(--card) !important; border: 0.5px solid var(--fl-b) !important; border-radius: 12px !important; box-shadow: none !important; }
 :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-banner * { color: var(--ink) !important; }
@@ -1808,7 +1808,6 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 :root:root:root:root:root:root:root:root:root .cv-card .cv-body h3 { font-weight: 500 !important; }
 :root:root:root:root:root:root:root:root:root .cv-foot button { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; border-radius: 8px !important; font-weight: 400 !important; }
 :root:root:root:root:root:root:root:root:root .dash-cont { background: rgba(83,74,183,.10) !important; border-color: transparent !important; }
-:root:root:root:root:root:root:root:root:root button:not(.secondary):not(.ghost):not(.danger):not(.success):not(.linklike):not(.vp-btn):not(.pw-eye):not(.modal-x):not(.ce-ar):not(.cv-foot button):not(.mnav button):not(.subnav button):not(.vp-tabs button):not(.vp-close):not(#vpDoneBtn):not(.cv-cats button):not(:disabled) { background: var(--fl-i) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; border-radius: 10px !important; }
 :root:root:root:root:root:root:root:root:root .cv-foot .secondary, :root:root:root:root:root:root:root:root:root .secondary:not(.modal-x):not(.vp-btn), :root:root:root:root:root:root:root:root:root .ghost:not(.vp-btn) { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
 :root:root:root:root:root:root:root:root:root .vp-tabs button, :root:root:root:root:root:root:root:root:root .vp-close, :root:root:root:root:root:root:root:root:root #vpDoneBtn, :root:root:root:root:root:root:root:root:root .subnav button { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
 :root:root:root:root:root:root:root:root:root .vp-tabs button.on, :root:root:root:root:root:root:root:root:root .subnav button.on { background: var(--fl-i) !important; color: #fff !important; }
@@ -1817,6 +1816,31 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 :root:root:root:root:root:root:root:root:root .streak-pill { background: var(--fl-n); }
 :root:root:root:root:root:root:root:root:root .prog-bar > span { background: #534AB7 !important; }
 :root:root:root:root:root:root:root:root:root[data-theme="dark"] body, :root:root:root:root:root:root:root:root:root body[data-theme="dark"], :root:root:root:root:root:root:root:root:root[data-theme="dark"] { background: #000 !important; }
+
+/* ===== একরঙা, কোর্স ছবি, বন্ধ/খোলা ফিক্স ===== */
+:root:root:root:root:root:root:root:root:root [class*="tone"] { --ca: var(--primary); --cb: var(--primary); --cs: rgba(99,102,241,.10); }
+:root:root:root:root:root:root:root:root:root .ce-go, :root:root:root:root:root:root:root:root:root .ce-card button { background: var(--fl-i) !important; color: #fff !important; box-shadow: none !important; border: 0 !important; }
+:root:root:root:root:root:root:root:root:root .ce-card button.secondary, :root:root:root:root:root:root:root:root:root .ce-card button.ghost { background: var(--fl-n) !important; color: var(--ink) !important; }
+:root:root:root:root:root:root:root:root:root header button.active, :root:root:root:root:root:root:root:root:root .tabs button.active { background: var(--fl-i) !important; color: #fff !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root .cv-section.is-closed .cv-row, :root:root:root:root:root:root:root:root:root .cv-section.is-closed .cv-stack, :root:root:root:root:root:root:root:root:root .cv-section.is-closed .cv-grid, :root:root:root:root:root:root:root:root:root .cv-section.is-closed .cm-list { display: none !important; }
+:root:root:root:root:root:root:root:root:root .ce-head { display: block !important; }
+:root:root:root:root:root:root:root:root:root .ce-media { position: relative; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+:root:root:root:root:root:root:root:root:root .ce-media .ce-thumb, :root:root:root:root:root:root:root:root:root .ce-media img { width: 100% !important; height: 100% !important; object-fit: cover; }
+:root:root:root:root:root:root:root:root:root .ce-ring { position: absolute; right: 8px; bottom: 8px; }
+:root:root:root:root:root:root:root:root:root .ce-slider { height: auto !important; aspect-ratio: 16 / 9; }
+:root:root:root:root:root:root:root:root:root .ce-slide img, :root:root:root:root:root:root:root:root:root .ce-slide .ce-thumb { object-fit: cover; }
+:root:root:root:root:root:root:root:root:root .ce-cap { background: linear-gradient(transparent, rgba(0,0,0,.85)) !important; padding-top: 34px; }
+:root:root:root:root:root:root:root:root:root .ce-cap b { font-size: .95rem; }
+
+/* ===== ফিক্স: হেডার বাটন, আমার কোর্স ছবি ===== */
+:root:root:root:root:root:root:root:root:root header button.active, :root:root:root:root:root:root:root:root:root header .sm.active { background: var(--fl-i) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root header button:not(.active) { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root .stu-banner button { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; }
+:root:root:root:root:root:root:root:root:root .ce-head { display: flex !important; flex-direction: column !important; }
+:root:root:root:root:root:root:root:root:root .ce-media { width: 100% !important; height: auto !important; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; position: relative; }
+:root:root:root:root:root:root:root:root:root .ce-media img, :root:root:root:root:root:root:root:root:root .ce-media .ce-thumb { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0 !important; }
+:root:root:root:root:root:root:root:root:root .ce-info { width: 100%; }
+:root:root:root:root:root:root:root:root:root .ce-card::before, :root:root:root:root:root:root:root:root:root .ce-card::after { display: none !important; }
 </style>
 </head>
 <body>
@@ -2582,6 +2606,7 @@ window.toggleTheme = function() {
   const html = document.documentElement;
   const isDark = html.getAttribute("data-theme") === "dark";
   html.setAttribute("data-theme", isDark ? "light" : "dark");
+  try { localStorage.setItem("hsc_theme", isDark ? "light" : "dark"); } catch {}
   document.getElementById("themeBtn").textContent = isDark ? "🌙 ডার্ক মোড" : "☀️ লাইট মোড";
 };
 
@@ -2714,7 +2739,7 @@ window.logoutStudent = function() {
 };
 
 function renderStudent() {
-  setTimeout(() => window.emailPromptCheck && window.emailPromptCheck(), 1200);
+  setTimeout(() => { window.emailPromptCheck && window.emailPromptCheck(); if (!window._tabR && currentStudent) { window._tabR = 1; let t = null; try { t = localStorage.getItem("hsc_stab"); } catch {} if (t && t !== "dashboard") goTab(t); } }, 1200);
   const join = document.getElementById("joinBox");
   const area = document.getElementById("studentArea");
   join.classList.toggle("hidden", !!currentStudent);
@@ -2875,7 +2900,7 @@ function renderMyEnrolledCourses() {
         </div>
       </div>
       ${open ? `<div class="ce-body">
-        <div class="row">${nx ? `<button onclick="openClassPlayer('${c.id}','${nx.chapter.id}','${nx.cls.id}')">▶ ${pr.done ? "চালিয়ে যান" : "শুরু করুন"}</button>` : (pr.total ? "<b>🎉 কোর্স সম্পন্ন!</b>" : "")}</div>
+        <div class="row">${nx ? "" : (pr.total ? "<b>🎉 কোর্স সম্পন্ন!</b>" : "")}</div>
         ${studentMatsHtml(c)}
         ${chs.map((ch, hi) => {
           const chOpen = stuOpen.chapter[c.id] === ch.id;
@@ -7192,13 +7217,14 @@ window.embFile=function(p,f){const file=f.files&&f.files[0];if(!file)return;
  window.rotToggle=async function(){
   try{
    if(!screen.orientation||!screen.orientation.lock)throw new Error("nolock");
-   if(!isLand()){if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");}
-   else{try{await screen.orientation.lock("portrait");}catch(e){}setTimeout(()=>{try{screen.orientation.unlock();}catch(e){}if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});},350);}
+   if(!isLand()){if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await screen.orientation.lock("landscape");try{localStorage.setItem("hsc_land","1");}catch(e){}}
+   else{try{localStorage.removeItem("hsc_land");}catch(e){}try{await screen.orientation.lock("portrait");}catch(e){}setTimeout(()=>{try{screen.orientation.unlock();}catch(e){}if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});},350);}
   }catch(e){toast("এই ব্রাউজারে বাটন দিয়ে ঘোরানো যায় না। ফোনের Auto-rotate চালু করে ফোন ঘুরান।","err");}
   setTimeout(rotLabel,500);
  };
  const tb=document.getElementById("themeBtn");
  if(tb&&!document.getElementById("rotBtn"))tb.insertAdjacentHTML("afterend",'<button class="ghost sm" id="rotBtn" onclick="rotToggle()" title="ল্যান্ডস্কেপ / পোর্ট্রেট">🔄 ল্যান্ডস্কেপ</button>');
+ try{if(localStorage.getItem("hsc_land")==="1")addEventListener("pointerdown",()=>{if(!isLand())window.rotToggle();},{once:true});}catch(e){}
  addEventListener("resize",rotLabel);if(screen.orientation)screen.orientation.addEventListener("change",rotLabel);rotLabel();
  document.addEventListener("fullscreenchange",fs);document.addEventListener("webkitfullscreenchange",fs);setInterval(fs,700);
  // ---- মিডিয়া এমবেড (YouTube / PDF) ----
@@ -7327,7 +7353,7 @@ window.runAiCommand = function() {
     build("studentTabs", "mainNav", "subNav", SG, sCtl);
     build("adminTabs", "adminNav", "adminSub", AG, aCtl);
     const stu = window.studentTab, adm = window.adminTab;
-    if (stu && !stu._w) { window.studentTab = function(tab) { const r = stu.apply(this, arguments); try { sCtl.update && sCtl.update(tab); } catch {} return r; }; window.studentTab._w = 1; }
+    if (stu && !stu._w) { window.studentTab = function(tab) { const r = stu.apply(this, arguments); try { sCtl.update && sCtl.update(tab); localStorage.setItem("hsc_stab", tab); } catch {} return r; }; window.studentTab._w = 1; }
     if (adm && !adm._w) { window.adminTab = function(tab) { const r = adm.apply(this, arguments); try { aCtl.update && aCtl.update(tab); } catch {} return r; }; window.adminTab._w = 1; }
     sCtl.update && sCtl.update("dashboard"); aCtl.update && aCtl.update("manage");
   }
@@ -7382,6 +7408,7 @@ let ceSliderTimer = null;
   const prev = renderMyEnrolledCourses;
   renderMyEnrolledCourses = function() {
     prev.apply(this, arguments);
+    document.querySelectorAll("#tab-myCourses .ce-card").forEach(card => { [...card.querySelectorAll("button")].filter(b => /শুরু করুন|চালিয়ে যান/.test(b.textContent)).slice(1).forEach(b => b.remove()); });
     try {
       const el = document.getElementById("tab-myCourses");
       const list = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c));
@@ -7390,7 +7417,7 @@ let ceSliderTimer = null;
       const many = list.length > 1;
       el.insertAdjacentHTML("afterbegin", `<div class="ce-slider" id="ceSlider" onclick="ceSliderOpen()">
         ${list.map((c, i) => `<div class="ce-slide ${i === 0 ? "on" : ""}" data-cid="${esc(c.id)}">${cthumb(c, "ce-thumb")}<div class="ce-cap"><b>${esc(c.title)}</b><span>${courseProgress(c).pct}% সম্পন্ন · ক্লিক করে খুলুন</span></div></div>`).join("")}
-        ${many ? `<button type="button" class="ce-ar l" aria-label="আগের">‹</button><button type="button" class="ce-ar r" aria-label="পরের">›</button><div class="ce-dots">${list.map((c, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>`);
+        ${many ? `<div class="ce-dots">${list.map((c, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}</div>`);
       if (!many) return;
       const box = document.getElementById("ceSlider"), sl = [...box.querySelectorAll(".ce-slide")], dt = [...box.querySelectorAll(".ce-dots i")];
       let idx = 0, moved = false, x0 = 0;
@@ -7399,8 +7426,6 @@ let ceSliderTimer = null;
       box.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; moved = false; }, { passive: true });
       box.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { moved = true; go(idx + (dx < 0 ? 1 : -1)); restart(); setTimeout(() => { moved = false; }, 350); } }, { passive: true });
       box.addEventListener("click", e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-      box.querySelector(".ce-ar.l").onclick = e => { e.stopPropagation(); go(idx - 1); restart(); };
-      box.querySelector(".ce-ar.r").onclick = e => { e.stopPropagation(); go(idx + 1); restart(); };
       dt.forEach((d, n) => { d.onclick = e => { e.stopPropagation(); go(n); restart(); }; });
       restart();
     } catch (e) { console.error(e); }
