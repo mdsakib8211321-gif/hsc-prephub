@@ -11,7 +11,7 @@
 :root, :root[data-color="violet"] {
   --bg: #f5f3ff; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
   --primary: #7c3aed; --primary2: #2563eb; --primary-hover: #6d28d9; --line: #e5e7f5;
-  --green: #16a34a; --green-bg: #dcfce7; --red: #dc2626; --red-bg: #fee2e2;
+  --green: #16a34a; --green-bg: #dcfce7; --red: var(--course); --red-bg: #fee2e2;
   --amber: #d97706; --amber-bg: #fef3c7; --shadow: 0 10px 25px rgba(0,0,0,0.05);
   --g1:#4f46e5; --g2:#7c3aed; --g3:#db2777; --g4:#f59e0b;
   --bg1:#eef2ff; --bg2:#fdf2f8; --bg3:#ecfeff; --bg1d:#0f0a24; --bg2d:#1a0b2e; --bg3d:#07202b;
@@ -30,7 +30,7 @@
 [data-theme="dark"][data-color="emerald"]{ --bg:#022c22; --card:#06332a; --primary:#34d399; --primary2:#2dd4bf; --primary-hover:#6ee7b7; --line:#0f4a3a; }
 :root[data-color="rose"]{ --bg:#fff1f2; --card:#fff; --primary:#e11d48; --primary2:#db2777; --primary-hover:#be123c; --line:#fce7f3; --g1:#f43f5e; --g2:#e11d48; --g3:#db2777; --g4:#f97316; --bg1:#fff1f2; --bg2:#fdf2f8; --bg3:#fff7ed; --bg1d:#1a0510; --bg2d:#1f0a17; --bg3d:#2a0a05; }
 [data-theme="dark"][data-color="rose"]{ --bg:#1a0510; --card:#2a0b1c; --primary:#fb7185; --primary2:#f472b6; --primary-hover:#fda4af; --line:#4a1030; }
-:root[data-color="sunset"]{ --bg:#fff7ed; --card:#fff; --primary:#ea580c; --primary2:#dc2626; --primary-hover:#c2410c; --line:#ffedd5; --g1:#f59e0b; --g2:#ea580c; --g3:#dc2626; --g4:#db2777; --bg1:#fff7ed; --bg2:#fef2f2; --bg3:#fdf2f8; --bg1d:#1f0a02; --bg2d:#270504; --bg3d:#1a0510; }
+:root[data-color="sunset"]{ --bg:#fff7ed; --card:#fff; --primary:#ea580c; --primary2:var(--course); --primary-hover:#c2410c; --line:#ffedd5; --g1:#f59e0b; --g2:#ea580c; --g3:var(--course); --g4:#db2777; --bg1:#fff7ed; --bg2:#fef2f2; --bg3:#fdf2f8; --bg1d:#1f0a02; --bg2d:#270504; --bg3d:#1a0510; }
 [data-theme="dark"][data-color="sunset"]{ --bg:#1f0a02; --card:#301206; --primary:#fb923c; --primary2:#f87171; --primary-hover:#fdba74; --line:#4a1f0a; }
 :root[data-color="slate"]{ --bg:#f8fafc; --card:#fff; --primary:#475569; --primary2:#334155; --primary-hover:#334155; --line:#e2e8f0; --g1:#64748b; --g2:#475569; --g3:#334155; --g4:#1e293b; --bg1:#f8fafc; --bg2:#f1f5f9; --bg3:#f8fafc; --bg1d:#020617; --bg2d:#0f172a; --bg3d:#1e293b; }
 [data-theme="dark"][data-color="slate"]{ --bg:#020617; --card:#0f172a; --primary:#94a3b8; --primary2:#cbd5e1; --primary-hover:#cbd5e1; --line:#1e293b; }
@@ -342,7 +342,7 @@ button:not(.vp-btn):not(.pw-eye):active:not(:disabled){transform:scale(.96)}
 .pw-wrap input{padding-right:48px}
 .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent!important;color:var(--muted)!important;padding:6px 10px;box-shadow:none!important}
 .auth-msg{min-height:1.3em;font-size:.88rem;font-weight:650}
-.auth-msg.err{color:#dc2626}.auth-msg.ok{color:#16a34a}
+.auth-msg.err{color:var(--course)}.auth-msg.ok{color:#16a34a}
 .shake{animation:shake .45s}
 
 /* ---------- student course accordion ---------- */
@@ -505,7 +505,7 @@ input[type="checkbox"]:active{transform:scale(1.3)}
 #admin-couponAdmin,#tab-notices{--ca:#d97706;--cb:#ea580c;--cs:rgba(245,158,11,.15)}
 #admin-studentList,#tab-contact{--ca:#2563eb;--cb:#0891b2;--cs:rgba(37,99,235,.12)}
 #admin-messagesAdmin,#tab-myCourses{--ca:#7c3aed;--cb:#db2777;--cs:rgba(168,85,247,.13)}
-#admin-noticeAdmin{--ca:#ea580c;--cb:#dc2626;--cs:rgba(234,88,12,.13)}
+#admin-noticeAdmin{--ca:#ea580c;--cb:var(--course);--cs:rgba(234,88,12,.13)}
 #admin-settingsAdmin{--ca:#0d9488;--cb:#2563eb;--cs:rgba(13,148,136,.13)}
 :is(#adminView [id^="admin-"],#studentArea [id^="tab-"]) .card:not(.cm-card):not(.cv-card):not(.ce-card){
   border-top:4px solid var(--ca);background:linear-gradient(135deg,var(--cs),transparent 65%),color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 12px 24px -16px var(--ca)}
@@ -785,12 +785,12 @@ html[data-color="glass"] .cm-card.is-draft{border-style:dashed!important}
 /* ===================== ROUND 5: password-reset close button ===================== */
 .fp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 button.secondary.modal-x{flex:none;width:38px;height:38px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;font-size:1.05rem;font-weight:800;line-height:1;
-  background:rgba(239,68,68,.13)!important;color:#dc2626!important;border:1px solid rgba(239,68,68,.38)!important;box-shadow:none!important;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s}
+  background:rgba(239,68,68,.13)!important;color:var(--course)!important;border:1px solid rgba(239,68,68,.38)!important;box-shadow:none!important;transition:transform .3s cubic-bezier(.3,1.6,.5,1),background .2s}
 button.secondary.modal-x:hover{transform:rotate(90deg) scale(1.1);background:rgba(239,68,68,.24)!important}
 [data-theme="dark"] button.secondary.modal-x{color:#ff8a82!important}
 .fp-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 button.secondary.forgot-btn{width:100%}
-html[data-color="glass"] button.secondary.modal-x{color:#dc2626!important;background:rgba(255,69,58,.2)!important;border-color:rgba(255,69,58,.45)!important}
+html[data-color="glass"] button.secondary.modal-x{color:var(--course)!important;background:rgba(255,69,58,.2)!important;border-color:rgba(255,69,58,.45)!important}
 html[data-color="glass"] button.linklike{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-color="glass"] button.linklike::before,html[data-color="glass"] button.linklike::after{display:none!important}
 
@@ -886,7 +886,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
 .hk:active{transform:scale(.92)}
 .hk.used{pointer-events:none}
 .hk.used.ok{background:#22c55e;color:#fff;border-color:#16a34a}
-.hk.used.bad{background:#ef4444;color:#fff;opacity:.6;border-color:#dc2626}
+.hk.used.bad{background:#ef4444;color:#fff;opacity:.6;border-color:var(--course)}
 .hm-next{text-align:center;display:grid;gap:8px;justify-items:center}
 .hm-msg{font-weight:800;font-size:1.1rem;animation:tileIn .4s both}
 #gmBody{display:grid;gap:14px}
@@ -906,7 +906,7 @@ html[data-color="glass"] button.linklike::before,html[data-color="glass"] button
 .ai-note{padding:10px 12px;border-radius:12px;font-size:.85rem;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.4)}
 .ai-list{display:grid;gap:12px;max-height:48vh;overflow-y:auto;padding:2px 4px 2px 2px}
 .ai-q{position:relative;display:grid;gap:8px;padding:12px 44px 12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--bg);animation:cardRise .4s both;animation-delay:calc(var(--i)*40ms)}
-.ai-del{position:absolute;right:8px;top:8px;width:30px;height:30px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;color:#dc2626!important}
+.ai-del{position:absolute;right:8px;top:8px;width:30px;height:30px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;color:var(--course)!important}
 .ai-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:560px){.ai-opts{grid-template-columns:1fr}}
 .ai-o{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:.9rem;transition:transform .15s,border-color .2s}
@@ -1782,7 +1782,7 @@ html[data-theme="dark"] body, body[data-theme="dark"], html[data-theme="dark"] {
 .vp-tabs button { flex: none; padding: 7px 14px; border-radius: 999px; font-size: .85rem; background: rgba(148,163,184,.16) !important; color: var(--ink) !important; border: 1px solid rgba(148,163,184,.3) !important; box-shadow: none !important; }
 .vp-tabs button.on { background: linear-gradient(135deg, #2563eb, #7c3aed) !important; color: #fff !important; border-color: transparent !important; }
 #vpNote { width: 100%; }
-.cv-card .cv-price { position: absolute; left: 8px; bottom: 8px; top: auto; right: auto; background: #fff; color: #3C3489; padding: 2px 10px; border-radius: 999px; font-size: .78rem; }
+.cv-card .cv-price { position: absolute; left: 8px; bottom: 8px; top: auto; right: auto; background: #fff; color: var(--primary); padding: 2px 10px; border-radius: 999px; font-size: .78rem; }
 
 /* ===== ফিক্স: গ্লাস বাটন, কালো ডার্ক, আমার কোর্স, স্লাইডার ===== */
 :root:root:root:root:root:root:root:root .vp-tabs button, :root:root:root:root:root:root:root:root .vp-close, :root:root:root:root:root:root:root:root #vpDoneBtn { background: rgba(148,163,184,.16) !important; backdrop-filter: blur(8px); color: var(--ink) !important; border: 1px solid rgba(148,163,184,.32) !important; box-shadow: none !important; }
@@ -1797,8 +1797,8 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 [data-theme="dark"] :is(button.secondary, button.ghost, .cv-cats button:not(.on), .subnav button:not(.on), .mnav button:not(.on)) { background: #101010 !important; border-color: #222 !important; }
 
 /* ===== ফ্ল্যাট ডিজাইন (মকআপের মতো) ===== */
-:root:root:root:root:root:root:root:root:root { --fl-b: #e5e7eb; --fl-n: #f1f2f5; --fl-i: #3C3489; --primary: #4f46e5; --primary2: #4f46e5; --accent: #4f46e5; --ca: #4f46e5; --cb: #4f46e5; --cs: rgba(79,70,229,.10); }
-:root:root:root:root:root:root:root:root:root[data-theme="dark"], body[data-theme="dark"] { --fl-b: #1a2130; --fl-n: #10141d; --fl-i: #6d64d8; --primary: #7c75f0; --primary2: #7c75f0; --accent: #7c75f0; --ca: #7c75f0; --cb: #7c75f0; --cs: rgba(124,117,240,.14); }
+:root:root:root:root:root:root:root:root:root { --fl-b: #e5e7eb; --fl-n: #f1f2f5; --fl-i: var(--primary); }
+:root:root:root:root:root:root:root:root:root[data-theme="dark"], body[data-theme="dark"] { --fl-b: #1a2130; --fl-n: #10141d; --fl-i: var(--primary); }
 :root:root:root:root:root:root:root:root:root body { background: #f6f6f8 !important; background-image: none !important; }
 :root:root:root:root:root:root:root:root:root .card, :root:root:root:root:root:root:root:root:root .section, :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-stat, :root:root:root:root:root:root:root:root:root .dash-row, :root:root:root:root:root:root:root:root:root .ce-card, :root:root:root:root:root:root:root:root:root .cm-card, :root:root:root:root:root:root:root:root:root .msg-thread, :root:root:root:root:root:root:root:root:root .pay-card { background: var(--card) !important; border: 0.5px solid var(--fl-b) !important; border-radius: 12px !important; box-shadow: none !important; }
 :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-banner * { color: var(--ink) !important; }
@@ -1811,10 +1811,10 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 :root:root:root:root:root:root:root:root:root .cv-foot .secondary, :root:root:root:root:root:root:root:root:root .secondary:not(.modal-x):not(.vp-btn), :root:root:root:root:root:root:root:root:root .ghost:not(.vp-btn) { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
 :root:root:root:root:root:root:root:root:root .vp-tabs button, :root:root:root:root:root:root:root:root:root .vp-close, :root:root:root:root:root:root:root:root:root #vpDoneBtn, :root:root:root:root:root:root:root:root:root .subnav button { background: var(--fl-n) !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
 :root:root:root:root:root:root:root:root:root .vp-tabs button.on, :root:root:root:root:root:root:root:root:root .subnav button.on { background: var(--fl-i) !important; color: #fff !important; }
-:root:root:root:root:root:root:root:root:root .mnav button.on { background: rgba(83,74,183,.14) !important; color: var(--fl-i) !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root .mnav button.on { background: color-mix(in srgb, var(--primary) 18%, transparent) !important; color: var(--fl-i) !important; box-shadow: none !important; }
 :root:root:root:root:root:root:root:root:root .cv-cats button.on { background: var(--fl-i) !important; color: #fff !important; box-shadow: none !important; }
 :root:root:root:root:root:root:root:root:root .streak-pill { background: var(--fl-n); }
-:root:root:root:root:root:root:root:root:root .prog-bar > span { background: #534AB7 !important; }
+:root:root:root:root:root:root:root:root:root .prog-bar > span { background: var(--primary) !important; }
 :root:root:root:root:root:root:root:root:root[data-theme="dark"] body, :root:root:root:root:root:root:root:root:root body[data-theme="dark"], :root:root:root:root:root:root:root:root:root[data-theme="dark"] { background: #000 !important; }
 
 /* ===== একরঙা, কোর্স ছবি, বন্ধ/খোলা ফিক্স ===== */
@@ -1848,12 +1848,12 @@ html:root:root:root:root:root:root:root:root:root:root .mnav button.on, html:roo
 html:root:root:root:root:root:root:root:root:root:root header button.sm, html:root:root:root:root:root:root:root:root:root:root header button.ghost { -webkit-text-fill-color: currentColor !important; }
 
 /* ===== কোর্স: লাল থিম + কম্বো মোজাইক ===== */
-:root:root:root:root:root:root:root:root:root:root .cv-card, :root:root:root:root:root:root:root:root:root:root .ce-card { border-top: 3px solid #dc2626 !important; }
-:root:root:root:root:root:root:root:root:root:root .cv-price, :root:root:root:root:root:root:root:root:root:root .cchip.price { background: #dc2626 !important; color: #fff !important; }
-:root:root:root:root:root:root:root:root:root:root .cv-foot button, :root:root:root:root:root:root:root:root:root:root .ce-go { background: #dc2626 !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
-:root:root:root:root:root:root:root:root:root:root .cv-foot button.secondary, :root:root:root:root:root:root:root:root:root:root .cv-foot .ghost { background: rgba(220,38,38,.12) !important; color: #dc2626 !important; }
-:root:root:root:root:root:root:root:root:root:root .ce-card .prog-bar > span, :root:root:root:root:root:root:root:root:root:root .cv-card .prog-bar > span { background: #dc2626 !important; }
-:root:root:root:root:root:root:root:root:root:root .cv-cats button.on { background: #dc2626 !important; color: #fff !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-card, :root:root:root:root:root:root:root:root:root:root .ce-card { border-top: 3px solid var(--course) !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-price, :root:root:root:root:root:root:root:root:root:root .cchip.price { background: var(--course) !important; color: #fff !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-foot button, :root:root:root:root:root:root:root:root:root:root .ce-go { background: var(--course) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-foot button.secondary, :root:root:root:root:root:root:root:root:root:root .cv-foot .ghost { background: color-mix(in srgb, var(--course) 14%, transparent) !important; color: var(--course) !important; }
+:root:root:root:root:root:root:root:root:root:root .ce-card .prog-bar > span, :root:root:root:root:root:root:root:root:root:root .cv-card .prog-bar > span { background: var(--course) !important; }
+:root:root:root:root:root:root:root:root:root:root .cv-cats button.on { background: var(--course) !important; color: #fff !important; }
 .cthumb.mosaic { display: grid; gap: 2px; overflow: hidden; }
 .cthumb.mosaic.m1 { grid-template-columns: 1fr; }
 .cthumb.mosaic.m2 { grid-template-columns: 1fr 1fr; }
@@ -1861,6 +1861,25 @@ html:root:root:root:root:root:root:root:root:root:root header button.sm, html:ro
 .cthumb.mosaic.m3 img:first-child { grid-row: span 2; }
 .cthumb.mosaic.m4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .cthumb.mosaic img { width: 100% !important; height: 100% !important; object-fit: cover; }
+
+/* ===== থিম-সচেতন: কোর্স রং, স্বচ্ছ বাটন, কমপ্যাক্ট অ্যাডমিন লিস্ট, এক-লাইন চিপ ===== */
+:root { --course: #dc2626; }
+html[data-color] { --course: var(--primary); }
+html:root:root:root:root:root:root:root:root:root:root button:not(.danger):not(.success):not(.vp-btn):not(.pw-eye):not(.linklike):not(.ce-ar):not(.modal-x):not(:disabled) { background: color-mix(in srgb, var(--primary) 13%, transparent) !important; color: var(--ink) !important; border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent) !important; box-shadow: none !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html:root:root:root:root:root:root:root:root:root:root .mnav button.on, html:root:root:root:root:root:root:root:root:root:root .subnav button.on, html:root:root:root:root:root:root:root:root:root:root .vp-tabs button.on, html:root:root:root:root:root:root:root:root:root:root .cv-cats button.on, html:root:root:root:root:root:root:root:root:root:root header button.active { background: color-mix(in srgb, var(--primary) 30%, transparent) !important; border-color: var(--primary) !important; }
+html:root:root:root:root:root:root:root:root:root:root .cv-foot button, html:root:root:root:root:root:root:root:root:root:root .ce-go, html:root:root:root:root:root:root:root:root:root:root .ce-card button { background: color-mix(in srgb, var(--course) 14%, transparent) !important; color: var(--ink) !important; border: 1px solid color-mix(in srgb, var(--course) 50%, transparent) !important; }
+.cv-cats { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; }
+.cv-cats button { flex: none; white-space: nowrap; }
+.cv-search { width: 100%; margin: 0 0 8px; padding: 10px 14px; border-radius: 12px; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-head { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding: 8px 10px !important; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-thumb { width: 56px !important; height: 36px !important; aspect-ratio: auto !important; border-radius: 6px !important; flex: none; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-thumb img { width: 100% !important; height: 100% !important; object-fit: cover; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-num { width: 24px !important; height: 24px !important; font-size: .75rem !important; flex: none; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .drag-h { width: 28px !important; height: 28px !important; font-size: .9rem !important; flex: none; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-info { flex: 1; min-width: 0; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-info h3 { font-size: .92rem !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-chips { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; gap: 4px !important; margin-top: 3px; scrollbar-width: none; }
+:root:root:root:root:root:root:root:root:root:root .cm-card .cm-chips .cchip { font-size: .68rem !important; padding: 1px 7px !important; flex: none; }
 </style>
 </head>
 <body>
@@ -6019,9 +6038,11 @@ function groupCourseCards(el) {
   cats.forEach(k => { const cs = singles.filter(c => c.dataset.cat === k); if (cs.length) secs.push({ k, t: "🗂 " + k, l: k, cards: cs }); });
   const rest = singles.filter(c => !c.dataset.cat); if (rest.length) secs.push({ k: "__none", t: "📚 অন্যান্য কোর্স", l: "অন্যান্য", cards: rest });
   const cur = window._stuCat || "";
-  el.innerHTML = `<div class="cv-cats"><button type="button" data-k="" class="secondary ${cur === "" ? "on" : ""}">সব</button>${secs.map(s => `<button type="button" data-k="${esc(s.k)}" class="secondary ${cur === s.k ? "on" : ""}">${esc(s.l)} (${s.cards.length})</button>`).join("")}</div>`
+  el.innerHTML = `<input type="search" class="cv-search" id="cvSearch" placeholder="🔎 কোর্স খুঁজুন…" value="${esc(window._cvQ || "")}"><div class="cv-cats"><button type="button" data-k="" class="secondary ${cur === "" ? "on" : ""}">সব</button>${secs.map(s => `<button type="button" data-k="${esc(s.k)}" class="secondary ${cur === s.k ? "on" : ""}">${esc(s.l)} (${s.cards.length})</button>`).join("")}</div>`
     + secs.map(s => `<section class="cv-section" data-k="${esc(s.k)}" ${cur && cur !== s.k ? "hidden" : ""}><div class="cv-sec-head"><h3>${esc(s.t)}</h3><small class="muted">${s.cards.length}টি কোর্স</small></div><div class="cv-row"></div></section>`).join("");
   el.querySelectorAll(".cv-section").forEach((sec, i) => { const row = sec.querySelector(".cv-row"); secs[i].cards.forEach(c => row.appendChild(c)); });
+  const sq = el.querySelector("#cvSearch"), applyQ = () => { const q = (sq.value || "").trim().toLowerCase(); window._cvQ = sq.value; el.querySelectorAll(".cv-card, .ce-card").forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? "" : "none"; }); el.querySelectorAll(".cv-section").forEach(sec => { sec.style.display = [...sec.querySelectorAll(".cv-card, .ce-card")].some(c => c.style.display !== "none") ? "" : "none"; }); };
+  sq.oninput = applyQ; applyQ();
   el.querySelector(".cv-cats").onclick = e => {
     const b = e.target.closest("button[data-k]"); if (!b) return; window._stuCat = b.dataset.k;
     el.querySelectorAll(".cv-cats button").forEach(x => x.classList.toggle("on", x === b));
@@ -7587,33 +7608,5 @@ try {
   
 } catch (e) {}
 </script>
-<style>
-/* ===== course card (red), transparent nav, mature effects ===== */
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card{background:#1f1f1f!important;color:#f5f5f5!important;border:1.5px solid #353535!important;border-top:4px solid #dc2626!important;border-radius:18px!important;box-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card :is(h3){color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .muted{color:#a3a3a3!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cchip:not(.price){background:#2a2a2a!important;color:#d4d4d4!important;border-color:#3a3a3a!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cthumb:not(.mosaic){background:#f7c1c1!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card.tone1 .cthumb:not(.mosaic){background:#b5d4f4!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card.tone2 .cthumb:not(.mosaic){background:#c0dd97!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card.tone3 .cthumb:not(.mosaic){background:#fac775!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-price{position:absolute!important;left:12px!important;bottom:12px!important;top:auto!important;right:auto!important;z-index:2;background:#dc2626!important;color:#fff!important;border-radius:99px!important;padding:4px 16px!important;box-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-badge{position:absolute!important;right:10px!important;top:10px!important;bottom:auto!important;left:auto!important;z-index:2}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .prog-bar>span{background:#dc2626!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-foot button{background:#dc2626!important;color:#fff!important;border:0!important;box-shadow:none!important;width:100%}
-/* transparent buttons */
-:root:root:root:root:root:root:root:root:root:root:root:root :is(.mnav,.subnav,header) button{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root :is(.mnav,.subnav,header) button:is(.on,.active){border:2px solid var(--primary)!important;color:var(--primary)!important}
-/* cut-off last button */
-:root:root:root:root:root:root:root:root:root:root:root:root .mnav:not(.hidden){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;overflow:visible!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .mnav button{width:100%!important;min-width:0!important;white-space:normal!important}
-/* mature effects */
-:root:root:root:root:root:root:root:root:root:root:root:root button .rip{display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card,.cv-card button,.theme-swatch,header button,.mnav button,.subnav button),:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card .cv-price,.cv-card .cthumb img){animation:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card,.cv-card .cthumb img,.theme-swatch:hover){transform:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cthumb::after{display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card button,.theme-swatch,header button,.mnav button,.subnav button){transition:transform .15s ease,opacity .15s ease!important}
-:root:root:root:root:root:root:root:root:root:root:root:root :is(.cv-card button,.theme-swatch,header button,.mnav button,.subnav button):active{transform:scale(.97)!important;opacity:.85}
-</style>
 </body>
 </html>
