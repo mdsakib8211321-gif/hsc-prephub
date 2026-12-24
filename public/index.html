@@ -1841,6 +1841,11 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 :root:root:root:root:root:root:root:root:root .ce-media img, :root:root:root:root:root:root:root:root:root .ce-media .ce-thumb { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 0 !important; }
 :root:root:root:root:root:root:root:root:root .ce-info { width: 100%; }
 :root:root:root:root:root:root:root:root:root .ce-card::before, :root:root:root:root:root:root:root:root:root .ce-card::after { display: none !important; }
+
+/* ===== গ্লাস/স্বচ্ছ বাটন (লাইট + ডার্ক) ===== */
+html:root:root:root:root:root:root:root:root:root:root .mnav button, html:root:root:root:root:root:root:root:root:root:root .subnav button, html:root:root:root:root:root:root:root:root:root:root header button:not(.active), html:root:root:root:root:root:root:root:root:root:root button.ghost, html:root:root:root:root:root:root:root:root:root:root button.secondary:not(.modal-x):not(.vp-btn), html:root:root:root:root:root:root:root:root:root:root button.shutter, html:root:root:root:root:root:root:root:root:root:root .stu-banner button, html:root:root:root:root:root:root:root:root:root:root .admin-hero button, html:root:root:root:root:root:root:root:root:root:root #adminView .row > button.ghost { background: rgba(148,163,184,.14) !important; color: var(--ink) !important; border: 1px solid rgba(148,163,184,.32) !important; box-shadow: none !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html:root:root:root:root:root:root:root:root:root:root .mnav button.on, html:root:root:root:root:root:root:root:root:root:root .subnav button.on, html:root:root:root:root:root:root:root:root:root:root header button.active { background: rgba(99,102,241,.30) !important; border-color: rgba(99,102,241,.75) !important; color: var(--ink) !important; }
+html:root:root:root:root:root:root:root:root:root:root header button.sm, html:root:root:root:root:root:root:root:root:root:root header button.ghost { -webkit-text-fill-color: currentColor !important; }
 </style>
 </head>
 <body>
