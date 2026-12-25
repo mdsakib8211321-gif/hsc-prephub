@@ -255,7 +255,7 @@ function adminPerms(sess) {
   const a = currentAdmin(sess);
   return a && !a.owner ? cleanPerms(a.permissions) : null;   // null = full access (owner / purono session)
 }
-const THEMES = ["violet", "ocean", "emerald", "rose", "sunset", "slate", "glass"];
+const THEMES = ["violet", "red", "ocean", "emerald", "rose", "sunset", "slate", "glass"];
 
 /* ---------- media (base64 video -> file) ---------- */
 const EXT = { "video/mp4": "mp4", "video/webm": "webm", "video/ogg": "ogv", "video/quicktime": "mov", "video/x-matroska": "mkv",
