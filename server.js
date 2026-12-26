@@ -564,8 +564,13 @@ async function applyAdminState(inc, baseRev, replace, sess) {
 
 /* ---------- HTTP ---------- */
 function json(res, status, obj) {
-  const body = JSON.stringify(obj);
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Length": Buffer.byteLength(body) });
+  const raw = Buffer.from(JSON.stringify(obj));
+  const h = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Accept-Encoding" };
+  let body = raw;
+  const ae = String((res.req && res.req.headers["accept-encoding"]) || "");
+  if (raw.length > 1024 && /\bgzip\b/.test(ae)) { body = require("zlib").gzipSync(raw, { level: 5 }); h["Content-Encoding"] = "gzip"; }   // API উত্তর ছোট হয়ে যায়
+  h["Content-Length"] = body.length;
+  res.writeHead(status, h);
   res.end(body);
 }
 function readJson(req) {
