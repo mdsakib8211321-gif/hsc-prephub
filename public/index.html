@@ -2020,6 +2020,29 @@ details[open] > :not(summary) { animation: fadeUp .3s ease both; }
 body, .card, .section, header { transition: background-color .4s ease, color .3s ease, border-color .3s ease; }
 button:not(:disabled):hover { transform: translateY(-1px); }
 .prog-bar > span { transition: width .8s cubic-bezier(.2,.7,.2,1); }
+
+/* ===== আরও ইফেক্ট ===== */
+@keyframes panelIn { from { opacity: 0; transform: scale(.985) translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes bounceIc { 0% { transform: translateY(0); } 35% { transform: translateY(-6px) scale(1.15); } 70% { transform: translateY(1px); } 100% { transform: none; } }
+@keyframes aurora { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 40%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+#studentView:not(.hidden), #adminView:not(.hidden) { animation: panelIn .5s cubic-bezier(.2,.8,.2,1) both; }
+.rv { opacity: 0; transform: translateY(26px) scale(.97); }
+.rv.in { opacity: 1; transform: none; transition: opacity .55s ease, transform .6s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--rd, 0) * 70ms); }
+.rv.in:hover { transition-delay: 0s; transition-duration: .25s; }
+.mnav button.on span, .subnav button.on { animation: bounceIc .5s ease; }
+.streak-pill.on { animation: floatY 2.6s ease-in-out infinite; }
+#chatFab { animation: floatY 3s ease-in-out infinite, glow 2.8s ease-in-out infinite; }
+.cv-card:active, .ce-card:active { transform: scale(.975) !important; }
+.cv-price, .cv-badge { animation: popIn .5s ease both .2s; }
+.cv-card:nth-child(odd) .cv-media img { transform-origin: left center; }
+.cv-card:nth-child(even) .cv-media img { transform-origin: right center; }
+.cv-card:hover .cv-media img { transform: scale(1.1); }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-color="glass"] body { background-size: 220% 220% !important; animation: aurora 20s ease infinite; }
+input:focus, select:focus, textarea:focus { animation: popIn .25s ease; }
+.skel { animation: skl 1.2s linear infinite, fadeUp .4s ease both; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1 !important; transform: none !important; } }
 </style>
 </head>
 <body>
@@ -7631,6 +7654,18 @@ document.addEventListener("pointerdown", e => {
   sp.className = "rip"; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
   b.appendChild(sp); setTimeout(() => sp.remove(), 600);
 }, true);
+/* ---- স্ক্রল করলে কার্ড একে একে ভেসে আসে + প্যানেল বদলের ইফেক্ট ---- */
+(function() {
+  const SEL = ".cv-card, .ce-card, .cm-card, .pay-card, .msg-thread, .gm-card, .stu-stat";
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .08 });
+  const prep = root => (root.matches && root.matches(SEL) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(SEL) : [])]).forEach((el, i) => {
+    if (el.dataset.rv) return; el.dataset.rv = 1; el.classList.add("rv"); el.style.setProperty("--rd", i % 6);
+    io.observe(el); setTimeout(() => el.classList.add("in"), 2500);
+  });
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) prep(n); }))).observe(document.body, { childList: true, subtree: true });
+  prep(document.body);
+})();
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
 let ceSliderTimer = null;
 (function() {
