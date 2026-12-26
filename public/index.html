@@ -1928,6 +1928,36 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 .cdetail .cd-pic img { width: 100%; height: 100%; object-fit: cover; }
 .cd-row { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; margin-top: 5px; }
 .cv-card { cursor: pointer; }
+
+/* ===== প্রফেশনাল পলিশ: টাইপোগ্রাফি, স্পেসিং, কার্ড, ইনপুট, মডাল ===== */
+:root:root:root:root:root:root:root:root:root:root:root:root body { line-height: 1.55; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+:root:root:root:root:root:root:root:root:root:root:root:root h1, :root:root:root:root:root:root:root:root:root:root:root:root h2, :root:root:root:root:root:root:root:root:root:root:root:root h3, :root:root:root:root:root:root:root:root:root:root:root:root h4 { letter-spacing: -.2px; line-height: 1.25; font-weight: 700; }
+:root:root:root:root:root:root:root:root:root:root:root:root .muted, :root:root:root:root:root:root:root:root:root:root:root:root .small { line-height: 1.5; }
+:root:root:root:root:root:root:root:root:root:root:root:root .card, :root:root:root:root:root:root:root:root:root:root:root:root .section { border-radius: 16px !important; border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent) !important; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 28px rgba(15,23,42,.05) !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root .cv-card, :root:root:root:root:root:root:root:root:root:root:root:root .ce-card { border-radius: 16px !important; overflow: hidden; }
+:root:root:root:root:root:root:root:root:root:root:root:root .stat, :root:root:root:root:root:root:root:root:root:root:root:root .pc-amt, :root:root:root:root:root:root:root:root:root:root:root:root .pay-sum b { font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+:root:root:root:root:root:root:root:root:root:root:root:root input:not([type=checkbox]):not([type=radio]):not([type=range]), :root:root:root:root:root:root:root:root:root:root:root:root select, :root:root:root:root:root:root:root:root:root:root:root:root textarea { min-height: 44px; border-radius: 12px !important; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; padding: 10px 14px; transition: border-color .15s, box-shadow .15s; }
+:root:root:root:root:root:root:root:root:root:root:root:root textarea { min-height: 90px; }
+:root:root:root:root:root:root:root:root:root:root:root:root input:focus, :root:root:root:root:root:root:root:root:root:root:root:root select:focus, :root:root:root:root:root:root:root:root:root:root:root:root textarea:focus { outline: 0 !important; border-color: var(--primary) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent) !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root button { min-height: 40px; border-radius: 12px; font-weight: 600; letter-spacing: .1px; transition: transform .12s ease, background .2s, border-color .2s, opacity .2s; }
+:root:root:root:root:root:root:root:root:root:root:root:root button.sm { min-height: 34px; }
+:root:root:root:root:root:root:root:root:root:root:root:root button:focus-visible, :root:root:root:root:root:root:root:root:root:root:root:root a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:root:root:root:root:root:root:root:root:root:root:root:root button:disabled { opacity: .5; cursor: not-allowed; }
+:root:root:root:root:root:root:root:root:root:root:root:root .cchip, :root:root:root:root:root:root:root:root:root:root:root:root .pill { font-size: .72rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+:root:root:root:root:root:root:root:root:root:root:root:root .empty { text-align: center; padding: 34px 16px; color: var(--muted); border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 16px; }
+:root:root:root:root:root:root:root:root:root:root:root:root #modalBackdrop { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(2,6,23,.55); }
+:root:root:root:root:root:root:root:root:root:root:root:root #modalBackdrop > div { border-radius: 20px !important; box-shadow: 0 24px 60px rgba(0,0,0,.35) !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root header { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+:root:root:root:root:root:root:root:root:root:root:root:root #mainNav { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+:root:root:root:root:root:root:root:root:root:root:root:root .stu-banner { padding: 16px 18px; }
+:root:root:root:root:root:root:root:root:root:root:root:root ::selection { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+:root:root:root:root:root:root:root:root:root:root:root:root a { color: var(--primary); text-underline-offset: 3px; }
+:root:root:root:root:root:root:root:root:root:root:root:root .stack { gap: 14px; }
+:root:root:root:root:root:root:root:root:root:root:root:root .toast { border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
