@@ -1799,7 +1799,7 @@ html[data-theme="dark"], html[data-theme="dark"] body { background: #000 !import
 /* ===== ফ্ল্যাট ডিজাইন (মকআপের মতো) ===== */
 :root:root:root:root:root:root:root:root:root { --fl-b: #e5e7eb; --fl-n: #f1f2f5; --fl-i: var(--primary); }
 :root:root:root:root:root:root:root:root:root[data-theme="dark"], body[data-theme="dark"] { --fl-b: #1a2130; --fl-n: #10141d; --fl-i: var(--primary); }
-:root:root:root:root:root:root:root:root:root body { background: #f6f6f8 !important; background-image: none !important; }
+:root:root:root:root:root:root:root:root:root body { background: var(--bg, #f6f6f8) !important; background-image: none !important; }
 :root:root:root:root:root:root:root:root:root .card, :root:root:root:root:root:root:root:root:root .section, :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-stat, :root:root:root:root:root:root:root:root:root .dash-row, :root:root:root:root:root:root:root:root:root .ce-card, :root:root:root:root:root:root:root:root:root .cm-card, :root:root:root:root:root:root:root:root:root .msg-thread, :root:root:root:root:root:root:root:root:root .pay-card { background: var(--card) !important; border: 0.5px solid var(--fl-b) !important; border-radius: 12px !important; box-shadow: none !important; }
 :root:root:root:root:root:root:root:root:root .stu-banner, :root:root:root:root:root:root:root:root:root .stu-banner * { color: var(--ink) !important; }
 :root:root:root:root:root:root:root:root:root .stu-banner::before, :root:root:root:root:root:root:root:root:root .stu-banner::after, :root:root:root:root:root:root:root:root:root .card::before, :root:root:root:root:root:root:root:root:root .card::after { display: none !important; }
@@ -1913,6 +1913,21 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cm-card .cm-chips { flex-wrap: wrap !important; overflow: visible !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cm-card .cm-chips .cchip { background: transparent !important; border: 1px solid var(--line) !important; color: var(--muted) !important; }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cm-card .cm-chips .cchip.price { color: var(--course) !important; border-color: var(--course) !important; }
+
+/* ===== ছবি ঠিক, ইফেক্ট, ডার্ক-গ্লাস, স্ট্যাট ===== */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-media { aspect-ratio: 16 / 9 !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-color="glass"][data-theme="dark"] body { background: linear-gradient(135deg,#02040a,#0a0f1f 55%,#03111a) fixed !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .stat { -webkit-text-fill-color: var(--ink) !important; color: var(--ink) !important; background: none !important; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+[id^="tab-"]:not(.hidden), [id^="admin-"]:not(.hidden) { animation: tabIn .3s ease both; }
+.mnav button, .subnav button, .cv-foot button, .vp-tabs button, .cv-cats button { position: relative; overflow: hidden; }
+.rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .25; transform: scale(0); animation: ripAn .55s ease-out forwards; pointer-events: none; }
+@keyframes ripAn { to { transform: scale(2.4); opacity: 0; } }
+.cdetail .cd-pic { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; }
+.cdetail .cd-pic .cthumb { width: 100%; height: 100%; }
+.cdetail .cd-pic img { width: 100%; height: 100%; object-fit: cover; }
+.cd-row { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; margin-top: 5px; }
+.cv-card { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -7481,6 +7496,39 @@ document.addEventListener("click", e => {
   ["vpClassList", "vpPdfs", "vpNoteBox"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", id !== b.dataset.t); });
   if (b.dataset.t === "vpNoteBox") { const n = document.getElementById("vpNote"), cl = activeVideoContext && activeVideoContext.cl; if (n && cl) { try { n.value = lsGet("hsc_note_" + cl.id) || ""; } catch {} n.oninput = () => { try { lsSet("hsc_note_" + cl.id, n.value); } catch {} }; } }
 });
+/* ---- কোর্স কার্ডে ট্যাপ করলে বিস্তারিত ---- */
+window.openCourseDetail = function(id) {
+  const c = db.courses.find(x => x.id === id); if (!c) return;
+  const unlocked = isCourseUnlocked(currentStudent, c), cnt = courseCounts(c);
+  const pay = db.payments.slice().reverse().find(p => p.studentId === currentStudent?.id && p.courseId === c.id);
+  const inc = c.isCombo ? (c.comboIds || []).map(i => db.courses.find(x => x.id === i)).filter(Boolean) : [];
+  const chs = !c.isCombo ? (c.chapters || []) : [];
+  const act = unlocked ? `<button onclick="closeModal();goTab('myCourses');toggleStuCourse('${c.id}')">▶ কোর্সটি খুলুন</button>`
+    : pay?.status === "Pending" ? `<button disabled>⏳ পেমেন্ট যাচাই চলছে</button>`
+    : Number(c.price) <= 0 ? `<button onclick="closeModal();enrollFree('${c.id}')">➕ ফ্রি এনরোল করুন</button>`
+    : `<button onclick="closeModal();openPayModal('${c.id}')">🛒 কোর্স কিনুন (${priceLabel(c)})</button>`;
+  openModal(`<div class="stack cdetail">
+    <div class="fp-head"><h3 style="margin:0">${esc(c.title)}</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="cd-pic">${cthumb(c, "cv-thumb")}<span class="cv-price">${priceLabel(c)}</span></div>
+    ${c.desc ? `<p class="muted" style="margin:0">${esc(c.desc)}</p>` : ""}
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="cchip">📁 ${cnt.ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${cnt.cl}টি ক্লাস</span>${c.category ? `<span class="cchip">🗂 ${esc(c.category)}</span>` : ""}</div>
+    ${inc.length ? `<div><b>এই কম্বোতে যা যা আছে:</b>${inc.map(x => `<div class="cd-row">🎓 ${esc(x.title)}<small class="muted"> · ${courseCounts(x).cl}টি ক্লাস</small></div>`).join("")}</div>` : ""}
+    ${chs.length ? `<div><b>চ্যাপ্টার তালিকা:</b>${chs.map((h, i) => `<div class="cd-row">${i + 1}. ${esc(h.title)}<small class="muted"> · ${(h.classes || []).length}টি ক্লাস</small></div>`).join("")}</div>` : ""}
+    ${act}</div>`);
+};
+document.addEventListener("click", e => {
+  const c = e.target.closest && e.target.closest("#tab-courses .cv-card"); if (!c || e.target.closest("button, a, input, select, textarea")) return;
+  const ob = c.querySelector(".cv-foot button"), m = ob && /'([^']+)'/.exec(ob.getAttribute("onclick") || "");
+  const t = c.querySelector(".cv-body h3") ? c.querySelector(".cv-body h3").textContent.trim() : "";
+  const cr = db.courses.find(x => x.title === t); if (cr) openCourseDetail(cr.id);
+});
+/* ---- রিপল ইফেক্ট ---- */
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest(".mnav button, .subnav button, .cv-foot button, .vp-tabs button, .cv-cats button"); if (!b) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), sp = document.createElement("span");
+  sp.className = "rip"; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(sp); setTimeout(() => sp.remove(), 600);
+}, true);
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
 let ceSliderTimer = null;
 (function() {
@@ -7570,11 +7618,14 @@ window.ceSliderOpen = function() {
     o.connect(g); g.connect(master); o.start(n); o.stop(n + d + .03);
   }
   const S = {
-    tap:     () => { tone(620, 0, .08, "sine", .16, 360); tone(1240, 0, .04, "triangle", .05); },
-    danger:  () => { tone(320, 0, .12, "triangle", .15, 160); },
-    tab:     () => { tone(520, 0, .09, "sine", .14); tone(780, .06, .12, "sine", .13); },
-    open:    () => { tone(440, 0, .1, "triangle", .13); tone(660, .07, .15, "triangle", .13); },
-    close:   () => { tone(660, 0, .1, "triangle", .12); tone(440, .07, .15, "triangle", .12); },
+    tap:     () => { tone(480, 0, .07, "sine", .09, 360); },
+    nav:     () => { tone(392, 0, .08, "sine", .09); tone(587, .045, .1, "sine", .07); },
+    confirm: () => { tone(440, 0, .1, "sine", .09); tone(660, .075, .16, "sine", .09); },
+    toggle:  () => { tone(520, 0, .05, "triangle", .07, 430); },
+    danger:  () => { tone(196, 0, .16, "sine", .12, 140); },
+    tab:     () => { tone(392, 0, .08, "sine", .09); tone(587, .045, .1, "sine", .07); },
+    open:    () => { tone(349, 0, .1, "sine", .08); tone(523, .07, .16, "sine", .08); },
+    close:   () => { tone(523, 0, .1, "sine", .07); tone(349, .07, .16, "sine", .07); },
     success: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .08, .22, "sine", .15)); },
     error:   () => { tone(230, 0, .2, "sawtooth", .09, 150); tone(200, .15, .22, "sawtooth", .09, 120); },
     pop:     () => { tone(880, 0, .08, "sine", .1, 1200); }
@@ -7590,8 +7641,13 @@ window.ceSliderOpen = function() {
     const b = e.target.closest && e.target.closest("button");
     if (on) boot();
     if (skip(b) || b.disabled) return;
-    if (b.closest(".tabs")) sfx("tab");
-    else if (b.classList.contains("danger")) sfx("danger");
+    const tx = (b.textContent || "").trim();
+    if (b.closest(".tabs, .mnav, .subnav, .vp-tabs, .cv-cats")) sfx("nav");
+    else if (b.classList.contains("danger") || /মুছ|ডিলিট|বাতিল|রিজেক্ট|delete/i.test(tx)) sfx("danger");
+    else if (b.closest("header")) sfx("toggle");
+    else if (b.closest(".cv-foot")) sfx("open");
+    else if (b.classList.contains("modal-x") || /^✕|বন্ধ/.test(tx)) sfx("close");
+    else if (b.classList.contains("success") || /সেভ|পাঠান|সাবমিট|নিশ্চিত|সংরক্ষণ|যোগ করুন|তৈরি করুন|কিনুন/.test(tx)) sfx("confirm");
     else sfx("tap");
   }, true);
   document.addEventListener("click", e => {
