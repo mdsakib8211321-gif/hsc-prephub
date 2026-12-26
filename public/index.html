@@ -1982,6 +1982,44 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .stu-banner button { min-height: 34px; }
 /* অ্যাডমিন KPI */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .stat { border-radius: 16px !important; }
+
+/* ===== অ্যাডমিন লেআউট: পাশে / নিচে / উপরে ===== */
+.adm-switch { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: .8rem; color: var(--muted); }
+.adm-switch button { min-height: 32px; padding: 4px 12px; font-size: .78rem; }
+body.adm-bottom:has(#adminView:not(.hidden) #adminArea:not(.hidden)) { padding-bottom: 80px; }
+body.adm-bottom #adminNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 4px; background: var(--card); border-top: 1px solid var(--line); animation: slideUp .35s ease both; }
+body.adm-bottom #adminNav button { min-height: 52px; font-size: .72rem !important; padding: 4px 2px !important; }
+@media (min-width: 700px) {
+  body.adm-side:has(#adminView:not(.hidden) #adminArea:not(.hidden)) main.wrap { padding-left: 232px !important; max-width: none !important; }
+  body.adm-side #adminNav { position: fixed; left: 12px; top: 74px; bottom: 12px; width: 204px; z-index: 800; flex-direction: column; gap: 6px; padding: 10px; margin: 0; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; animation: slideRight .35s ease both; }
+  html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.adm-side #adminNav button { flex-direction: row !important; justify-content: flex-start !important; width: 100%; min-height: 46px; padding: 8px 12px !important; font-size: .9rem !important; text-align: left; }
+}
+@media (max-width: 699px) {
+  body.adm-side:has(#adminView:not(.hidden) #adminArea:not(.hidden)) { padding-bottom: 80px; }
+  body.adm-side #adminNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 4px; background: var(--card); border-top: 1px solid var(--line); }
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes slideRight { from { transform: translateX(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* ===== ইফেক্ট: সব জায়গায় ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes popIn { 0% { transform: scale(.92); opacity: 0; } 60% { transform: scale(1.03); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes mIn { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes tIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+[id^="tab-"]:not(.hidden) > *, [id^="admin-"]:not(.hidden) > * { animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+[id^="tab-"]:not(.hidden) > *:nth-child(2), [id^="admin-"]:not(.hidden) > *:nth-child(2) { animation-delay: .05s; }
+[id^="tab-"]:not(.hidden) > *:nth-child(3), [id^="admin-"]:not(.hidden) > *:nth-child(3) { animation-delay: .1s; }
+[id^="tab-"]:not(.hidden) > *:nth-child(4), [id^="admin-"]:not(.hidden) > *:nth-child(4) { animation-delay: .15s; }
+[id^="tab-"]:not(.hidden) > *:nth-child(n+5), [id^="admin-"]:not(.hidden) > *:nth-child(n+5) { animation-delay: .2s; }
+.cv-card, .ce-card, .pay-card, .msg-thread, .cm-card { transition: transform .25s ease, box-shadow .25s ease; }
+.cv-card:hover, .ce-card:hover, .pay-card:hover, .cm-card:hover { transform: translateY(-3px); }
+.mnav button.on, .subnav button.on, .vp-tabs button.on, .cv-cats button.on { animation: popIn .3s ease; }
+#modalBox, #modalBackdrop > div { animation: mIn .3s cubic-bezier(.2,.8,.2,1) both; }
+.toast { animation: tIn .35s ease both; }
+details[open] > :not(summary) { animation: fadeUp .3s ease both; }
+.stu-stat, .stat { animation: popIn .5s ease both; }
+body, .card, .section, header { transition: background-color .4s ease, color .3s ease, border-color .3s ease; }
+button:not(:disabled):hover { transform: translateY(-1px); }
+.prog-bar > span { transition: width .8s cubic-bezier(.2,.7,.2,1); }
 </style>
 </head>
 <body>
@@ -7504,6 +7542,16 @@ window.runAiCommand = function() {
     if (stu && !stu._w) { window.studentTab = function(tab) { const r = stu.apply(this, arguments); try { sCtl.update && sCtl.update(tab); localStorage.setItem("hsc_stab", tab); } catch {} return r; }; window.studentTab._w = 1; }
     if (adm && !adm._w) { window.adminTab = function(tab) { const r = adm.apply(this, arguments); try { aCtl.update && aCtl.update(tab); } catch {} return r; }; window.adminTab._w = 1; }
     sCtl.update && sCtl.update("dashboard"); aCtl.update && aCtl.update("manage");
+    const an = document.getElementById("adminNav");
+    if (an && !document.getElementById("admSwitch")) {
+      const sw = document.createElement("div"); sw.id = "admSwitch"; sw.className = "adm-switch";
+      sw.innerHTML = '<span>লেআউট:</span><button type="button" data-m="top">⬆ উপরে</button><button type="button" data-m="side">◧ পাশে</button><button type="button" data-m="bottom">⬇ নিচে</button>';
+      an.before(sw);
+      const apply = m => { ["top", "side", "bottom"].forEach(x => document.body.classList.toggle("adm-" + x, x === m)); sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); try { localStorage.setItem("hsc_adm_layout", m); } catch {} };
+      sw.onclick = e => { const b = e.target.closest("button[data-m]"); if (b) apply(b.dataset.m); };
+      let m = null; try { m = localStorage.getItem("hsc_adm_layout"); } catch {}
+      apply(m || (innerWidth >= 900 ? "side" : "bottom"));
+    }
   }
   window._lastClType = window._lastClType || "";
   window.setClType = function(v) { const s = document.getElementById("clType"); if (!s) return; s.value = v; window._lastClType = v; s.dispatchEvent(new Event("change")); };
