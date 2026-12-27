@@ -2059,6 +2059,28 @@ input:focus, select:focus, textarea:focus { animation: popIn .25s ease; }
 .rec-pic .cthumb { width: 100%; height: 100%; }
 .rec-pic img { width: 100%; height: 100%; object-fit: cover; }
 .dash-cont .row.between { margin-top: 8px; }
+
+/* ===== কোর্স ট্যাব: অ্যাডভান্সড কার্ড + ফিল্টার; প্লেয়ার ফুলস্ক্রিন কভার ===== */
+.cv-filter { display: flex; gap: 8px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: none; }
+.cv-filter button { flex: none; padding: 6px 14px; font-size: .82rem; border-radius: 999px !important; min-height: 34px; }
+.cv-filter button.on { background: color-mix(in srgb, var(--primary) 30%, transparent) !important; border-color: var(--primary) !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card { border-radius: 18px !important; box-shadow: 0 2px 4px rgba(15,23,42,.04), 0 14px 30px rgba(15,23,42,.08) !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-media { aspect-ratio: 16 / 10 !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-media::after { background: linear-gradient(transparent 45%, rgba(2,6,23,.6)); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-price { position: absolute; left: 10px; bottom: 10px; top: auto; right: auto; z-index: 3; padding: 3px 11px; border-radius: 999px; background: rgba(255,255,255,.95); color: #111827 !important; font-weight: 800; font-size: .8rem; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-badge { position: absolute; right: 8px; top: 8px; left: auto; bottom: auto; z-index: 3; padding: 3px 9px; border-radius: 999px; font-size: .68rem; font-weight: 700; background: rgba(2,6,23,.55); color: #fff; backdrop-filter: blur(6px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-body { padding: 12px 14px 6px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-body h3 { font-size: .95rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; margin: 0 0 6px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-body .cm-chips { display: flex !important; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-body .cm-chips .cchip { font-size: .66rem; padding: 2px 8px; background: transparent; border: 1px solid var(--line); color: var(--muted); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-body > p { display: none !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-foot { padding: 4px 14px 14px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .cv-card .cv-foot button { width: 100%; min-height: 40px; }
+.cv-sec-head { margin: 18px 0 10px; }
+/* প্লেয়ার: ফুলস্ক্রিনে পুরো স্ক্রিন ভরবে (কভার) */
+.vp:fullscreen .vp-stage, .vp.is-fs .vp-stage, .vp.vp-pseudo .vp-stage { overflow: hidden; background: #000; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp:fullscreen .vp-stage iframe#ytMount, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.is-fs .vp-stage iframe#ytMount, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.vp-pseudo .vp-stage iframe#ytMount { position: absolute !important; left: 50% !important; top: 50% !important; inset: auto !important; width: max(100vw, calc(100dvh * 16 / 9)) !important; height: max(100dvh, calc(100vw * 9 / 16)) !important; transform: translate(-50%, -50%) !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp:fullscreen .vp-stage video, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.is-fs .vp-stage video, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.vp-pseudo .vp-stage video { object-fit: cover !important; }
 </style>
 </head>
 <body>
@@ -5797,11 +5819,16 @@ function groupCourseCards(el) {
   cats.forEach(k => { const cs = singles.filter(c => c.dataset.cat === k); if (cs.length) secs.push({ k, t: "🗂 " + k, l: k, cards: cs }); });
   const rest = singles.filter(c => !c.dataset.cat); if (rest.length) secs.push({ k: "__none", t: "📚 অন্যান্য কোর্স", l: "অন্যান্য", cards: rest });
   const cur = window._stuCat || "";
-  el.innerHTML = `<input type="search" class="cv-search" id="cvSearch" placeholder="🔎 কোর্স খুঁজুন…" value="${esc(window._cvQ || "")}"><div class="cv-cats"><button type="button" data-k="" class="secondary ${cur === "" ? "on" : ""}">সব</button>${secs.map(s => `<button type="button" data-k="${esc(s.k)}" class="secondary ${cur === s.k ? "on" : ""}">${esc(s.l)} (${s.cards.length})</button>`).join("")}</div>`
+  el.innerHTML = `<input type="search" class="cv-search" id="cvSearch" placeholder="🔎 কোর্স খুঁজুন…" value="${esc(window._cvQ || "")}"><div class="cv-filter">${[["all", "সব"], ["free", "🆓 ফ্রি"], ["paid", "💎 পেইড"], ["mine", "🎓 আমার"]].map(([k, l]) => `<button type="button" data-f="${k}" class="${(window._cvF || "all") === k ? "on" : ""}">${l}</button>`).join("")}</div><div class="cv-cats"><button type="button" data-k="" class="secondary ${cur === "" ? "on" : ""}">সব</button>${secs.map(s => `<button type="button" data-k="${esc(s.k)}" class="secondary ${cur === s.k ? "on" : ""}">${esc(s.l)} (${s.cards.length})</button>`).join("")}</div>`
     + secs.map(s => `<section class="cv-section" data-k="${esc(s.k)}" ${cur && cur !== s.k ? "hidden" : ""}><div class="cv-sec-head"><h3>${esc(s.t)}</h3><small class="muted">${s.cards.length}টি কোর্স</small></div><div class="cv-row"></div></section>`).join("");
   el.querySelectorAll(".cv-section").forEach((sec, i) => { const row = sec.querySelector(".cv-row"); secs[i].cards.forEach(c => row.appendChild(c)); });
-  const sq = el.querySelector("#cvSearch"), applyQ = () => { const q = (sq.value || "").trim().toLowerCase(); window._cvQ = sq.value; el.querySelectorAll(".cv-card, .ce-card").forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? "" : "none"; }); el.querySelectorAll(".cv-section").forEach(sec => { sec.style.display = [...sec.querySelectorAll(".cv-card, .ce-card")].some(c => c.style.display !== "none") ? "" : "none"; }); };
-  sq.oninput = applyQ; applyQ();
+  const sq = el.querySelector("#cvSearch"), applyQ = () => { const q = (sq.value || "").trim().toLowerCase(); window._cvQ = sq.value; const F = window._cvF || "all";
+    el.querySelectorAll(".cv-card, .ce-card").forEach(c => { const pr = (c.querySelector(".cv-price") || {}).textContent || "", mine = /আনলকড/.test((c.querySelector(".cv-badge") || {}).textContent || "") || !!c.querySelector(".prog-bar"), free = /ফ্রি|Free/i.test(pr);
+      const okF = F === "all" || (F === "free" && free) || (F === "paid" && !free) || (F === "mine" && mine);
+      c.style.display = okF && (!q || c.textContent.toLowerCase().includes(q)) ? "" : "none"; }); el.querySelectorAll(".cv-section").forEach(sec => { sec.style.display = [...sec.querySelectorAll(".cv-card, .ce-card")].some(c => c.style.display !== "none") ? "" : "none"; }); };
+  sq.oninput = applyQ;
+  const fl = el.querySelector(".cv-filter"); if (fl) fl.onclick = e => { const b = e.target.closest("button[data-f]"); if (!b) return; window._cvF = b.dataset.f; fl.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); applyQ(); };
+  applyQ();
   el.querySelector(".cv-cats").onclick = e => {
     const b = e.target.closest("button[data-k]"); if (!b) return; window._stuCat = b.dataset.k;
     el.querySelectorAll(".cv-cats button").forEach(x => x.classList.toggle("on", x === b));
