@@ -2081,6 +2081,51 @@ input:focus, select:focus, textarea:focus { animation: popIn .25s ease; }
 .vp:fullscreen .vp-stage, .vp.is-fs .vp-stage, .vp.vp-pseudo .vp-stage { overflow: hidden; background: #000; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp:fullscreen .vp-stage iframe#ytMount, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.is-fs .vp-stage iframe#ytMount, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.vp-pseudo .vp-stage iframe#ytMount { position: absolute !important; left: 50% !important; top: 50% !important; inset: auto !important; width: max(100vw, calc(100dvh * 16 / 9)) !important; height: max(100dvh, calc(100vw * 9 / 16)) !important; transform: translate(-50%, -50%) !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp:fullscreen .vp-stage video, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.is-fs .vp-stage video, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .vp.vp-pseudo .vp-stage video { object-fit: cover !important; }
+/* ===== বড় আপডেট: আমার কোর্স, ক্লাস তালিকা, মেসেজ, ট্যাগ, অ্যানিমেশন ===== */
+.cv-tag { position: absolute; left: 10px; top: 10px; z-index: 3; padding: 3px 10px; border-radius: 999px; font-size: .68rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 4px 10px rgba(239,68,68,.35); animation: popIn .5s ease both .25s; }
+#langBtn { min-width: 44px; font-weight: 700; }
+.vp-skip { position: absolute; top: 50%; transform: translateY(-50%); z-index: 20; padding: 12px 18px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-weight: 700; pointer-events: none; animation: skipA .65s ease forwards; }
+.vp-skip.l { left: 10%; } .vp-skip.r { right: 10%; }
+@keyframes skipA { 0% { opacity: 0; transform: translateY(-50%) scale(.7); } 25% { opacity: 1; transform: translateY(-50%) scale(1.05); } 100% { opacity: 0; transform: translateY(-50%) scale(1); } }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .stu-class { display: flex !important; align-items: center; gap: 10px; padding: 8px 10px !important; border-radius: 12px; }
+.cr-thumb { width: 72px; height: 44px; border-radius: 8px; overflow: hidden; flex: none; background: rgba(148,163,184,.2); display: grid; place-items: center; color: var(--muted); }
+.cr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cr-t b { font-weight: 600; font-size: .88rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cr-t small { color: var(--muted); font-size: .72rem; }
+.cr-st { font-style: normal; flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; background: rgba(148,163,184,.2); }
+.stu-class.done .cr-st { background: #16a34a; color: #fff; }
+.stu-class.now .cr-st { background: var(--primary); color: #fff; animation: glow 1.8s ease infinite; }
+.msg-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.msg-row:hover { transform: translateX(4px); box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+.msg-row.unread { border-left: 4px solid var(--primary); }
+.msg-row .mt-main b { font-weight: 700; }
+.thread-modal .th-body { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 6px 2px; }
+.th-send { display: flex; gap: 8px; }
+.th-send input { flex: 1; }
+.fp-head > div { min-width: 0; }
+/* আমার কোর্স: কমপ্যাক্ট আধুনিক কার্ড */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .ce-head { display: grid !important; grid-template-columns: 104px 1fr; gap: 12px; align-items: center; padding: 12px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .ce-media { width: 104px !important; height: 68px !important; aspect-ratio: auto !important; border-radius: 12px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .ce-info .cchip { display: none !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .ce-info h3, :root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .ce-info b { font-size: .95rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .ce-go { min-height: 34px; padding: 6px 14px !important; font-size: .8rem !important; margin-top: 6px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tab-myCourses .prog-bar { height: 6px; border-radius: 6px; margin: 6px 0 2px; overflow: hidden; }
+.prog-bar > span { animation: growW 1.1s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes growW { from { width: 0; } }
+@keyframes sheen { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.dash-cont { background-size: 200% 100%; }
+.dash-act, .rec-card, .msg-row { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+.dash-act:hover, .rec-card:hover { transform: translateY(-4px); }
+.cv-filter button.on, .mnav button.on { animation: popIn .35s ease; }
+h3 { position: relative; }
+.stu-chapter.acc-open > .stu-classes { animation: fadeUp .35s ease both; }
+.stu-class { animation: fadeUp .35s ease both; }
+.stu-class:nth-child(2) { animation-delay: .04s; } .stu-class:nth-child(3) { animation-delay: .08s; } .stu-class:nth-child(n+4) { animation-delay: .12s; }
+.cv-card .cv-media img { transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .4s; }
+.cv-card:hover .cv-media img { filter: saturate(1.15); }
+#modalBackdrop:not(.hidden) { animation: fadeIn .25s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -2364,7 +2409,7 @@ input:focus, select:focus, textarea:focus { animation: popIn .25s ease; }
         <div class="section">
           <h2>রেজিস্টার্ড শিক্ষার্থী তালিকা</h2>
           <p class="muted small">Student পাসকোড দেখা যাবে না; Admin এখানে নতুন পাসকোড সেট বা User Remove করতে পারবেন।</p>
-          <div class="field"><input id="stuSearch" placeholder="🔎 নাম বা ইমেইল দিয়ে খুঁজুন..." oninput="renderAdminStudents()"></div>
+          <div class="field"><input id="stuSearch" placeholder="🔎 নাম বা ইমেইল দিয়ে খুঁজুন..." oninput="renderAdminStudents()"></div><div class="cv-filter" id="stuFilter"><button type="button" data-f="all" class="on">সব</button><button type="button" data-f="unv">✉️ ভেরিফাই নয়</button><button type="button" data-f="new">👀 ক্লাস দেখেনি</button><button type="button" data-f="paid">💎 কোর্স কিনেছে</button></div>
           <div id="adminStudentList"></div>
         </div>
       </div>
@@ -3204,6 +3249,7 @@ function updateDoneBtn() {
 // প্লেয়ারের নিচে কোর্সের বাকি ক্লাসের তালিকা: চলতি চ্যাপ্টার খোলা, বাকি চ্যাপ্টার minimize
 let playerOpenCh = null;
 let playerAnimCh = null;
+function clThumb(cl) { const m = /(?:v=|youtu\.be\/|embed\/)([\w-]{11})/.exec(String(cl.videoSource || cl.videoUrl || cl.url || "")); return m ? `<img src="https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : "▶"; }
 function renderPlayerList() {
   const host = $('vpClassList'), ctx = activeVideoContext;
   if (!host || !ctx) return;
@@ -3212,7 +3258,7 @@ function renderPlayerList() {
     const open = playerOpenCh === ch.id, cls = ch.classes || [];
     return `<div class="stu-chapter ${open ? 'acc-open' : ''} ${playerAnimCh === ch.id ? 'acc-new' : ''}">
       <div class="acc-head row between" onclick="togglePlayerChapter('${ch.id}')"><b><span class="chev">▶</span> 📁 ${esc(ch.title)}</b><span class="muted small">${cls.filter(x => isClassDone(x.id)).length}/${cls.length}</span></div>
-      ${open ? `<div class="stu-classes">${cls.map(cl => `<div class="stu-class vp-item ${cl.id === curId ? 'now' : ''} ${isClassDone(cl.id) ? 'done' : ''}" onclick="openClassPlayer('${c.id}','${ch.id}','${cl.id}')"><span>${cl.id === curId ? '🔴 এখন চলছে: ' : (isClassDone(cl.id) ? '✅ ' : '▶ ')}${esc(cl.title)}</span></div>`).join('') || '<div class="muted small">কোনো ক্লাস নেই।</div>'}</div>` : ''}
+      ${open ? `<div class="stu-classes">${cls.map(cl => `<div class="stu-class vp-item ${cl.id === curId ? 'now' : ''} ${isClassDone(cl.id) ? 'done' : ''}" onclick="openClassPlayer('${c.id}','${ch.id}','${cl.id}')"><div class="cr-thumb">${clThumb(cl)}</div><span class="cr-t"><b>${esc(cl.title)}</b><small>${cl.id === curId ? '🔴 এখন চলছে' : (isClassDone(cl.id) ? 'দেখা শেষ' : 'দেখা হয়নি')}${cl.duration ? ' · ' + cl.duration + ' মি.' : ''}</small></span><i class="cr-st">${isClassDone(cl.id) ? '✓' : (cl.id === curId ? '●' : '▶')}</i></div>`).join('') || '<div class="muted small">কোনো ক্লাস নেই।</div>'}</div>` : ''}
     </div>`;
   }).join('');
   playerAnimCh = null;
@@ -6601,7 +6647,8 @@ window.rejectPay = function(pid) {
 function renderAdminStudents() {
   const host = document.getElementById("adminStudentList");
   const q = (document.getElementById("stuSearch")?.value || "").trim().toLowerCase();
-  const all = db.students.filter(s => !q || (s.name || "").toLowerCase().includes(q) || (s.email || "").toLowerCase().includes(q));
+  const F = window._stuF || "all", seen = new Set(db.progress.filter(p => Object.keys(p.done || {}).length).map(p => p.studentId)), paidS = new Set(db.payments.filter(p => p.status === "Approved").map(p => p.studentId));
+  const all = db.students.filter(s => (!q || (s.name || "").toLowerCase().includes(q) || (s.email || "").toLowerCase().includes(q)) && (F === "all" || (F === "unv" && s.emailVerified !== true) || (F === "new" && !seen.has(s.id)) || (F === "paid" && paidS.has(s.id))));
   const list = all.slice(0, 100);
   const doneMap = new Map(db.progress.map(p => [p.studentId, Object.keys(p.done || {}).length]));
   host.innerHTML = (list.length ? list.map(s => `
@@ -6762,7 +6809,6 @@ window.deleteMsg = function(mid) {
   saveDB(); renderAdminMessages(); refreshAdminStats(); toast("বার্তা মুছে ফেলা হয়েছে", "ok");
 };
 
-const msgOpen = new Set();
 function renderAdminMessages() {
   fillAdminMsgTargets();
   const box = document.getElementById("adminMessagesList");
@@ -6770,19 +6816,28 @@ function renderAdminMessages() {
   db.messages.filter(m => !m.toAll).forEach(m => { const k = m.studentId || m.email; if (!by.has(k)) by.set(k, { k, name: m.studentName, email: m.email, list: [] }); by.get(k).list.push(m); });
   const threads = [...by.values()].map(t => { t.list.sort((a, b) => new Date(a.date) - new Date(b.date)); t.last = t.list[t.list.length - 1]; t.pending = t.list.filter(m => m.from !== "admin" && !m.reply).length; return t; })
     .sort((a, b) => (b.pending > 0) - (a.pending > 0) || new Date(b.last.date) - new Date(a.last.date));
-  if (!threads.length) { box.innerHTML = '<div class="empty">কোনো বার্তা নেই।</div>'; return; }
-  const snip = t => { const x = t.last; return esc(String(x.reply && x.from !== "admin" ? "↩ " + x.reply : x.message).slice(0, 60)); };
-  box.innerHTML = threads.map(t => `<details class="msg-thread" data-k="${esc(t.k)}" ${msgOpen.has(t.k) ? "open" : ""}>
-    <summary><span class="mt-av">${esc((t.name || "?").trim().charAt(0).toUpperCase())}</span>
-      <span class="mt-main"><b>${esc(t.name)}</b><small class="muted">${esc(t.email)}</small><small class="mt-snip">${snip(t)}</small></span>
-      <span class="mt-meta">${t.pending ? `<span class="mt-badge">${t.pending}</span>` : ""}<small class="muted">${fmtDT(t.last.date)}</small></span></summary>
-    <div class="mt-body">${t.list.map(m => m.from === "admin"
-      ? `<div class="mb out"><div>${esc(m.message)}</div><small>${fmtDT(m.date)} <a href="#" onclick="deleteMsg('${m.id}');return false">🗑</a></small></div>`
-      : `<div class="mb in"><div>${esc(m.message)}</div><small>${fmtDT(m.date)} <a href="#" onclick="deleteMsg('${m.id}');return false">🗑</a></small></div>` +
-        (m.reply ? `<div class="mb out"><div>${esc(m.reply)}</div><small>আপনার উত্তর</small></div>` : `<div class="mb-reply"><input id="rep_${m.id}" placeholder="উত্তর লিখুন"><button class="sm" onclick="replyMsg('${m.id}')">পাঠান</button></div>`)).join("")}
-      <div class="mt-foot"><button class="ghost sm" onclick="deleteThread('${esc(t.k)}')">🗑 পুরো কথোপকথন মুছুন</button></div></div></details>`).join("");
-  box.querySelectorAll("details.msg-thread").forEach(d => d.addEventListener("toggle", () => { d.open ? msgOpen.add(d.dataset.k) : msgOpen.delete(d.dataset.k); }));
+  if (!threads.length) { box.innerHTML = '<div class="empty">📭 কোনো বার্তা নেই।</div>'; return; }
+  box.innerHTML = threads.map(t => { const x = t.last, sn = esc(String(x.reply && x.from !== "admin" ? "↩ " + x.reply : x.message).slice(0, 70));
+    return `<div class="msg-row ${t.pending ? "unread" : ""}" onclick="openThread('${esc(t.k)}')"><span class="mt-av">${esc((t.name || "?").trim().charAt(0).toUpperCase())}</span><span class="mt-main"><b>${esc(t.name)}</b><small class="mt-snip">${sn}</small></span><span class="mt-meta">${t.pending ? `<span class="mt-badge">${t.pending}</span>` : ""}<small class="muted">${fmtDT(x.date)}</small></span></div>`; }).join("");
 }
+window.openThread = function(k) {
+  const list = db.messages.filter(m => !m.toAll && (m.studentId || m.email) === k).sort((a, b) => new Date(a.date) - new Date(b.date)); if (!list.length) return;
+  const f = list[0];
+  openModal(`<div class="stack thread-modal"><div class="fp-head"><div style="min-width:0"><h3 style="margin:0">${esc(f.studentName)}</h3><small class="muted" style="word-break:break-all">${esc(f.email)}</small></div><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
+    <div class="th-body" id="thBody">${list.map(m => m.from === "admin" ? `<div class="mb out"><div>${esc(m.message)}</div><small>${fmtDT(m.date)} <a href="#" onclick="deleteMsgIn('${m.id}','${esc(k)}');return false">🗑</a></small></div>` : `<div class="mb in"><div>${esc(m.message)}</div><small>${fmtDT(m.date)} <a href="#" onclick="deleteMsgIn('${m.id}','${esc(k)}');return false">🗑</a></small></div>` + (m.reply ? `<div class="mb out"><div>${esc(m.reply)}</div><small>আপনার উত্তর</small></div>` : "")).join("")}</div>
+    <div class="th-send"><input id="thIn" placeholder="উত্তর লিখুন…" onkeydown="if(event.key==='Enter')thSend('${esc(k)}')"><button type="button" onclick="thSend('${esc(k)}')">পাঠান ➤</button></div>
+    <div class="mt-foot"><button class="ghost sm" onclick="closeModal();deleteThread('${esc(k)}')">🗑 পুরো কথোপকথন মুছুন</button></div></div>`);
+  setTimeout(() => { const b = document.getElementById("thBody"); if (b) b.scrollTop = b.scrollHeight; }, 60);
+};
+window.thSend = function(k) {
+  const el = document.getElementById("thIn"), text = el && el.value.trim(); if (!text) return;
+  const list = db.messages.filter(m => !m.toAll && (m.studentId || m.email) === k).sort((a, b) => new Date(a.date) - new Date(b.date));
+  const pend = list.filter(m => m.from !== "admin" && !m.reply).pop();
+  if (pend) pend.reply = text.slice(0, 2000);
+  else { const f = list[0]; db.messages.push({ id: uid(), studentId: f.studentId, studentName: f.studentName, email: f.email, message: text.slice(0, 2000), from: "admin", date: new Date().toISOString(), reply: "" }); }
+  saveDB(); toast("পাঠানো হয়েছে", "ok"); renderAdminMessages(); try { refreshAdminStats(); } catch {} window.openThread(k);
+};
+window.deleteMsgIn = function(mid, k) { const m = db.messages.find(x => x.id === mid); if (!m || !confirm("এই বার্তাটি মুছে ফেলবেন?")) return; db.messages = db.messages.filter(x => x.id !== mid); saveDB(); renderAdminMessages(); try { refreshAdminStats(); } catch {} db.messages.some(x => (x.studentId || x.email) === k) ? window.openThread(k) : closeModal(); };
 window.deleteThread = function(k) {
   const n = db.messages.filter(m => !m.toAll && (m.studentId || m.email) === k).length;
   if (!n || !confirm(n + "টি বার্তা মুছে ফেলবেন?")) return;
@@ -7204,6 +7259,55 @@ document.addEventListener("pointerdown", e => {
   });
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) prep(n); }))).observe(document.body, { childList: true, subtree: true });
   prep(document.body);
+})();
+/* ---- ভাষা বাটন (বাংলা / English) ---- */
+(function() {
+  const D = {"হোম":"Home","আমার পড়া":"My Study","কোর্স":"Courses","অনুশীলন":"Practice","সব কোর্স":"All Courses","পেমেন্ট হিস্ট্রি":"Payment History","MCQ ও সার্টিফিকেট":"MCQ & Certificate","গেম":"Games","নোটিশ":"Notices","যোগাযোগ":"Contact","লগ আউট":"Log out","লগইন":"Log in","নতুন অ্যাকাউন্ট":"New account","শিক্ষার্থী ড্যাশবোর্ড":"Student Dashboard","চালিয়ে যান":"Continue","শুরু করুন":"Start","কোর্সটি দেখুন":"View course","কোর্স কিনুন":"Buy course","সব দেখুন":"View all","আমার অগ্রগতি":"My Progress","আপনার জন্য কোর্স":"Courses for you","ফ্রি":"Free","পেইড":"Paid","আমার":"Mine","সব":"All","বন্ধ করুন":"Close","সেভ":"Save","পাঠান":"Send","মুছুন":"Delete","বাতিল":"Cancel","ক্লাস তালিকা":"Class list","নোট":"Notes","ক্লাস সম্পন্ন চিহ্নিত করুন":"Mark class complete","কোর্সের সব ক্লাস":"All classes","এনরোলড কোর্স":"Enrolled courses","সম্পন্ন ক্লাস":"Classes done","গড় অগ্রগতি":"Avg progress","মোট কোর্স":"Total courses","রেজিস্টার্ড স্টুডেন্ট":"Registered students","পেন্ডিং পেমেন্ট":"Pending payments","ইনবক্স মেসেজ":"Inbox messages","শিক্ষার্থী":"Students","নোটিশ ও সেটিংস":"Notices & Settings","সেটিংস":"Settings","কুপন":"Coupons","মেসেজ":"Messages","তালিকা":"List","পেমেন্ট":"Payments","সাইটের থিম রং":"Site theme color","লাল":"Red","আকাশি নীল":"Sky blue","স্লেট (গাঢ় ধূসর)":"Slate","স্বচ্ছ (ট্রান্সপারেন্ট)":"Transparent","ইমেইল":"Email","পাসওয়ার্ড":"Password","নাম":"Name","এখন চলছে":"Now playing","দেখা শেষ":"Watched","দেখা হয়নি":"Not watched","জনপ্রিয়":"Popular","নতুন":"New","আনলকড":"Unlocked","কোনো বার্তা নেই।":"No messages.","কোনো পেমেন্ট নেই।":"No payments.","মোট পরিশোধ":"Total paid","অনুমোদিত":"Approved","অপেক্ষায়":"Pending","যাচাই চলছে":"Verifying","বাতিল":"Rejected","লেআউট:":"Layout:","উপরে":"Top","পাশে":"Side","নিচে":"Bottom","খুলুন":"Open","ক্লাস":"Classes","চ্যাপ্টার":"Chapters","MCQ":"MCQ","পরীক্ষা শুরু করুন":"Start exam","আবার পরীক্ষা দিন":"Retake exam","সার্টিফিকেট":"Certificate","কোর্স দেখুন":"Browse courses","পড়াশোনা হোক আরও গোছানো":"Study, better organized","উত্তর লিখুন…":"Write a reply…","পাঠান ➤":"Send ➤","কোর্স খুঁজুন…":"Search courses…","পরের ক্লাস":"Next class","পূর্ববর্তী":"Previous","পরবর্তী":"Next"};
+  const P = new Map([["🔎 কোর্স খুঁজুন…","🔎 Search courses…"],["উত্তর লিখুন…","Write a reply…"]]);
+  let lang = "bn"; try { lang = localStorage.getItem("hsc_lang") || "bn"; } catch {}
+  const split = t => { const m = /^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u.exec(t); return m ? [m[1], m[2], m[3]] : ["", t, ""]; };
+  function conv(node) {
+    if (node.nodeType === 3) {
+      const t = node.nodeValue; if (!t || !t.trim()) return;
+      if (lang === "en") { const [a, k, z] = split(t); if (D[k]) { node.__bn = t; node.nodeValue = a + D[k] + z; } }
+      else if (node.__bn) { node.nodeValue = node.__bn; node.__bn = null; }
+    } else if (node.nodeType === 1 && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(node.tagName)) {
+      const ph = node.getAttribute && node.getAttribute("placeholder");
+      if (ph) { if (lang === "en" && P.has(ph)) { node.__ph = ph; node.setAttribute("placeholder", P.get(ph)); } else if (lang === "bn" && node.__ph) { node.setAttribute("placeholder", node.__ph); node.__ph = null; } }
+      node.childNodes.forEach(conv);
+    }
+  }
+  const apply = () => { document.documentElement.lang = lang === "en" ? "en" : "bn"; conv(document.body); const b = document.getElementById("langBtn"); if (b) b.textContent = lang === "en" ? "বাং" : "EN"; };
+  const row = document.querySelector("header .row:last-child");
+  if (row && !document.getElementById("langBtn")) { const b = document.createElement("button"); b.id = "langBtn"; b.type = "button"; b.className = "ghost sm"; b.title = "Language"; b.onclick = () => { lang = lang === "en" ? "bn" : "en"; try { localStorage.setItem("hsc_lang", lang); } catch {} apply(); }; row.insertBefore(b, row.firstElementChild ? row.firstElementChild.nextSibling : null); }
+  let t = 0; new MutationObserver(ms => { if (lang !== "en") return; clearTimeout(t); t = setTimeout(() => ms.forEach(m => m.addedNodes.forEach(conv)), 30); }).observe(document.body, { childList: true, subtree: true });
+  apply();
+})();
+/* ---- কোর্স ট্যাগ, কাউন্ট-আপ, ডাবল-ট্যাপ স্কিপ, স্টুডেন্ট ফিল্টার ---- */
+(function() {
+  function tagCourse(el) {
+    if (!el.classList || !el.classList.contains("cv-card") || el.querySelector(".cv-tag")) return;
+    const h = el.querySelector(".cv-body h3"), c = h && db.courses.find(x => x.title === h.textContent.trim()); if (!c) return;
+    const idx = db.courses.indexOf(c), cnt = id => db.payments.filter(p => p.courseId === id && p.status === "Approved").length;
+    const top = db.courses.filter(x => !x.isCombo).map(x => cnt(x.id)).sort((a, b) => b - a)[2] || 1;
+    const tag = idx >= db.courses.length - 3 ? "🆕 নতুন" : (cnt(c.id) >= top && cnt(c.id) > 0 ? "🔥 জনপ্রিয়" : ""); if (!tag) return;
+    const m = el.querySelector(".cv-media"); if (m) m.insertAdjacentHTML("beforeend", `<span class="cv-tag">${tag}</span>`);
+  }
+  function countUp(el) {
+    const n = [...el.querySelectorAll("*")].find(x => x.children.length === 0 && /^\d+%?$/.test(x.textContent.trim())); if (!n || n.dataset.cu) return; n.dataset.cu = 1;
+    const t = n.textContent.trim(), pc = t.endsWith("%"), v = parseInt(t); if (v < 2) return; let st = null;
+    const f = ts => { st = st || ts; const k = Math.min(1, (ts - st) / 800), e = 1 - Math.pow(1 - k, 3); n.textContent = Math.round(v * e) + (pc ? "%" : ""); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  }
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; try { (n.matches(".cv-card") ? [n] : [...n.querySelectorAll(".cv-card")]).forEach(tagCourse); (n.matches(".stu-stat, .stat") ? [n] : [...n.querySelectorAll(".stu-stat, .stat")]).forEach(countUp); } catch {} }))).observe(document.body, { childList: true, subtree: true });
+  let lt = 0;
+  document.addEventListener("touchend", e => {
+    const vp = e.target.closest && e.target.closest(".vp"); if (!vp || e.target.closest(".vp-controls, .vp-menu, #vpQPop")) return;
+    const now = Date.now(); if (now - lt > 320) { lt = now; return; } lt = 0;
+    const r = vp.getBoundingClientRect(), x = e.changedTouches[0].clientX - r.left, act = x < r.width * .4 ? "back" : (x > r.width * .6 ? "fwd" : null); if (!act) return;
+    const b = vp.querySelector(`[data-act="${act}"]`); if (b) b.click();
+    const f = document.createElement("div"); f.className = "vp-skip " + (act === "back" ? "l" : "r"); f.textContent = act === "back" ? "⏪ −10s" : "+10s ⏩"; vp.appendChild(f); setTimeout(() => f.remove(), 650);
+  }, { passive: true });
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#stuFilter button"); if (!b) return; window._stuF = b.dataset.f; document.querySelectorAll("#stuFilter button").forEach(x => x.classList.toggle("on", x === b)); renderAdminStudents(); });
 })();
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
 let ceSliderTimer = null;
