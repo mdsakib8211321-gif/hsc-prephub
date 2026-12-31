@@ -2243,6 +2243,13 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 .cv-subs button { flex: none; padding: 7px 14px; border-radius: 12px !important; font-size: .85rem; white-space: nowrap; min-height: 38px; }
 .cv-subs button small { opacity: .7; margin-left: 4px; }
 .cv-subs button.on { background: color-mix(in srgb, var(--primary) 32%, transparent) !important; border-color: var(--primary) !important; font-weight: 700; }
+
+.cv-subs.inner { margin: 10px 0 8px; }
+.subj-mgr { margin: 10px 0; padding: 12px; border: 1px dashed color-mix(in srgb, var(--primary) 45%, transparent); border-radius: 14px; display: flex; flex-direction: column; gap: 8px; }
+.subj-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.subj-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, transparent); font-size: .82rem; font-weight: 600; }
+.subj-chip button { min-height: 22px !important; width: 22px; padding: 0 !important; border-radius: 50% !important; font-size: .7rem; line-height: 1; }
+.cm-actions select { min-height: 36px; border-radius: 10px !important; padding: 4px 10px; max-width: 160px; }
 </style>
 </head>
 <body>
@@ -3310,14 +3317,15 @@ function renderMyEnrolledCourses() {
       ${open ? `<div class="ce-body">
         <div class="row">${nx ? "" : (pr.total ? "<b>🎉 কোর্স সম্পন্ন!</b>" : "")}</div>
         ${studentMatsHtml(c)}
+        ${subjBarHtml(c, "course")}
         ${chs.map((ch, hi) => {
           const chOpen = stuOpen.chapter[c.id] === ch.id;
           const cls = ch.classes || [];
           const doneN = cls.filter(x => isClassDone(x.id)).length;
           return `
-          <div class="stu-chapter ce-ch tone${(i + hi + 1) % 6} ${chOpen ? "acc-open" : ""} ${accAnim === ch.id ? "acc-new" : ""}">
+          <div class="stu-chapter ce-ch tone${(i + hi + 1) % 6} ${chOpen ? "acc-open" : ""} ${accAnim === ch.id ? "acc-new" : ""}" data-sub="${esc(ch.subject || "")}" ${((window._csub || {})[c.id]) && (ch.subject || "") !== (window._csub || {})[c.id] ? 'style="display:none"' : ""}>
             <div class="acc-head row between" onclick="toggleStuChapter('${c.id}','${ch.id}')">
-              <b><span class="chev">▶</span> <span class="cm-ch-n">${hi + 1}</span> ${esc(ch.title)}</b><span class="cchip">${doneN}/${cls.length} ক্লাস</span>
+              <b><span class="chev">▶</span> <span class="cm-ch-n">${hi + 1}</span> ${esc(ch.title)}</b>${ch.subject ? '<span class="cchip">📘 ' + esc(ch.subject) + '</span>' : ""}<span class="cchip">${doneN}/${cls.length} ক্লাস</span>
             </div>
             ${chOpen ? `<div class="stu-classes">${cls.map(cl => `
               <div class="stu-class ${isClassDone(cl.id) ? "done" : ""}">
@@ -3367,14 +3375,20 @@ function updateDoneBtn() {
 // প্লেয়ারের নিচে কোর্সের বাকি ক্লাসের তালিকা: চলতি চ্যাপ্টার খোলা, বাকি চ্যাপ্টার minimize
 let playerOpenCh = null;
 let playerAnimCh = null;
+function subjBarHtml(c, scope) {
+  const subs = (c.subjects || []).filter(Boolean); if (!subs.length) return "";
+  const cur = scope === "player" ? (window._psub || "") : ((window._csub || {})[c.id] || "");
+  return `<div class="cv-subs inner">${[["", "📘 সব"]].concat(subs.map(x => [x, x])).map(([k, l]) => `<button type="button" class="${cur === k ? "on" : ""}" data-subset="${esc(k)}" data-cid="${c.id}" data-scope="${scope}">${esc(l)}</button>`).join("")}</div>`;
+}
 function clThumb(cl) { const m = /(?:v=|youtu\.be\/|embed\/)([\w-]{11})/.exec(String(cl.videoSource || cl.videoUrl || cl.url || "")); return m ? `<img src="https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">` : "▶"; }
 function renderPlayerList() {
   const host = $('vpClassList'), ctx = activeVideoContext;
   if (!host || !ctx) return;
   const c = ctx.course, curId = ctx.cl.id;
-  host.innerHTML = `<h4 class="vp-list-title">📚 কোর্সের সব ক্লাস</h4>` + (c.chapters || []).map(ch => {
+  if (window._psubCid !== c.id) { window._psubCid = c.id; window._psub = ""; }
+  host.innerHTML = `${subjBarHtml(c, "player")}<h4 class="vp-list-title">📚 কোর্সের সব ক্লাস</h4>` + (c.chapters || []).map(ch => {
     const open = playerOpenCh === ch.id, cls = ch.classes || [];
-    return `<div class="stu-chapter ${open ? 'acc-open' : ''} ${playerAnimCh === ch.id ? 'acc-new' : ''}">
+    return `<div class="stu-chapter ${open ? 'acc-open' : ''} ${playerAnimCh === ch.id ? 'acc-new' : ''}" data-sub="${esc(ch.subject || "")}" ${window._psub && (ch.subject || "") !== window._psub ? 'style="display:none"' : ""}>
       <div class="acc-head row between" onclick="togglePlayerChapter('${ch.id}')"><b><span class="chev">▶</span> 📁 ${esc(ch.title)}</b><span class="muted small">${cls.filter(x => isClassDone(x.id)).length}/${cls.length}</span></div>
       ${open ? `<div class="stu-classes">${cls.map(cl => `<div class="stu-class vp-item ${cl.id === curId ? 'now' : ''} ${isClassDone(cl.id) ? 'done' : ''}" onclick="openClassPlayer('${c.id}','${ch.id}','${cl.id}')"><div class="cr-thumb">${clThumb(cl)}</div><span class="cr-t"><b>${esc(cl.title)}</b><small>${cl.id === curId ? '🔴 এখন চলছে' : (isClassDone(cl.id) ? 'দেখা শেষ' : 'দেখা হয়নি')}${cl.duration ? ' · ' + cl.duration + ' মি.' : ''}</small></span><i class="cr-st">${isClassDone(cl.id) ? '✓' : (cl.id === curId ? '●' : '▶')}</i></div>`).join('') || '<div class="muted small">কোনো ক্লাস নেই।</div>'}</div>` : ''}
     </div>`;
@@ -4524,6 +4538,9 @@ function renderAdminCourses() {
           <button class="danger sm" onclick="deleteCourse('${c.id}')">কোর্স মুছুন</button>
         </div>
         ${adminMatsHtml(c)}
+        <div class="subj-mgr"><b>📘 এই কোর্সের বিষয় (যতগুলো ইচ্ছা)</b>
+          <div class="subj-chips">${(c.subjects || []).map(x => `<span class="subj-chip">${esc(x)}<button type="button" data-delsub="${esc(x)}" data-cid="${c.id}" aria-label="মুছুন">✕</button></span>`).join("") || '<span class="muted small">এখনো কোনো বিষয় নেই</span>'}</div>
+          <div class="row"><input id="subIn_${c.id}" placeholder="বিষয়ের নাম লিখুন (যেমন: বাংলা, ইংরেজি, ICT)" style="flex:1"><button type="button" data-addsub="${c.id}">➕ বিষয় যোগ</button></div></div>
         ${chs.map((ch, hi) => {
           const chOpen = adminOpen.chapter[c.id] === ch.id;
           const cls = ch.classes || [];
@@ -4532,10 +4549,11 @@ function renderAdminCourses() {
             <div class="cm-ch-head acc-head" onclick="toggleChapterOpen('${c.id}','${ch.id}')">
               <span class="drag-h" data-kind="chapter" data-cid="${c.id}" data-chid="${ch.id}" tabindex="0" role="button" aria-label="টেনে সাজান" title="টেনে সাজান (কিবোর্ডে ↑ ↓)" onclick="event.stopPropagation()">⠿</span>
               <span class="cm-ch-n">${hi + 1}</span>
-              <div class="cm-ch-t"><b><span class="chev">▶</span> 📁 ${esc(ch.title)}</b><span class="cchip">🎬 ${cls.length}টি ক্লাস</span></div>
+              <div class="cm-ch-t"><b><span class="chev">▶</span> 📁 ${esc(ch.title)}</b>${ch.subject ? `<span class="cchip">📘 ${esc(ch.subject)}</span>` : ""}<span class="cchip">🎬 ${cls.length}টি ক্লাস</span></div>
             </div>
             ${chOpen ? `<div class="cm-ch-body">
               <div class="cm-actions">
+                <select data-chsub data-cid="${c.id}" data-chid="${ch.id}" onclick="event.stopPropagation()" title="কোন বিষয়ের অধীনে"><option value="">📘 বিষয় নেই</option>${(c.subjects || []).map(x => `<option value="${esc(x)}" ${ch.subject === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
                 <button class="secondary sm" onclick="editChapterTitle('${c.id}','${ch.id}')">✏️ নাম বদলান</button>
                 <button class="secondary sm" onclick="openAddClassModal('${c.id}', '${ch.id}')">+ ক্লাস যোগ</button>
                 <button class="danger sm" onclick="deleteChapter('${c.id}', '${ch.id}')">চ্যাপ্টার মুছুন</button>
@@ -6470,8 +6488,10 @@ window.deleteCourse = function(cid) {
 window.addChapterPrompt = function(cid) {
   const title = prompt("চ্যাপ্টারের নাম লিখুন:");
   if (!title) return;
-  const nch = { id: uid(), title, classes: [] };
-  db.courses.find(x => x.id === cid).chapters.push(nch);
+  const cc = db.courses.find(x => x.id === cid), nch = { id: uid(), title, classes: [] };
+  const sj = prompt("কোন বিষয়ের অধীনে? নাম লিখুন।" + ((cc.subjects || []).length ? "\nআছে: " + cc.subjects.join(", ") : "") + "\n(নতুন নাম লিখলে বিষয়টি নিজে তৈরি হবে। খালি রাখলে কোনো বিষয় নয়)", (window._lastSubj || "")) ;
+  if (sj && sj.trim()) { const nm = sj.trim().slice(0, 40); cc.subjects = cc.subjects || []; if (!cc.subjects.includes(nm)) cc.subjects.push(nm); nch.subject = nm; window._lastSubj = nm; }
+  cc.chapters.push(nch);
   adminOpen.course = cid; adminOpen.chapter[cid] = nch.id;
   saveDB(); renderAdminCourses();
 };
@@ -7537,6 +7557,20 @@ document.addEventListener("pointerdown", e => {
     window.toggleCurrentDone._w = 1;
   }
 })();
+/* ---- কোর্সের ভেতরে বিষয় (Subject) ---- */
+document.addEventListener("click", e => {
+  const sb = e.target.closest && e.target.closest("[data-subset]");
+  if (sb) { e.stopPropagation(); if (sb.dataset.scope === "player") { window._psub = sb.dataset.subset; try { renderPlayerList(); } catch {} } else { (window._csub = window._csub || {})[sb.dataset.cid] = sb.dataset.subset; try { renderMyEnrolledCourses(); } catch {} } return; }
+  const ad = e.target.closest && e.target.closest("[data-addsub]");
+  if (ad) { const c = db.courses.find(x => x.id === ad.dataset.addsub), inp = document.getElementById("subIn_" + ad.dataset.addsub); const nm = inp && inp.value.trim().slice(0, 40); if (!c || !nm) return toast("বিষয়ের নাম লিখুন", "err"); c.subjects = c.subjects || []; if (c.subjects.includes(nm)) return toast("এই বিষয় আগেই আছে", "err"); c.subjects.push(nm); saveDB(); renderAdminCourses(); toast("বিষয় যোগ হয়েছে", "ok"); return; }
+  const dl = e.target.closest && e.target.closest("[data-delsub]");
+  if (dl) { const c = db.courses.find(x => x.id === dl.dataset.cid), nm = dl.dataset.delsub; if (!c || !confirm("\"" + nm + "\" বিষয়টি মুছবেন? চ্যাপ্টার গুলো মুছবে না, শুধু বিষয়-ছাড়া হবে।")) return; c.subjects = (c.subjects || []).filter(x => x !== nm); (c.chapters || []).forEach(ch => { if (ch.subject === nm) ch.subject = ""; }); saveDB(); renderAdminCourses(); }
+});
+document.addEventListener("change", e => {
+  const sel = e.target.closest && e.target.closest("select[data-chsub]"); if (!sel) return;
+  const c = db.courses.find(x => x.id === sel.dataset.cid), ch = c && (c.chapters || []).find(x => x.id === sel.dataset.chid); if (!ch) return;
+  ch.subject = sel.value; saveDB(); renderAdminCourses(); toast("বিষয় বদলানো হয়েছে", "ok");
+});
 /* ---- আমার এনরোলড কোর্স: ৩ সেকেন্ড পর পর কোর্সের ছবি স্লাইডার ---- */
 let ceSliderTimer = null;
 (function() {
