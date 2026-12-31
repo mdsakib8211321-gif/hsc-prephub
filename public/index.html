@@ -4813,7 +4813,7 @@ function initCourseDrag() {
     if (!moved) return;
     const order = [...parent.children].filter(x => x.matches(sel)).map(x => x.dataset.id);
     if (order.join(",") === orig) return;
-    const sortBy = a => a.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+    const sortBy = a => { const moved = a.filter(x => order.includes(x.id)).sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id)); let n = 0; a.forEach((x, i) => { if (order.includes(x.id)) a[i] = moved[n++]; }); };
     if (kind === "course") sortBy(db.courses);
     else {
       const c = db.courses.find(x => x.id === item.closest(".cm-card").dataset.id); if (!c) return;
@@ -7134,7 +7134,7 @@ async function init() {
 (function(){
  try{
  // ---- রোবটে ট্যাপ করলে মেনু খুলেই বন্ধ হওয়া (ghost click) ঠেকানো ----
- let rbOpenT=0;const _rbShow=rbShow;rbShow=function(){if(!document.getElementById("rbtMenu"))rbOpenT=Date.now();return _rbShow.apply(this,arguments);};
+ let rbOpenT=0;try{const _rbShow=rbShow;rbShow=function(){if(!document.getElementById("rbtMenu"))rbOpenT=Date.now();return _rbShow.apply(this,arguments);};}catch(e){}
  ["click","pointerup","mouseup","touchend"].forEach(t=>document.addEventListener(t,e=>{if(Date.now()-rbOpenT<700&&e.target&&e.target.closest&&e.target.closest("#rbtMenu")){e.stopPropagation();e.preventDefault();}},true));
  const fs=()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle("vp-fs",!!((fe&&fe!==document.documentElement&&fe!==document.body)||document.querySelector(".vp-pseudo")));};
 
@@ -7606,6 +7606,67 @@ window.ceSliderOpen = function() {
   if (card) { card.scrollIntoView({ behavior: "smooth", block: "center" }); card.querySelector(".ce-head")?.click(); }
 };
 
+
+(function () {
+  const closed = new Set();
+  const prev = renderAdminCourses;
+  renderAdminCourses = function () {
+    prev.apply(this, arguments);
+    document.querySelectorAll("#adminCourseList .cm-card").forEach(card => {
+      const body = card.querySelector(".cm-body"), c = db.courses.find(x => x.id === card.dataset.id);
+      if (!body || !c) return;
+      const chs = c.chapters || [];
+      const nodes = new Map([...body.querySelectorAll(":scope > .cm-ch")].map(n => [n.dataset.id, n]));
+      const names = [...new Set([...(c.subjects || []), ...chs.map(h => h.subject || "")])].filter(Boolean);
+      if (names.length) {
+        if (chs.some(h => !h.subject)) names.push("");
+        names.forEach(name => {
+          const list = chs.filter(h => (h.subject || "") === name), key = c.id + "|" + name;
+          const box = document.createElement("details");
+          box.className = "subj-group";
+          box.open = !closed.has(key);
+          box.innerHTML = "<summary>📘 " + esc(name || "বিষয় ছাড়া") + " (" + list.length + "টি চ্যাপ্টার)</summary>";
+          box.ontoggle = () => box.open ? closed.delete(key) : closed.add(key);
+          list.forEach(h => nodes.has(h.id) && box.appendChild(nodes.get(h.id)));
+          if (name) {
+            const add = document.createElement("button");
+            add.type = "button"; add.className = "secondary sm";
+            add.textContent = "+ এই বিষয়ে চ্যাপ্টার";
+            add.onclick = () => { window._lastSubj = name; addChapterPrompt(c.id); };
+            box.appendChild(add);
+          }
+          body.appendChild(box);
+        });
+      }
+      const move = document.createElement("button");
+      move.type = "button"; move.className = "secondary sm";
+      move.textContent = "📥 অন্য কোর্সের বিষয় বানান";
+      move.onclick = () => courseToSubject(c.id);
+      body.querySelector(".cm-actions").appendChild(move);
+    });
+  };
+  window.courseToSubject = function (cid) {
+    const src = db.courses.find(x => x.id === cid), others = db.courses.filter(x => x.id !== cid);
+    if (!src || !others.length) return toast("আর কোনো কোর্স নেই", "err");
+    const n = prompt("কোন কোর্সের ভেতরে বিষয় হবে? নম্বর লিখুন:\n" + others.map((x, i) => (i + 1) + ". " + x.title).join("\n"));
+    const target = others[Number(n) - 1];
+    if (!target) return;
+    const name = (prompt("বিষয়ের নাম:", src.title) || "").trim().slice(0, 40);
+    if (!name) return;
+    target.subjects = target.subjects || [];
+    if (target.subjects.includes(name) && !confirm("এই বিষয় আগেই আছে। এর ভেতরেই চ্যাপ্টার যোগ করবেন?")) return;
+    if (!target.subjects.includes(name)) target.subjects.push(name);
+    target.chapters = target.chapters || [];
+    JSON.parse(JSON.stringify(src.chapters || [])).forEach(h => {
+      h.id = uid(); h.subject = name;
+      (h.classes || []).forEach(cl => { cl.id = uid(); });
+      target.chapters.push(h);
+    });
+    adminOpen.course = target.id;
+    saveDB(); renderAdminCourses();
+    toast("✅ বিষয় হিসেবে কপি হয়েছে। আগের কোর্সটি আগের মতোই আছে", "ok");
+  };
+})();
 })();
 </script>
 
@@ -7739,5 +7800,11 @@ try {
   
 } catch (e) {}
 </script>
+<style>
+.cm-card .drag-h[data-kind="course"]:not(#_){width:48px!important;height:56px!important;font-size:1.6rem!important;background:color-mix(in srgb,var(--primary) 22%,transparent)!important}
+.subj-group{margin:10px 0;border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);border-radius:14px;padding:4px 8px}
+.subj-group>summary{cursor:pointer;font-weight:800;padding:12px 4px}
+</style>
+
 </body>
 </html>
