@@ -7667,6 +7667,48 @@ window.ceSliderOpen = function() {
     toast("✅ বিষয় হিসেবে কপি হয়েছে। আগের কোর্সটি আগের মতোই আছে", "ok");
   };
 })();
+
+(function () {
+  const paint = () => {
+    const h = document.documentElement.style;
+    db.siteBg ? h.setProperty("--sitebg", 'url("' + db.siteBg + '")') : h.removeProperty("--sitebg");
+  };
+  const prev = adoptState;
+  adoptState = function (data) {
+    const r = prev.apply(this, arguments);
+    db.siteBg = (data.db && data.db.siteBg) || "";
+    paint();
+    return r;
+  };
+  async function save(bg) {
+    try {
+      const r = await api("/api/admin/state", { method: "PUT", token: adminToken, body: { baseRev: serverRev, replace: false, db: { ...db, siteBg: bg } } });
+      if (!r.ok) return toast("সেভ হয়নি, পেজ রিফ্রেশ করে আবার চেষ্টা করুন", "err");
+      adoptState(r.data);
+      toast((db.siteBg || "") === bg ? "✅ সেভ হয়েছে" : "অনুমতি নেই বা ছবি অনেক বড়", "ok");
+    } catch (e) { toast("সার্ভারের সাথে সংযোগ হচ্ছে না", "err"); }
+  }
+  const host = document.getElementById("themeCard");
+  if (host) {
+    const box = document.createElement("div");
+    box.innerHTML = '<label>🖼️ ব্যাকগ্রাউন্ড ছবি (স্বচ্ছ থিমে দেখাবে)</label><input type="file" accept="image/*"><button type="button" class="secondary sm">ছবি সরান</button>';
+    host.appendChild(box);
+    box.querySelector("button").onclick = () => save("");
+    box.querySelector("input").onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const url = URL.createObjectURL(f), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+        cv.width = img.width * k; cv.height = img.height * k;
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); e.target.value = "";
+        save(cv.toDataURL("image/jpeg", 0.7));
+      };
+      img.onerror = () => toast("ছবিটি পড়া যায়নি", "err");
+      img.src = url;
+    };
+  }
+})();
 })();
 </script>
 
@@ -7806,5 +7848,26 @@ try {
 .subj-group>summary{cursor:pointer;font-weight:800;padding:12px 4px}
 </style>
 
+<style id="glass-fix">
+html[data-color="glass"]:not(#_):not(#_),html[data-color="glass"][data-theme]:not(#_):not(#_){--ink:#fff;--muted:#e2e8f0;--primary:#7dd3fc;--green:#86efac;--red:#fca5a5;--amber:#fde68a;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.3);--shade:.18}
+html[data-color="glass"][data-theme="dark"]:not(#_):not(#_){--shade:.5}
+html[data-color="glass"] body:not(#_):not(#_){background:linear-gradient(rgba(2,12,27,var(--shade)),rgba(2,12,27,var(--shade))),var(--sitebg,linear-gradient(150deg,#1e3a5f,#1f6f7a 55%,#5b8f99)) center/cover fixed!important;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+html[data-color="glass"] .bg-blobs{display:none}
+html[data-color="glass"] :is(.card,.cm-card,.cm-ch,.cm-cl,.stu-chapter,.stu-class,.item,.subj-group,.stu-stat,.hero,.stu-banner,header,.tabs,#studentTabs,.cv-card,.ce-card):not(#_):not(#_){background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.12)!important;backdrop-filter:blur(6px) saturate(140%);-webkit-backdrop-filter:blur(6px) saturate(140%);color:#fff!important}
+html[data-color="glass"] :is(.modal,.toast):not(#_):not(#_){background:rgba(15,30,50,.55)!important;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.3)!important;color:#fff}
+html[data-color="glass"] :is(h1,h2,h3,h4,label,header strong):not(#_):not(#_){color:#fff!important}
+html[data-color="glass"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):not(#_):not(#_){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.4)!important;color:#fff!important}
+html[data-color="glass"] ::placeholder{color:rgba(255,255,255,.65)!important}
+html[data-color="glass"] option{color:#0f172a;background:#fff}
+html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.drag-h):not(#_):not(#_):not(#_):not(#_){background:rgba(255,255,255,.13)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:14px!important;min-height:44px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)!important}
+html[data-color="glass"] button.danger:not(.drag-h):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:rgba(239,68,68,.35)!important}
+html[data-color="glass"] button.success:not(.drag-h):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:rgba(34,197,94,.35)!important}
+html[data-color="glass"] button.active:not(.drag-h):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){background:rgba(255,255,255,.35)!important}
+html[data-color="glass"] button::before,html[data-color="glass"] button::after{display:none!important}
+/* sob theme: course er button gula sajano */
+.cm-card .cm-actions:not(#_){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cm-card .cm-actions>button:not(#_){width:100%;margin:0!important;min-height:46px}
+.cm-card .cm-actions>button.danger:not(#_){order:9;grid-column:1/-1}
+</style>
 </body>
 </html>
