@@ -115,7 +115,7 @@ function snapshot() {
     });
     snap[name] = m;
   }
-  const settings = { _id: "main", rev: state.rev, numbers: state.numbers, theme: state.theme };
+  const settings = { _id: "main", rev: state.rev, numbers: state.numbers, theme: state.theme, siteBg: state.siteBg };
   return { snap, settings, settingsJs: JSON.stringify(settings) };
 }
 async function writeSnapshot({ snap, settings, settingsJs }) {
@@ -143,7 +143,7 @@ function saveState() {
 }
 async function loadFromCollections() {
   const st = await dbh.collection("settings").findOne({ _id: "main" });
-  const d = { rev: st.rev, adminUser: st?.adminUser, adminPassHash: st?.adminPassHash, numbers: st?.numbers, theme: st?.theme };
+  const d = { rev: st.rev, adminUser: st?.adminUser, adminPassHash: st?.adminPassHash, numbers: st?.numbers, theme: st?.theme, siteBg: st?.siteBg || "" };
   for (const name of COLS) {
     const docs = await dbh.collection(name).find({}).sort({ _order: 1 }).toArray();
     d[name] = docs.map(({ _id, _order, ...item }) => item);
@@ -333,7 +333,7 @@ function viewFor(role, me) {
   });
   const mine = (k) => (me ? state[k].filter((x) => x.studentId === me.id) : []);
   return {
-    adminUser: "", hiddenRobots: arr(state.hiddenRobots), robotVoices: arr(state.robotVoices), courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, theme: state.theme,
+    adminUser: "", hiddenRobots: arr(state.hiddenRobots), robotVoices: arr(state.robotVoices), courses, notices: state.notices, quizzes: state.quizzes.filter((q) => !draftIds.has(q.courseId)), games: state.games.filter((g) => g.draft !== true), robots: state.robots, numbers: state.numbers, siteBg: state.siteBg || "", theme: state.theme,
     students: me ? [pubStudent(me)] : [], payments: mine("payments"), messages: state.messages.filter((m) => (m.toAll ? m.from === "admin" : me && m.studentId === me.id)).map((m) => (m.toAll && (!me || m.studentId !== me.id) ? { ...m, email: "" } : m)), quizResults: mine("quizResults"), progress: mine("progress")
   };
 }
@@ -536,6 +536,7 @@ async function applyAdminState(inc, baseRev, replace, sess) {
   if (can("quizzes")) state.games = (await walkMedia(arr(inc.games).filter(isObj).slice(0, 200))).map(cleanGame).filter(Boolean);   // gem set-o "quizzes" permission-e
   if (can("payments") && isObj(inc.numbers)) state.numbers = { bkash: str(inc.numbers.bkash, 40), nagad: str(inc.numbers.nagad, 40) };
   if (can("settings") && THEMES.includes(inc.theme)) state.theme = inc.theme;
+  if (can("settings") && typeof inc.siteBg === "string" && (inc.siteBg === "" || (inc.siteBg.length < 900000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(inc.siteBg)))) state.siteBg = inc.siteBg;
   if (typeof inc.adminUser === "string" && inc.adminUser.trim()) state.adminUser = inc.adminUser.trim().slice(0, 100);
 
   if (can("coupons")) {
