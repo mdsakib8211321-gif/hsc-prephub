@@ -4135,7 +4135,7 @@ window.sendAuthorMessage = function() {
 function fmtDT(iso) {
   try { return new Date(iso).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }); } catch { return ""; }
 }
-const inboxCount = () => db.messages.filter(m => m.from !== "admin" && !m.toAll).length;
+const inboxCount = () => db.messages.filter(m => m.from !== "admin" && !m.toAll && !m.seenA && !m.reply).length;
 const seenKey = () => "hsc_seen_admin_msg_" + (currentStudent ? currentStudent.id : "");
 function unseenAdminMsgs() {
   if (!currentStudent) return 0;
@@ -5791,7 +5791,7 @@ function chatMarkSeen() {
   if (chatCtx.tab === "all") { const last = db.messages.filter(m => m.toAll).map(m => m.date || "").sort().pop(); if (last) lsSet(grpKey(), last); return; }
   if (chatCtx.who === "admin") {
     let ch = false; db.messages.forEach(m => { if (!m.toAll && m.studentId === chatCtx.sid && m.from !== "admin" && !m.seenA) { m.seenA = now; ch = true; } });
-    if (ch) saveDB();
+    if (ch) { saveDB(); const st = document.getElementById("statMessages"); if (st) st.textContent = inboxCount(); }
   } else if (currentStudent && studentToken) {
     const ids = db.messages.filter(m => !m.toAll && m.studentId === currentStudent.id && !m.seenS && (m.from === "admin" || m.reply)).map(m => m.id);
     if (ids.length) { db.messages.forEach(m => { if (ids.includes(m.id)) m.seenS = now; }); lsSet(seenKey(), now); api("/api/student/seen", { method: "POST", token: studentToken, body: { ids } }).catch(() => {}); }
@@ -7608,7 +7608,7 @@ window.ceSliderOpen = function() {
 
 
 (function () {
-  const closed = new Set();
+  const opened = new Set();
   const prev = renderAdminCourses;
   renderAdminCourses = function () {
     prev.apply(this, arguments);
@@ -7624,9 +7624,9 @@ window.ceSliderOpen = function() {
           const list = chs.filter(h => (h.subject || "") === name), key = c.id + "|" + name;
           const box = document.createElement("details");
           box.className = "subj-group";
-          box.open = !closed.has(key);
+          box.open = opened.has(key);
           box.innerHTML = "<summary>📘 " + esc(name || "বিষয় ছাড়া") + " (" + list.length + "টি চ্যাপ্টার)</summary>";
-          box.ontoggle = () => box.open ? closed.delete(key) : closed.add(key);
+          box.ontoggle = () => box.open ? opened.add(key) : opened.delete(key);
           list.forEach(h => nodes.has(h.id) && box.appendChild(nodes.get(h.id)));
           if (name) {
             const add = document.createElement("button");
@@ -7638,6 +7638,7 @@ window.ceSliderOpen = function() {
           body.appendChild(box);
         });
       }
+      if (names.length) body.querySelectorAll('.cm-actions button[onclick*="addChapterPrompt"]').forEach(b => b.remove());
       const move = document.createElement("button");
       move.type = "button"; move.className = "secondary sm";
       move.textContent = "📥 অন্য কোর্সের বিষয় বানান";
@@ -7868,6 +7869,23 @@ html[data-color="glass"] button::before,html[data-color="glass"] button::after{d
 .cm-card .cm-actions:not(#_){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cm-card .cm-actions>button:not(#_){width:100%;margin:0!important;min-height:46px}
 .cm-card .cm-actions>button.danger:not(#_){order:9;grid-column:1/-1}
+</style>
+<style id="tidy-fix">
+/* nicher bar: gaaro, blur chhara */
+html[data-color="glass"] :is(#mainNav,#adminNav):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#0f1b2d!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-color="glass"] :is(#mainNav,#adminNav) button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:transparent!important;border:0!important;box-shadow:none!important;color:#cbd5e1!important;text-shadow:none!important}
+html[data-color="glass"] :is(#mainNav,#adminNav) button:is(.on,.active):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#2563eb!important;color:#fff!important}
+/* filter o tab: chhoto, ek rokom */
+html[data-color="glass"] :is(.cv-filter,.cv-cats) button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){min-height:34px!important;padding:6px 12px!important;font-size:.82rem!important;border-radius:999px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}
+html[data-color="glass"] :is(.cv-filter,.cv-cats) button:is(.on,.active):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:#2563eb!important;border-color:#2563eb!important}
+:is(.cv-filter,.cv-cats){gap:6px!important;margin-top:4px!important;margin-bottom:4px!important}
+html[data-color="glass"] :is(#studentTabs,#adminTabs) button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:transparent!important;border:0!important;box-shadow:none!important;min-height:36px!important;border-radius:8px!important}
+html[data-color="glass"] :is(#studentTabs,#adminTabs) button.active:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:rgba(255,255,255,.18)!important}
+html[data-color="glass"] header button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){min-height:38px!important;border-radius:12px!important}
+/* popup khola thakle pichoner page nore na */
+body:has(#modalBackdrop:not(.hidden)){overflow:hidden!important}
+#modalBackdrop,#modalBox{overscroll-behavior:contain}
+html,body{overscroll-behavior-y:none}
 </style>
 </body>
 </html>
