@@ -7400,7 +7400,7 @@ window.openCourseDetail = function(id) {
     ${c.desc ? `<p class="muted" style="margin:0">${esc(c.desc)}</p>` : ""}
     <div class="row" style="gap:6px;flex-wrap:wrap"><span class="cchip">📁 ${cnt.ch}টি চ্যাপ্টার</span><span class="cchip">🎬 ${cnt.cl}টি ক্লাস</span>${c.category ? `<span class="cchip">🗂 ${esc(c.category)}</span>` : ""}</div>
     ${inc.length ? `<div><b>এই কম্বোতে যা যা আছে:</b>${inc.map(x => `<div class="cd-row">🎓 ${esc(x.title)}<small class="muted"> · ${courseCounts(x).cl}টি ক্লাস</small></div>`).join("")}</div>` : ""}
-    ${chs.length ? `<div><b>চ্যাপ্টার তালিকা:</b>${chs.map((h, i) => `<div class="cd-row">${i + 1}. ${esc(h.title)}<small class="muted"> · ${(h.classes || []).length}টি ক্লাস</small></div>`).join("")}</div>` : ""}
+    ${chs.length ? detailChapters(c) : ""}
     ${act}</div>`);
 };
 document.addEventListener("click", e => {
@@ -7710,6 +7710,54 @@ window.ceSliderOpen = function() {
     };
   }
 })();
+
+window.detailChapters = function (c) {
+  const chs = c.chapters || [], row = (h, i) => '<div class="cd-row">' + (i + 1) + ". " + esc(h.title) + '<small class="muted"> · ' + (h.classes || []).length + "টি ক্লাস</small></div>";
+  const names = [...new Set([...(c.subjects || []), ...chs.map(h => h.subject || "")])].filter(Boolean);
+  if (!names.length) return "<div><b>চ্যাপ্টার তালিকা:</b>" + chs.map(row).join("") + "</div>";
+  if (chs.some(h => !h.subject)) names.push("");
+  return "<div><b>বিষয় তালিকা:</b>" + names.map(n => {
+    const l = chs.filter(h => (h.subject || "") === n);
+    return '<details class="subj-group"><summary>📘 ' + esc(n || "অন্যান্য") + " (" + l.length + "টি চ্যাপ্টার)</summary>" + l.map(row).join("") + "</details>";
+  }).join("") + "</div>";
+};
+(function () {
+  const opened = new Set();
+  function group(box, c, scope, current) {
+    box.querySelectorAll(".cv-subs.inner").forEach(x => x.remove());
+    const items = [...box.querySelectorAll(":scope > .stu-chapter")];
+    const names = [...new Set([...(c.subjects || []), ...items.map(x => x.dataset.sub || "")])].filter(Boolean);
+    if (!names.length) return;
+    if (items.some(x => !x.dataset.sub)) names.push("");
+    names.forEach(n => {
+      const list = items.filter(x => (x.dataset.sub || "") === n), key = scope + c.id + "|" + n;
+      const d = document.createElement("details");
+      d.className = "subj-group";
+      d.open = opened.has(key) || (!!current && list.some(x => x.querySelector(current)));
+      d.innerHTML = "<summary>📘 " + esc(n || "অন্যান্য") + " (" + list.length + "টি চ্যাপ্টার)</summary>";
+      d.ontoggle = () => d.open ? opened.add(key) : opened.delete(key);
+      list.forEach(x => { x.style.display = ""; d.appendChild(x); });
+      box.appendChild(d);
+    });
+  }
+  const mine = renderMyEnrolledCourses;
+  renderMyEnrolledCourses = function () {
+    window._csub = {};
+    const r = mine.apply(this, arguments);
+    const c = db.courses.find(x => x.id === stuOpen.course);
+    if (c) document.querySelectorAll(".ce-body").forEach(b => group(b, c, "c"));
+    return r;
+  };
+  const play = renderPlayerList;
+  renderPlayerList = function () {
+    window._psub = "";
+    play.apply(this, arguments);
+    const h = document.getElementById("vpClassList");
+    if (h && activeVideoContext) group(h, activeVideoContext.course, "p", ".vp-item.now");
+  };
+  const label = () => document.querySelectorAll(".cv-view button").forEach(b => { b.textContent = b.dataset.v === "1" ? "▣ বড় কার্ড" : "▦ ছোট কার্ড"; });
+  new MutationObserver(() => { const b = document.querySelector(".cv-view button"); if (b && b.textContent.length < 3) label(); }).observe(document.body, { childList: true, subtree: true });
+})();
 })();
 </script>
 
@@ -7882,10 +7930,24 @@ html[data-color="glass"] :is(.cv-filter,.cv-cats) button:is(.on,.active):not(#a)
 html[data-color="glass"] :is(#studentTabs,#adminTabs) button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:transparent!important;border:0!important;box-shadow:none!important;min-height:36px!important;border-radius:8px!important}
 html[data-color="glass"] :is(#studentTabs,#adminTabs) button.active:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){background:rgba(255,255,255,.18)!important}
 html[data-color="glass"] header button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g){min-height:38px!important;border-radius:12px!important}
-/* popup khola thakle pichoner page nore na */
-body:has(#modalBackdrop:not(.hidden)){overflow:hidden!important}
-#modalBackdrop,#modalBox{overscroll-behavior:contain}
-html,body{overscroll-behavior-y:none}
+</style>
+<style id="v6-fix">
+/* chepe dhorle animation nai */
+.rip{display:none!important}
+button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h),button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):active,button.is-down:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h),button.btn-back:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){animation:none!important;transform:none!important;filter:none!important;transition:background-color .1s!important;-webkit-touch-callout:none;user-select:none}
+/* course pic puro dekha jabe */
+.cv-card .cv-media:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){aspect-ratio:16/9!important;height:auto!important;background:rgba(0,0,0,.25)}
+.cv-card .cv-media :is(img,.cv-thumb):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){object-fit:contain!important;transform:none!important}
+.cv-card .cv-media::before,.cv-card .cv-media::after,.cv-card::before,.cv-card::after{display:none!important}
+.cv-card .cv-media .cv-badge:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){transform:scale(.75)!important;transform-origin:left bottom;left:4px!important;bottom:4px!important}
+/* filter o card size */
+.cv-filter:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+.cv-filter>button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){width:100%;padding:6px 2px!important}
+.cv-filter .cv-view:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin:0!important}
+.cv-view button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){width:100%!important;padding:6px!important;font-size:.82rem!important}
+/* nicher bar */
+html[data-color="glass"] :is(#mainNav,#adminNav) button:is(.on,.active):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h){background:rgba(94,234,212,.16)!important;color:#5eead4!important;border-radius:16px!important}
+.subj-group>summary{min-height:32px}
 </style>
 </body>
 </html>
