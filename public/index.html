@@ -7758,6 +7758,22 @@ window.detailChapters = function (c) {
   const label = () => document.querySelectorAll(".cv-view button").forEach(b => { b.textContent = b.dataset.v === "1" ? "▣ বড় কার্ড" : "▦ ছোট কার্ড"; });
   new MutationObserver(() => { const b = document.querySelector(".cv-view button"); if (b && b.textContent.length < 3) label(); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* popup khola thakle shudhu popup scroll hobe */
+(function () {
+  const bd = document.getElementById("modalBackdrop");
+  let y = 0;
+  bd.addEventListener("touchstart", e => { y = e.touches[0].clientY; }, { passive: true });
+  bd.addEventListener("touchmove", e => {
+    if (e.touches.length > 1) return;
+    const now = e.touches[0].clientY, up = now > y; y = now;
+    for (let el = e.target; el && el !== bd.parentElement; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+          (up ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return;
+    }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+})();
 })();
 </script>
 
@@ -7971,6 +7987,20 @@ html:not([data-theme="dark"]) :is(#mainNav,#adminNav) button:is(.on,.active):not
 body.adm-side #adminNav:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i){grid-template-columns:1fr;align-content:start}
 body.adm-side #adminNav>button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i){flex-direction:row!important;justify-content:flex-start!important;gap:10px;padding:8px 12px!important;font-size:.9rem!important;text-align:left}
 }
+</style>
+<style id="v8-fix">
+/* dark: kalo noy, halka swochho vab bujha jabe */
+html[data-color="glass"][data-theme="dark"] body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:#0a101c!important}
+html[data-color="glass"][data-theme="dark"] body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j)::before{background:linear-gradient(rgba(3,7,16,.66),rgba(3,7,16,.66)),var(--sitebg,linear-gradient(150deg,#1e3a5f,#1f6f7a 55%,#5b8f99)) center/cover}
+html[data-color="glass"][data-theme="dark"] :is(.card,.cm-card,.cm-ch,.cm-cl,.stu-chapter,.stu-class,.item,.subj-group,.stu-stat,.hero,.stu-banner,header,.cv-card,.ce-card):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.22)!important}
+html[data-color="glass"][data-theme="dark"] :is(.modal,.toast):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:#111c2e!important}
+/* liquid glass button */
+html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.drag-h):not(#mainNav button):not(#adminNav button):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 45%,rgba(255,255,255,.12))!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;box-shadow:inset 1px 2px 1px rgba(255,255,255,.55),inset -1px -2px 1px rgba(255,255,255,.28),inset 5px 0 8px -4px rgba(255,90,200,.55),inset -5px 0 8px -4px rgba(60,190,255,.65),0 5px 12px rgba(0,0,0,.25)!important}
+html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.drag-h):not(#mainNav button):not(#adminNav button):is(.on,.active):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:rgba(45,212,191,.38)!important}
+html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.drag-h):not(#mainNav button):not(#adminNav button).danger:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:rgba(239,68,68,.34)!important}
+html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.drag-h):not(#mainNav button):not(#adminNav button).success:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:rgba(34,197,94,.34)!important}
+#modalBackdrop,#modalBox{overscroll-behavior:contain}
+button.pw-eye:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){transform:translateY(-50%)!important}
 </style>
 </body>
 </html>
