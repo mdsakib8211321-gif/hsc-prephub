@@ -3282,14 +3282,14 @@ window.toggleStuChapter = function(cid, chid) {
   renderMyEnrolledCourses();
 };
 window.openMyCourse = function(cid) {
-  stuOpen.course = (db.courses.find(x => x.id === cid) || {}).isCombo ? null : cid; stuOpen.chapter[cid] = null; accAnim = cid;
+  stuOpen.course = (db.courses.find(x => x.id === cid) || {}).isCombo && !(db.courses.find(x => x.id === cid).chapters || []).length ? null : cid; stuOpen.chapter[cid] = null; accAnim = cid;
   window.studentTab('myCourses', document.querySelector('#studentTabs button[onclick*="myCourses"]'));
 };
 
 function renderMyEnrolledCourses() {
   try { updateStudentBanner(); } catch (_) {}
   const el = document.getElementById("tab-myCourses");
-  const myCourses = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c));
+  const myCourses = pubCourses().filter(c => inMine(c));
   if (!myCourses.length) {
     el.innerHTML = '<div class="empty">আপনার কোনো এনরোলড কোর্স নেই। "সব কোর্স ও ভর্তি" থেকে কোর্স কিনুন।</div>';
     return;
@@ -5773,7 +5773,7 @@ function chatThreadHtml() {
   if (chatCtx.tab === "all") {
     db.messages.filter(m => m.toAll && (adm || m.from === "admin")).sort(byDate).forEach(m => {
       const mine = adm ? m.from === "admin" : (m.studentId === currentStudent.id && m.from !== "admin");
-      out += chatBub(mine ? "me" : "them", mine ? "" : (m.from === "admin" ? "👑 অ্যাডমিন" : m.studentName), m.message, m.date, mine ? chatTick(true) : "");
+      out += chatBub(mine ? "me" : "them", mine ? "" : (m.from === "admin" ? "👑 অ্যাডমিন" : m.studentName), m.message, m.date, (mine ? chatTick(true) : "") + (adm && m.from === "admin" ? `<button type="button" class="linklike" onclick="editBroadcast('${m.id}')">✏️ এডিট</button>` : ""));
     });
     return out || '<div class="empty">সবার জন্য চ্যাট ফাঁকা। প্রথম মেসেজটি আপনি লিখুন 👋</div>';
   }
@@ -6058,7 +6058,7 @@ window.goTab = name => window.studentTab(name, document.querySelector(`#studentT
 function renderDashboard() {
   try { updateStudentBanner(); } catch (_) {}
   const el = document.getElementById("dashExtra"); if (!el || !currentStudent) return;
-  const my = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c)), info = my.map(c => ({ c, pr: courseProgress(c), nx: nextClassFor(c) }));
+  const my = pubCourses().filter(c => inMine(c)), info = my.map(c => ({ c, pr: courseProgress(c), nx: nextClassFor(c) }));
   const lastId = (() => { try { return myProgress()?.last?.courseId; } catch (_) { return null; } })();
   const pick = info.find(x => x.c.id === lastId && x.nx && x.pr.total) || info.find(x => x.nx && x.pr.total && x.pr.done > 0 && x.pr.pct < 100) || info.find(x => x.nx && x.pr.total);
   const cont = pick ? `<div class="card dash-cont"><div class="muted small">▶ চালিয়ে যান</div><h3>${esc(pick.c.title)}</h3><div class="muted small">পরের ক্লাস: ${esc(pick.nx.cls.title)}</div><div class="prog-bar"><span style="width:${pick.pr.pct}%"></span></div><div class="row between"><small class="muted">${pick.pr.done}/${pick.pr.total} ক্লাস • ${pick.pr.pct}%</small><button onclick="openClassPlayer('${pick.c.id}','${pick.nx.chapter.id}','${pick.nx.cls.id}')">▶ ${pick.pr.done ? "চালিয়ে যান" : "শুরু করুন"}</button></div></div>`
@@ -7230,7 +7230,7 @@ let cmdTimerId = null, cmdRec = null;
 const cmdDigits = t => String(t || "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d));
 const cmdNotesKey = () => "hsc_cmd_notes_" + (currentStudent ? currentStudent.id : "x");
 const cmdOut = html => { const o = document.getElementById("cmdOut"); if (o) o.innerHTML = html; };
-const cmdMy = () => pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c));
+const cmdMy = () => pubCourses().filter(c => inMine(c));
 window.openAiCommand = function() {
   const ex = ["পরের ক্লাস", "টাইমার 25 মিনিট", "কুইজ", "গেম", "আমার অগ্রগতি", "নোট: কাল রিভিশন", "আমার নোট", "ডার্ক মোড", "সাহায্য"];
   openModal(`<div class="stack">
@@ -7581,7 +7581,7 @@ let ceSliderTimer = null;
     document.querySelectorAll("#tab-myCourses .ce-card").forEach(card => { [...card.querySelectorAll("button")].filter(b => /শুরু করুন|চালিয়ে যান/.test(b.textContent)).slice(1).forEach(b => b.remove()); });
     try {
       const el = document.getElementById("tab-myCourses");
-      const list = pubCourses().filter(c => !c.isCombo && isCourseUnlocked(currentStudent, c));
+      const list = pubCourses().filter(c => inMine(c));
       clearInterval(ceSliderTimer);
       if (!el || !list.length) return;
       const many = list.length > 1;
@@ -7808,6 +7808,52 @@ window.tidyCourse = function (body, cid) {
     if (t && !document.getElementById("aiNoteBtn")) t.insertAdjacentHTML("beforebegin", '<button type="button" id="aiNoteBtn" class="sm">🤖 AI দিয়ে নোট বানান</button>');
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+window.inMine = function (c) {
+  if (!isCourseUnlocked(currentStudent, c)) return false;
+  if (c.isCombo) return !!(c.chapters || []).length;
+  return !db.courses.some(k => k.isCombo && (k.chapters || []).length && (k.comboIds || []).includes(c.id) && isCourseUnlocked(currentStudent, k));
+};
+function syncCombos() {
+  let changed = false;
+  db.courses.filter(c => c.isCombo).forEach(c => {
+    const own = (c.chapters || []).filter(h => !String(h.id).startsWith("cx_")), copies = [], subs = [];
+    (c.comboIds || []).forEach(id => {
+      const src = db.courses.find(x => x.id === id && !x.isCombo);
+      if (!src || !(src.chapters || []).length) return;
+      const name = String(src.title || "").slice(0, 40);
+      subs.push(name);
+      src.chapters.forEach(h => copies.push({ ...JSON.parse(JSON.stringify(h)), id: "cx_" + h.id, subject: name }));
+    });
+    const next = own.concat(copies), sig = a => a.map(h => h.id + h.title + h.subject + JSON.stringify((h.classes || []).map(k => [k.id, k.title, k.videoSource, (k.pdfs || []).length]))).join("|");
+    if (sig(next) !== sig(c.chapters || [])) {
+      c.chapters = next;
+      c.subjects = [...new Set(subs.concat(own.map(h => h.subject).filter(Boolean)))];
+      changed = true;
+    }
+  });
+  return changed;
+}
+(function () {
+  const prev = renderAdminCourses;
+  renderAdminCourses = function () {
+    const changed = syncCombos();
+    prev.apply(this, arguments);
+    if (changed) saveDB();
+  };
+})();
+window.editBroadcast = function (id) {
+  const m = db.messages.find(x => x.id === id && x.toAll && x.from === "admin");
+  if (!m) return;
+  const t = prompt("মেসেজ এডিট করুন:", m.message);
+  if (t === null || !t.trim() || t.trim() === m.message) return;
+  m.message = t.trim().slice(0, 1000);
+  saveDB();
+  const tab = document.querySelector('[onclick*="editBroadcast(\'' + id + '\')"]');
+  const bubble = tab && tab.parentElement;
+  toast("✅ মেসেজ বদলানো হয়েছে", "ok");
+  if (bubble) { const w = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.trim() && !n.parentElement.closest("button")) { const old = n.nodeValue; if (old.length > 2 && !/^👑/.test(old)) { n.nodeValue = m.message; break; } } }
+};
 })();
 </script>
 
@@ -8046,6 +8092,24 @@ html[data-color="glass"] .cm-card button:not(.drag-h).danger:not(#a):not(#b):not
 button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k){transition:background-color .25s,opacity .25s!important}
 [id^="tab-"]:not(.hidden),[id^="admin-"]:not(.hidden),.subj-group[open]>:not(summary){animation:vfade .25s ease}
 @keyframes vfade{from{opacity:0}to{opacity:1}}
+</style>
+<style id="v10-fix">
+/* golapi-neel shade bad */
+html[data-color="glass"] button:not(.drag-h):not(.pw-eye):not(.linklike):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n):not(#o):not(#p){box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(0,0,0,.2)!important}
+html[data-color="glass"] .cm-card button:not(.drag-h):not(.danger):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n):not(#o):not(#p){background:rgba(255,255,255,.16)!important}
+/* matte texture */
+html::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+details.more>summary{display:block;font-size:.95rem}
+details.more>summary *{display:inline;vertical-align:middle}
+</style>
+<style id="v10-fix">
+/* golapi-neel kinar baad */
+html[data-color="glass"] button:not(.drag-h):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l){box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 8px rgba(0,0,0,.2)!important}
+html[data-color="glass"] .cm-card button:not(.drag-h):not(.danger):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l){background:rgba(255,255,255,.16)!important}
+/* matte texture */
+body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l)::after{content:""!important;display:block!important;position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat!important;opacity:.07!important;animation:none!important;transform:none!important;filter:none!important}
+details.more>summary{display:block!important}
+details.more>summary::before{content:none!important}
 </style>
 </body>
 </html>
