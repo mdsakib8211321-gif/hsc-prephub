@@ -6152,7 +6152,7 @@ const AI_ERR = {
 let aiCtx = null, aiSeq = 0;
 const AI_LET = ["ক", "খ", "গ", "ঘ"];
 const AI_TYPES = { quiz: ["📝", "MCQ কুইজ"], match: ["🃏", "কার্ড মেলানো গেম"], speed: ["⚡", "দ্রুত MCQ গেম"], hangman: ["🔤", "শব্দ অনুমান গেম"], scramble: ["🔀", "শব্দ জাম্বল গেম"], tf: ["✔️", "ঠিক/ভুল গেম"], fill: ["🧩", "শূন্যস্থান পূরণ গেম"], order: ["🔢", "ক্রম সাজানো গেম"], sort: ["🗂️", "শ্রেণিবিন্যাস গেম"], flash: ["📇", "ফ্ল্যাশকার্ড গেম"], ladder: ["🏆", "কুইজ ল্যাডার গেম"], wsearch: ["🔎", "শব্দ খোঁজো গেম"], typing: ["⌨️", "টাইপ করে উত্তর গেম"] };
-const AI_COUNTS = { quiz: [5, 10, 15, 20, 10], match: [6, 8, 10, 12, 8], speed: [5, 10, 15, 20, 10], hangman: [4, 6, 8, 10, 6], scramble: [4, 6, 8, 10, 6], tf: [6, 10, 15, 20, 12], fill: [5, 8, 10, 15, 8], order: [2, 3, 4, 5, 4], sort: [6, 9, 12, 16, 12], flash: [6, 8, 12, 16, 8], ladder: [8, 10, 12, 15, 10], wsearch: [4, 5, 6, 8, 6], typing: [5, 8, 10, 15, 8] };
+const AI_COUNTS = { quiz: [10, 20, 30, 40, 50, 10], match: [6, 8, 10, 12, 8], speed: [5, 10, 15, 20, 10], hangman: [4, 6, 8, 10, 6], scramble: [4, 6, 8, 10, 6], tf: [6, 10, 15, 20, 12], fill: [5, 8, 10, 15, 8], order: [2, 3, 4, 5, 4], sort: [6, 9, 12, 16, 12], flash: [6, 8, 12, 16, 8], ladder: [8, 10, 12, 15, 10], wsearch: [4, 5, 6, 8, 6], typing: [5, 8, 10, 15, 8] };
 const AI_MCQ = ["quiz", "speed", "fill", "ladder"];
 const aiYt = u => /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)[\w-]{6,15}/.test(String(u || "").trim());
 const aiIsPdfUrl = u => /^\/media\/[a-f0-9]{32}\.pdf$/i.test(String(u)) || /^https?:\/\//i.test(String(u));
@@ -6220,7 +6220,7 @@ window.openAiGen = function(o) {
   if (o.scope === "material" && !mat) return toast("ম্যাটেরিয়াল পাওয়া যায়নি", "err");
   const crumb = o.scope === "class" ? `${course.title} › ${ch.title} › ${cl.title}` : o.scope === "material" ? `${course.title} › ${mat.title}` : `${course.title} › পুরো কোর্স`;
   aiCtx = { id: ++aiSeq, cid: o.cid, chid: o.chid || "", clid: o.clid || "", matId: o.matId || "", courseTitle: course.title, classTitle: cl ? cl.title : (mat ? mat.title : course.title), qs: [], type: o.type };
-  const scopeOpts = (cl ? `<option value="class">🎬 এই ক্লাস (${esc(cl.title)})</option>` : "") + `<option value="course">📚 পুরো কোর্স</option>` + (course.materials || []).map(m => `<option value="mat:${m.id}">${(MAT_META[m.type] || MAT_META.other)[0]} ${esc(m.title)}</option>`).join("");
+  const scopeOpts = (cl ? `<option value="class">🎬 এই ক্লাস (${esc(cl.title)})</option>` : "") + (course.chapters || []).map(x => `<option value="ch:${x.id}">📁 অধ্যায়: ${esc(x.title)}</option>`).join("") + `<option value="course">📚 পুরো কোর্স</option>` + (course.materials || []).map(m => `<option value="mat:${m.id}">${(MAT_META[m.type] || MAT_META.other)[0]} ${esc(m.title)}</option>`).join("");
   openModal(`<div class="stack ai-modal">
     <div class="fp-head"><h3 style="margin:0">🤖 AI জেনারেটর</h3><button type="button" class="secondary modal-x" onclick="closeModal()" aria-label="বন্ধ করুন">✕</button></div>
     <div class="muted small">📚 ${esc(crumb)}</div>
@@ -6255,7 +6255,8 @@ function aiScopeInfo() {
   const v = type === "quiz" ? "class" : document.getElementById("aiScope").value;
   const ch = (course.chapters || []).find(x => x.id === ctx.chid), cl = ch && (ch.classes || []).find(x => x.id === ctx.clid);
   if (v === "class" && cl) return { scope: "class", video: cl.videoType !== "local" && cl.videoType !== "embed" && aiYt(cl.videoSource), pdfN: aiPdfCount(cl), label: "ক্লাসের PDF" };
-  if (v.startsWith("mat:")) { const m = (course.materials || []).find(x => x.id === v.slice(4)); return { scope: "material", matId: v.slice(4), video: false, pdfN: m && matIsPdf(m) ? 1 : 0, label: "ম্যাটেরিয়ালের PDF" }; }
+  if (v.startsWith("ch:")) { const x = (course.chapters || []).find(k => k.id === v.slice(3)); const p = ((x && x.classes) || []).reduce((s, k) => s + aiPdfCount(k), 0); return { scope: "chapter", chid: v.slice(3), video: false, pdfN: p, label: "অধ্যায়ের PDF" }; }
+if (v.startsWith("mat:")) { const m = (course.materials || []).find(x => x.id === v.slice(4)); return { scope: "material", matId: v.slice(4), video: false, pdfN: m && matIsPdf(m) ? 1 : 0, label: "ম্যাটেরিয়ালের PDF" }; }
   const n = (course.materials || []).filter(matIsPdf).length + (course.chapters || []).reduce((a, c) => a + (c.classes || []).reduce((b, k) => b + aiPdfCount(k), 0), 0);
   return { scope: "course", video: false, pdfN: n, label: "কোর্সের PDF (ম্যাটেরিয়াল + ক্লাস)" };
 }
@@ -6265,8 +6266,8 @@ window.aiTypeChange = function(first) {
   document.getElementById("aiScopeBox").classList.toggle("hidden", quiz);
   document.getElementById("aiDiffBox").classList.toggle("hidden", !quiz);
   const cnt = AI_COUNTS[type], sel = document.getElementById("aiCount"), keep = sel.value;
-  sel.innerHTML = cnt.slice(0, 4).map(n => `<option ${String(n) === (first ? String(cnt[4]) : keep) ? "selected" : ""}>${n}</option>`).join("");
-  if (!sel.value || ![...sel.options].some(o => o.selected)) sel.value = String(cnt[4]);
+  sel.innerHTML = cnt.slice(0, -1).map(n => `<option ${String(n) === (first ? String(cnt[cnt.length - 1]) : keep) ? "selected" : ""}>${n}</option>`).join("");
+  if (!sel.value || ![...sel.options].some(o => o.selected)) sel.value = String(cnt[cnt.length - 1]);
   document.getElementById("aiCountLbl2").textContent = quiz ? "কয়টি প্রশ্ন" : type === "match" ? "কয়টি জোড়া" : type === "speed" ? "কয়টি প্রশ্ন" : "কয়টি শব্দ";
   document.getElementById("aiGo").textContent = "✨ " + AI_TYPES[type][1] + " বানান";
   const info = aiScopeInfo(), v = document.getElementById("aiVid"), p = document.getElementById("aiPdf");
@@ -6288,7 +6289,7 @@ window.aiGenerate = async function() {
   const common = { courseId: ctx.cid, count: Number(document.getElementById("aiCount").value), notes: document.getElementById("aiNotes").value.trim(), useVideo: !!document.getElementById("aiVid").checked, usePdf: !!document.getElementById("aiPdf").checked };
   let path, body;
   if (type === "quiz") { path = "/api/admin/ai-quiz"; body = { ...common, chapterId: ctx.chid, classId: ctx.clid, difficulty: document.getElementById("aiDiff").value }; }
-  else { path = "/api/admin/ai-game"; body = { ...common, type, scope: info.scope, chapterId: ctx.chid, classId: ctx.clid, materialId: info.matId || "" }; }
+  else { path = "/api/admin/ai-game"; body = { ...common, type, scope: info.scope, chapterId: info.chid || ctx.chid, classId: ctx.clid, materialId: info.matId || "" }; }
   ctx.type = type; ctx.scopeLabel = info.scope;
   s1.classList.add("hidden"); s2.classList.remove("hidden");
   s2.innerHTML = `<div class="ai-wait"><div class="ai-spin"></div><b>AI ${esc(AI_TYPES[type][1])} বানাচ্ছে…</b><span class="muted small">ভিডিও বা PDF থাকলে ১০–৬০ সেকেন্ড লাগতে পারে। এই উইন্ডো খোলা রাখুন।</span></div>`;
@@ -7623,7 +7624,7 @@ window.ceSliderOpen = function() {
         names.forEach(name => {
           const list = chs.filter(h => (h.subject || "") === name), key = c.id + "|" + name;
           const box = document.createElement("details");
-          box.className = "subj-group";
+          box.className = "subj-group" + (name ? " named" : "");
           box.open = opened.has(key);
           box.innerHTML = "<summary>📘 " + esc(name || "বিষয় ছাড়া") + " (" + list.length + "টি চ্যাপ্টার)</summary>";
           box.ontoggle = () => box.open ? opened.add(key) : opened.delete(key);
@@ -7639,11 +7640,7 @@ window.ceSliderOpen = function() {
         });
       }
       if (names.length) body.querySelectorAll('.cm-actions button[onclick*="addChapterPrompt"]').forEach(b => b.remove());
-      const move = document.createElement("button");
-      move.type = "button"; move.className = "secondary sm";
-      move.textContent = "📥 অন্য কোর্সের বিষয় বানান";
-      move.onclick = () => courseToSubject(c.id);
-      body.querySelector(".cm-actions").appendChild(move);
+      tidyCourse(body, c.id);
     });
   };
   window.courseToSubject = function (cid) {
@@ -7773,6 +7770,43 @@ window.detailChapters = function (c) {
     }
     if (e.cancelable) e.preventDefault();
   }, { passive: false });
+})();
+
+window.tidyCourse = function (body, cid) {
+  const bar = body.querySelector(".cm-actions"), find = k => bar.querySelector('button[onclick*="' + k + '"]');
+  const mk = t => { const b = document.createElement("button"); b.type = "button"; b.className = "secondary sm"; b.textContent = t; return b; };
+  const mgr = body.querySelector(".subj-mgr");
+  if (mgr) {
+    window._subjOpen = window._subjOpen || new Set();
+    const s = mk("📘 কোর্সের বিষয়"), show = () => { mgr.style.display = window._subjOpen.has(cid) ? "" : "none"; };
+    s.onclick = () => { window._subjOpen.has(cid) ? window._subjOpen.delete(cid) : window._subjOpen.add(cid); show(); };
+    bar.appendChild(s); bar.after(mgr); show();
+  }
+  const more = document.createElement("details");
+  more.className = "more";
+  more.innerHTML = "<summary>⚙️ কপি / ড্রাফট / মুছুন</summary>";
+  [find("duplicateCourse"), find("toggleDraft"), bar.querySelector("button.danger")].forEach(b => b && more.appendChild(b));
+  bar.appendChild(more);
+};
+(function () {
+  document.addEventListener("click", async e => {
+    const b = e.target.closest && e.target.closest("#aiNoteBtn"); if (!b) return;
+    const ctx = activeVideoContext, ta = document.getElementById("vpNote"); if (!ctx || !ta) return;
+    const ch = (ctx.course.chapters || []).find(x => (x.classes || []).some(k => k.id === ctx.cl.id)); if (!ch) return;
+    const id = ctx.cl.id;
+    b.disabled = true; b.textContent = "⏳ নোট বানাচ্ছে…";
+    let r = null;
+    try { r = await api("/api/student/ai-note", { method: "POST", token: studentToken, body: { courseId: ctx.course.id, chapterId: ch.id, classId: id } }); } catch (_) {}
+    b.disabled = false; b.textContent = "🤖 AI দিয়ে নোট বানান";
+    if (!activeVideoContext || activeVideoContext.cl.id !== id) return;
+    if (!r || !r.ok) return toast("এখন নোট বানানো গেল না, একটু পরে চেষ্টা করুন", "err");
+    ta.value = (ta.value ? ta.value + "\n\n" : "") + (r.data.fromSource ? "" : "(শুধু ক্লাসের নাম থেকে বানানো, ভিডিওর সাথে মিলিয়ে নিন)\n") + r.data.note;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  new MutationObserver(() => {
+    const t = document.getElementById("vpNote");
+    if (t && !document.getElementById("aiNoteBtn")) t.insertAdjacentHTML("beforebegin", '<button type="button" id="aiNoteBtn" class="sm">🤖 AI দিয়ে নোট বানান</button>');
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 })();
 </script>
@@ -8001,6 +8035,17 @@ html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.dr
 html[data-color="glass"] button:not(.linklike):not(.vp-btn):not(.pw-eye):not(.drag-h):not(#mainNav button):not(#adminNav button).success:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){background:rgba(34,197,94,.34)!important}
 #modalBackdrop,#modalBox{overscroll-behavior:contain}
 button.pw-eye:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j){transform:translateY(-50%)!important}
+</style>
+<style id="v9-fix">
+.subj-group.named select{display:none!important}
+.cm-card .cm-actions>details.more{grid-column:1/-1}
+details.more>summary{list-style:none;text-align:center;padding:10px;cursor:pointer;opacity:.85}
+details.more[open]>button{width:100%;margin-top:8px}
+html[data-color="glass"] .cm-card button:not(.drag-h):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k){background:linear-gradient(135deg,rgba(99,102,241,.75),rgba(14,165,233,.6))!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)!important}
+html[data-color="glass"] .cm-card button:not(.drag-h).danger:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k){background:linear-gradient(135deg,rgba(244,63,94,.8),rgba(190,18,60,.7))!important}
+button:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k){transition:background-color .25s,opacity .25s!important}
+[id^="tab-"]:not(.hidden),[id^="admin-"]:not(.hidden),.subj-group[open]>:not(summary){animation:vfade .25s ease}
+@keyframes vfade{from{opacity:0}to{opacity:1}}
 </style>
 </body>
 </html>
