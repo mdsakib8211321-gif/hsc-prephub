@@ -754,7 +754,7 @@ async function geminiGenerate({ yt, media, prompt }) {
       let r;
       try {
         r = await postJson("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", { "x-goog-api-key": GEMINI_KEY },
-          { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 8192 } }, 120000);
+          { contents: [{ role: "user", parts: build(withVideo) }], generationConfig: { responseMimeType: "application/json", temperature: 0.5, maxOutputTokens: 24576 } }, 120000);
       } catch (e) { console.error("gemini request failed:", e.message); fails.push({ model, code: 0, msg: str(e.message, 120), status: "", reason: "" }); break; }
       if ((r.status === 400 || r.status === 403) && withVideo) { withVideo = false; continue; }      // video porte na parle video chhara abar try
       if (r.status >= 300) { const info = geminiErrInfo(r.body); fails.push({ model, code: r.status, ...info }); console.error("gemini", model, r.status, r.body.slice(0, 400)); if (r.status === 503 && round === 1) queue.push({ model, round: 2 }); break; }
@@ -1217,6 +1217,12 @@ async function route(req, res) {
       label = "ক্লাস: " + str(cls.title, 200) + " (অধ্যায়: " + str(chapter.title, 200) + ")";
       if (b.useVideo !== false && cls.videoType !== "local" && cls.videoType !== "embed") yt = ytNormalize(cls.videoSource);
       if (b.usePdf !== false) pdfUrls = arr(cls.pdfs);
+    } else if (b.scope === "chapter") {
+      const chapter = arr(course.chapters).find((x) => x.id === b.chapterId);
+      if (!chapter) return json(res, 404, { error: "no_class" });
+      label = "অধ্যায়: " + str(chapter.title, 200);
+      ctxText = arr(chapter.classes).map((c) => "- " + str(c.title, 150)).join("\n").slice(0, 4000);
+      if (b.usePdf !== false) pdfUrls = arr(chapter.classes).flatMap((c) => arr(c.pdfs));
     } else {
       label = "পুরো কোর্স";
       ctxText = arr(course.chapters).map((ch) => "- " + str(ch.title, 150) + ": " + arr(ch.classes).map((c) => str(c.title, 120)).join(", ")).join("\n").slice(0, 4000);
@@ -1256,6 +1262,34 @@ ${spec}
     return json(res, 200, { ok: true, type, items, used: { video: g.withVideo && !!yt, pdf: media.length > 0, notes: !!notes }, label, model: g.model });
   }
 
+  /* ---------- student: class theke AI note ---------- */
+  if (M === "POST" && p === "/api/student/ai-note") {
+    const sess = getSession(req);
+    if (!sess || sess.role !== "student") return json(res, 401, sessionBody(req));
+    if (!GEMINI_KEY) return json(res, 503, { error: "ai_not_configured" });
+    const b = await readJson(req);
+    const course = state.courses.find((c) => c.id === b.courseId);
+    const chapter = course && arr(course.chapters).find((x) => x.id === b.chapterId);
+    const cls = chapter && arr(chapter.classes).find((x) => x.id === b.classId);
+    if (!cls) return json(res, 404, { error: "no_class" });
+    const paid = (id) => arr(state.payments).some((x) => x.studentId === sess.studentId && x.courseId === id && x.status === "Approved");
+    if (!paid(course.id) && !state.courses.some((c) => c.isCombo && arr(c.comboIds).includes(course.id) && paid(c.id))) return json(res, 403, { error: "locked" });
+    const key = course.id + "|" + cls.id + "|" + cls.videoSource;
+    const cache = (global.aiNotes = global.aiNotes || new Map());
+    if (cache.has(key)) return json(res, 200, { ok: true, ...cache.get(key) });
+    if (aiLimited("note|" + sess.studentId, 6)) return json(res, 429, { error: "rate_limited" });
+    const yt = cls.videoType !== "local" && cls.videoType !== "embed" ? ytNormalize(cls.videoSource) : null;
+    const media = await pdfPartsFrom(arr(cls.pdfs), 2, 12 * 1024 * 1024);
+    const prompt = `HSC শিক্ষার্থীর জন্য এই ক্লাসের (ভিডিও/PDF) সবচেয়ে গুরুত্বপূর্ণ কথাগুলো বাংলায় ছোট বুলেট নোট করো (সর্বোচ্চ ১৫টি, প্রতিটি "• " দিয়ে আলাদা লাইনে)। উপকরণে যা নেই তা বানিয়ে লিখবে না।\nকোর্স: ${str(course.title, 200)}\nঅধ্যায়: ${str(chapter.title, 200)}\nক্লাস: ${str(cls.title, 200)}\nফরম্যাট: {"note":"..."}`;
+    const r = await geminiGenerate({ yt, media, prompt });
+    let note = "";
+    try { note = str(JSON.parse(r.text).note, 5000).trim(); } catch (e) {}
+    if (!note) return json(res, 502, { error: r.err || "ai_failed" });
+    const out = { note, fromSource: !!(r.withVideo || media.length) };
+    cache.set(key, out);
+    return json(res, 200, { ok: true, ...out });
+  }
+
   /* ---------- notun: AI diye class theke quiz toiri (admin) ---------- */
   if (M === "POST" && p === "/api/admin/ai-quiz") {
     const sess = getSession(req);
@@ -1269,7 +1303,7 @@ ${spec}
     const chapter = course && arr(course.chapters).find((x) => x.id === b.chapterId);
     const cls = chapter && arr(chapter.classes).find((x) => x.id === b.classId);
     if (!cls) return json(res, 404, { error: "no_class" });
-    const count = Math.min(20, Math.max(3, parseInt(b.count, 10) || 10));
+    const count = Math.min(50, Math.max(3, parseInt(b.count, 10) || 10));
     const diff = { easy: "সহজ", medium: "মাঝারি", hard: "কঠিন", mixed: "সহজ-মাঝারি-কঠিন মিশিয়ে" }[b.difficulty] || "সহজ-মাঝারি-কঠিন মিশিয়ে";
     const notes = str(b.notes, 20000).trim();
     const yt = b.useVideo !== false && cls.videoType !== "local" && cls.videoType !== "embed" ? ytNormalize(cls.videoSource) : null;
